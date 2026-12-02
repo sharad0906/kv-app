@@ -5150,8 +5150,11 @@ export interface components {
             startDate: string;
             /** Format: date */
             endDate?: string;
-            /** @enum {string} */
-            status?: "DRAFT" | "ACTIVE";
+            /**
+             * @description Input accepts DRAFT or ACTIVE only; PAUSED/CLOSED appear in responses (use POST /batches/{id}/status to change)
+             * @enum {string}
+             */
+            status?: "DRAFT" | "ACTIVE" | "PAUSED" | "CLOSED";
         };
         Batch: components["schemas"]["BatchInput"] & {
             /** Format: uuid */
