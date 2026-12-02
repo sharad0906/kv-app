@@ -18,6 +18,7 @@ import { istDate } from '../../src/lib/time';
 import { dayLabel } from '../../src/features/dashboard/util';
 import { useActivePlayer } from '../../src/store/player';
 import { Badges, BoardTeaser, FirstCoachHero, Hero, Illustrated, PopularBatches, QuickActions, RecoCarousel, SectionHead, SessionPager, StatRow, Steps, useNow } from '../../src/features/home/HomeSections';
+import { skillGain } from '../../src/features/home/sport';
 import { ratingTile } from '../../src/features/player/assessment';
 import { mapsUrl } from '../../src/features/sessions/util';
 import { errorCode } from '../../src/lib/api';
@@ -42,7 +43,7 @@ export default function Home() {
   const att = s?.attendanceThisMonth;
   return (
     <Screen onRefresh={() => { void q.refetch(); void me.refetch(); void ps.refetch(); }} refreshing={q.isRefetching}>
-      <Hero name={me.data?.name?.split(' ')[0] ?? ''} unread={me.data?.unreadNotifications ?? 0} />
+      <Hero name={me.data?.name?.split(' ')[0] ?? ''} unread={me.data?.unreadNotifications ?? 0} sub={s?.rank?.rank ? t('home.heroRank', { n: s.rank.rank, label: s.rank.scopeLabel ?? '' }) : undefined} />
       <PlayerSwitcher />
       {q.isLoading ? <><Skeleton height={130} round={20} /><Skeleton height={96} round={16} /><Skeleton height={150} round={16} /></> : q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : (
         <>
@@ -57,18 +58,18 @@ export default function Home() {
             { key: 'trial', label: t('home.qaTrial'), icon: 'calendar', tone: colors.primary, onPress: () => router.push('/discover') },
             { key: 'checkin', label: t('home.qaCheckIn'), icon: 'qr', tone: colors.success, onPress: () => router.push('/checkin' as never) },
             { key: 'find', label: t('home.find'), icon: 'search', tone: colors.accent, onPress: () => router.push('/discover') },
-            { key: 'invite', label: t('home.qaInvite'), icon: 'share', tone: colors.navy, onPress: () => { void Share.share({ message: t('home.inviteText') }).catch(() => undefined); } },
+            { key: 'invite', label: t('home.qaInvite'), icon: 'share', tone: colors.primarySoft, dark: true, onPress: () => { void Share.share({ message: t('home.inviteText') }).catch(() => undefined); } },
           ]} />
           {firstRun ? <FirstCoachHero title={t('home.firstTitle')} body={t('home.firstBody')} cta={t('home.find')} onCta={() => router.push('/discover')} /> : (
-            <SessionPager cards={cards} now={now} chip={lastChip}
+            <SessionPager cards={cards} now={now} chip={lastChip} sportName={(c) => allSports.data?.find((x) => x.code === c)?.name}
               onDirections={(c) => { const u = mapsUrl(c.session?.venue?.lat, c.session?.venue?.lng); if (u) void Linking.openURL(u); }}
               onCheckIn={(c) => router.push({ pathname: '/checkin', params: { sessionId: c.session?.id } } as never)}
               onChat={(c) => start.mutate({ coachId: c.coach!.id!, sportCode: c.session?.sportCode }, { onSuccess: (th) => router.push({ pathname: '/chat/[threadId]', params: { threadId: th.id! } } as never) })} />
           )}
           {sport ? (
             <StatRow items={[
-              { label: t('home.statAtt'), value: att ? `${att.attended ?? 0}/${att.held ?? 0}` : '–', sub: t('home.statAttSub'), icon: 'calendar', tone: colors.primary },
-              { label: t('home.statRating'), value: rt.value, sub: t('home.statRatingSub', { sport }), icon: 'badge', tone: colors.success },
+              { label: t('home.statAtt'), value: att?.held ? `${Math.round(((att.attended ?? 0) / att.held) * 100)}%` : '–', sub: att?.held ? t('home.statAttOf', { a: att.attended ?? 0, h: att.held }) : t('home.statAttSub'), icon: 'calendar', tone: colors.primary },
+              { label: t('home.statRating'), value: rt.value, sub: skillGain(s?.latestAssessment?.scores) > 0 ? t('home.statRatingUp', { n: skillGain(s?.latestAssessment?.scores) }) : t('home.statRatingSub', { sport }), icon: 'badge', tone: colors.success },
               { label: t('home.statRank'), value: s?.rank?.rank ? `#${s.rank.rank}` : '–', sub: s?.rank ? t('home.statRankSub', { label: s.rank.scopeLabel ?? '' }) : t('home.noStat'), icon: 'trophy', tone: colors.accent },
             ]} />
           ) : null}

@@ -9,6 +9,7 @@ import { countdown, countdownKey } from './countdown';
 import { feeLabel } from '../discover/format';
 import { greetingPart } from '../dashboard/util';
 import { mapsUrl, whenLabel } from '../sessions/util';
+import { sportGlyph } from './sport';
 
 /** Re-render every 30 s so countdowns stay fresh. */
 export const useNow = (ms = 30000) => { const [n, setN] = useState(Date.now()); useEffect(() => { const i = setInterval(() => setN(Date.now()), ms); return () => clearInterval(i); }, [ms]); return n; };
@@ -16,7 +17,7 @@ export const useNow = (ms = 30000) => { const [n, setN] = useState(Date.now()); 
 export function Hero({ name, unread, sub }: { name: string; unread: number; sub?: string }) {
   const { t } = useTranslation();
   return (
-    <GradientBox style={{ padding: 18, gap: 14 }}>
+    <GradientBox style={{ padding: 14, gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><LogoMark size={32} /><Text weight={800} color="#fff">Whistle-Up</Text></View>
         <Pressable onPress={() => router.push('/notifications')} accessibilityRole="button" accessibilityLabel={t('notif.bell', { n: unread })} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
@@ -24,9 +25,8 @@ export function Hero({ name, unread, sub }: { name: string; unread: number; sub?
         </Pressable>
       </View>
       <View style={{ gap: 2 }}>
-        <Text variant="xs" weight={600} color="#DCE6F8">{t(`dash.${greetingPart()}`)}</Text>
-        <Text size={28} weight={800} color="#fff" testID="home-greeting">{t('home.hi', { name })}</Text>
-        <Text variant="sm" color="#DCE6F8">{sub ?? t('home.heroSub')}</Text>
+        <Text size={24} weight={800} color="#fff" testID="home-greeting">{t('home.hi', { name })}</Text>
+        <Text variant="sm" color="#DCE6F8">{sub ?? t(`dash.${greetingPart()}`)}</Text>
       </View>
     </GradientBox>
   );
@@ -62,7 +62,8 @@ export function StatRow({ items }: { items: { label: string; value: string; sub?
   return (
     <View style={{ flexDirection: 'row', gap: 10 }}>
       {items.map((i) => (
-        <Card key={i.label} style={{ flex: 1, padding: 12, gap: 4, borderTopWidth: 4, borderTopColor: i.tone }} accessibilityLabel={`${i.label} ${i.value}`}>
+        <Card key={i.label} style={{ flex: 1, padding: 12, gap: 4 }} accessibilityLabel={`${i.label} ${i.value}`}>
+          <View style={{ width: 28, height: 4, borderRadius: 2, backgroundColor: i.tone }} />
           <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: i.tone, alignItems: 'center', justifyContent: 'center' }}><Icon name={i.icon} size={16} color="#fff" /></View>
           <Text size={30} weight={800} color={i.tone} style={{ lineHeight: 36 }}>{i.value}</Text>
           <Text variant="label" weight={600} color={colors.muted}>{i.label}</Text>
@@ -128,14 +129,14 @@ export function Badges({ items, locked }: { items: { code?: string; label?: stri
   );
 }
 
-export type QuickAction = { key: string; label: string; icon: 'calendar' | 'qr' | 'search' | 'share'; tone: string; onPress: () => void };
+export type QuickAction = { key: string; label: string; icon: 'calendar' | 'qr' | 'search' | 'share'; tone: string; dark?: boolean; onPress: () => void };
 /** Quick-actions row: book trial, check in, find coach, invite */
 export function QuickActions({ items }: { items: QuickAction[] }) {
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }} testID="quick-actions">
       {items.map((a) => (
         <Pressable key={a.key} onPress={a.onPress} accessibilityRole="button" accessibilityLabel={a.label} style={{ alignItems: 'center', gap: 6, width: 80, minHeight: 44 }}>
-          <View style={{ width: 56, height: 56, borderRadius: 20, backgroundColor: a.tone, alignItems: 'center', justifyContent: 'center' }}><Icon name={a.icon} size={24} color="#fff" /></View>
+          <View style={{ width: 56, height: 56, borderRadius: 20, backgroundColor: a.tone, alignItems: 'center', justifyContent: 'center' }}><Icon name={a.icon} size={24} color={a.dark ? colors.primary : '#fff'} /></View>
           <Text variant="label" weight={700} style={{ textAlign: 'center' }} numberOfLines={2}>{a.label}</Text>
         </Pressable>
       ))}
@@ -199,17 +200,17 @@ const ActionPill = ({ label, onPress, primary }: { label: string; onPress: () =>
 );
 
 /** One session card: sport icon, kind tag, countdown (first card), date/time, venue/coach/player lines, compact pill actions. No Pressable nests another. */
-export function SessionCard({ s, now, width, first, onDirections, onCheckIn, onChat }: { s: Schemas['StudentSession']; now: number; width: number; first?: boolean; onDirections?: () => void; onCheckIn?: () => void; onChat?: () => void }) {
+export function SessionCard({ s, now, width, first, sportName, onDirections, onCheckIn, onChat }: { s: Schemas['StudentSession']; now: number; width: number; first?: boolean; sportName?: string; onDirections?: () => void; onCheckIn?: () => void; onChat?: () => void }) {
   const { t } = useTranslation(); const x = s.session; const c = first ? countdown(x?.startsAt, now, x?.endsAt) : null;
   return (
     <GradientBox radius={20} style={{ padding: 16, gap: 10, width }} testID={first ? 'next-session' : undefined}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}><Icon name="ball" size={20} color="#fff" /></View>
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={sportName ?? x?.sportCode}><Text size={22}>{sportGlyph(x?.sportCode)}</Text></View>
         <View style={{ backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Text variant="xs" weight={700} color="#fff">{x?.kind === 'ONE_ON_ONE' ? t('home.oneOnOne') : t('home.batch')}</Text></View>
         <View style={{ flex: 1 }} />
         {c ? <View style={{ backgroundColor: c.kind === 'now' ? colors.success : colors.accent, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Text variant="xs" weight={800} color={c.kind === 'now' ? '#fff' : colors.navy} testID="countdown">{t(countdownKey(c), { m: c.m, h: c.h, d: c.d })}</Text></View> : null}
       </View>
-      <Text weight={800} color="#fff" size={19} numberOfLines={2}>{x?.title}</Text>
+      <Text weight={800} color="#fff" size={19} numberOfLines={2}>{x?.kind === 'ONE_ON_ONE' ? t('home.sportWith', { sport: sportName ?? x?.sportCode, coach: s.coach?.displayName ?? '' }) : x?.title}</Text>
       <Line icon="calendar" text={x?.startsAt ? whenLabel(x.startsAt) : ''} />
       <Line icon="pin" text={x?.venue?.name} />
       <Line icon="user" text={s.coach?.displayName} />
@@ -224,7 +225,7 @@ export function SessionCard({ s, now, width, first, onDirections, onCheckIn, onC
 }
 
 /** Swipe carousel with snap paging, page dots and an "n of m" counter */
-export function SessionPager({ cards, now, chip, onDirections, onCheckIn, onChat }: { cards: Schemas['StudentSession'][]; now: number; chip?: string; onDirections: (s: Schemas['StudentSession']) => void; onCheckIn: (s: Schemas['StudentSession']) => void; onChat: (s: Schemas['StudentSession']) => void }) {
+export function SessionPager({ cards, now, chip, sportName, onDirections, onCheckIn, onChat }: { cards: Schemas['StudentSession'][]; now: number; chip?: string; sportName?: (code?: string) => string | undefined; onDirections: (s: Schemas['StudentSession']) => void; onCheckIn: (s: Schemas['StudentSession']) => void; onChat: (s: Schemas['StudentSession']) => void }) {
   const { t } = useTranslation(); const { width } = useWindowDimensions(); const [i, setI] = useState(0);
   const w = cards.length > 1 ? Math.min(width, 520) - 32 - 24 : Math.min(width, 520) - 32; const step = w + 12;
   return (
@@ -236,7 +237,7 @@ export function SessionPager({ cards, now, chip, onDirections, onCheckIn, onChat
       <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={step} snapToAlignment="start" decelerationRate="fast" scrollEventThrottle={32}
         onScroll={(e) => setI(Math.max(0, Math.min(cards.length - 1, Math.round(e.nativeEvent.contentOffset.x / step))))} contentContainerStyle={{ gap: 12, paddingRight: 16 }}>
         {cards.map((c, k) => (
-          <SessionCard key={`${c.session?.id}-${c.player?.id}`} s={c} now={now} width={w} first={k === 0}
+          <SessionCard key={`${c.session?.id}-${c.player?.id}`} s={c} now={now} width={w} first={k === 0} sportName={sportName?.(c.session?.sportCode)}
             onDirections={mapsUrl(c.session?.venue?.lat, c.session?.venue?.lng) ? () => onDirections(c) : undefined} onCheckIn={c.canCheckIn ? () => onCheckIn(c) : undefined} onChat={c.coach?.id ? () => onChat(c) : undefined} />
         ))}
       </ScrollView>

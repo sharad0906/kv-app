@@ -738,7 +738,11 @@
   "batch": "Batch",
   "chatCoach": "Chat coach",
   "nOfM": "{{n}} of {{m}}",
-  "cdDay": "Starts tomorrow"
+  "cdDay": "Starts tomorrow",
+  "sportWith": "{{sport}} · with {{coach}}",
+  "statAttOf": "{{a}} of {{h}} sessions",
+  "statRatingUp": "▲ {{n}} skill points this month",
+  "heroRank": "State rank #{{n}} · {{label}}"
  },
  "dash": {
   "morning": "Good morning",

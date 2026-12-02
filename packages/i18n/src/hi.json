@@ -738,7 +738,11 @@
   "batch": "बैच",
   "chatCoach": "कोच से चैट",
   "nOfM": "{{m}} में से {{n}}",
-  "cdDay": "कल शुरू"
+  "cdDay": "कल शुरू",
+  "sportWith": "{{sport}} · {{coach}} के साथ",
+  "statAttOf": "{{h}} में से {{a}} सेशन",
+  "statRatingUp": "▲ इस महीने {{n}} स्किल अंक",
+  "heroRank": "राज्य रैंक #{{n}} · {{label}}"
  },
  "dash": {
   "morning": "सुप्रभात",
