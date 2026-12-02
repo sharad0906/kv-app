@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Slot } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
@@ -10,6 +10,7 @@ import { ToastHost } from '@kv/ui';
 import { fontMap } from '../src/lib/fonts';
 import { setupI18n } from '../src/lib/i18n';
 import { useAuth } from '../src/store/auth';
+import { Intro, shouldShowIntro } from '../src/components/Intro';
 import { usePush } from "../src/lib/usePush";
 
 void SplashScreen.preventAutoHideAsync();
@@ -18,7 +19,7 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, sta
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts(fontMap);
-  const ready = useAuth((s) => s.ready);
+  const ready = useAuth((s) => s.ready); const [intro, setIntro] = useState(shouldShowIntro);
   useEffect(() => { void useAuth.getState().hydrate(); }, []);
   usePush();
   useEffect(() => { if (fontsLoaded && ready) void SplashScreen.hideAsync(); }, [fontsLoaded, ready]);
@@ -30,6 +31,7 @@ export default function RootLayout() {
           <StatusBar style="dark" />
           <Slot />
           <ToastHost />
+          {intro ? <Intro onDone={() => setIntro(false)} /> : null}
         </QueryClientProvider>
       </I18nextProvider>
     </SafeAreaProvider>
