@@ -1,5 +1,5 @@
 'use client';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap, type Schemas } from '@kv/api-client';
 import { api } from './auth';
 
@@ -19,3 +19,21 @@ export const useForceEnable = () => useMutation({
 export const useSaveConfig = () => useMutation({
   mutationFn: async (v: { key: string; value: unknown }) => unwrap(await api.PUT('/admin/config/{key}', { params: { path: { key: v.key } }, body: { value: v.value } })),
 });
+
+export function useVerifications(status: Schemas['VerificationStatus'] = 'SUBMITTED') {
+  return useInfiniteQuery({
+    queryKey: ['verifications', status], initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam }) => unwrap(await api.GET('/admin/verifications', { params: { query: { status, cursor: pageParam, limit: 20 } } })),
+    getNextPageParam: (p) => p.nextCursor ?? undefined,
+  });
+}
+export function useDecision() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { coachId: string; sportCode: string; decision: 'APPROVE' | 'REJECT' | 'REQUEST_INFO' | 'SUSPEND'; reason?: string; policeVerified?: boolean; verifiedCredentialIds?: string[] }) => {
+      const { coachId, sportCode, ...body } = v;
+      return unwrap(await api.POST('/admin/verifications/{coachId}/{sportCode}/decision', { params: { path: { coachId, sportCode } }, body }));
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['verifications'] }),
+  });
+}
