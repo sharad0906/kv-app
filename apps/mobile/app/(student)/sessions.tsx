@@ -94,6 +94,7 @@ function Payments() {
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
             {e.status === 'PENDING_PAYMENT' || e.status === 'OFFERED' || e.status === 'RENEWAL_DUE' ? <Button compact variant="accent" title={t('sess.payNow')} onPress={() => router.push({ pathname: '/pay/[ref]', params: { ref: e.id!, kind: 'enrolment', go: '1' } })} /> : null}
             {e.autopayActive ? <Button compact variant="secondary" title={t('sess.stopAutopay')} loading={stop.isPending} onPress={() => stop.mutate(e.id!, { onSuccess: () => toast(t('sess.autopayStopped'), 'success'), onError: (er) => toast(errorMessage(errorCode(er), t), 'error') })} /> : null}
+            {e.canReview ? <Button compact title={t('review.write')} onPress={() => router.push({ pathname: '/review/[enrolmentId]', params: { enrolmentId: e.id! } } as never)} /> : null}
             {e.status === 'ACTIVE' ? <Button compact variant="secondary" title={t('sess.requestRefund')} onPress={() => setRefund(e)} /> : null}
           </View>
         </Card>

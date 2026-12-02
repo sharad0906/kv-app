@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { track } from '../lib/analytics';
 import { unwrap } from '@kv/api-client';
 import { api, errorCode } from '../lib/api';
 import { flush, enqueue, type QueuedAttendance, type SendResult } from '../lib/offlineQueue';
@@ -21,7 +22,7 @@ export function useSaveAttendance(sessionId: string) {
         throw e;
       }
     },
-    onSuccess: (r) => { if (r.kind === 'saved') qc.setQueryData(['roster', sessionId], r.roster); void qc.invalidateQueries({ queryKey: ['coach', 'dashboard'] }); },
+    onSuccess: (r) => { if (r.kind === 'saved') track('attendance_marked'); if (r.kind === 'saved') qc.setQueryData(['roster', sessionId], r.roster); void qc.invalidateQueries({ queryKey: ['coach', 'dashboard'] }); },
   });
 }
 export const useSessionQr = (sessionId?: string) => useQuery({

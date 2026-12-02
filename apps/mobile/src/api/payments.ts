@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { track } from '../lib/analytics';
 import { unwrap, type Schemas } from '@kv/api-client';
 import { api } from '../lib/api';
 import { API_URL } from '../lib/config';
@@ -21,7 +22,7 @@ export function useCreateEnrolment() {
   const refresh = useRefresh();
   return useMutation({
     mutationFn: async (b: { batchId: string; playerId: string; plan: Schemas['Enrolment']['plan'] & string }) => unwrap(await api.POST('/enrolments', { params: { header: { 'Idempotency-Key': uuid() } }, body: b })),
-    onSuccess: refresh,
+    onSuccess: () => { track('enrol_started'); refresh(); },
   });
 }
 export const useCancelEnrolment = () => { const refresh = useRefresh(); return useMutation({ mutationFn: async (id: string) => unwrap(await api.POST('/enrolments/{enrolmentId}/cancel', { params: { path: { enrolmentId: id } } })), onSuccess: refresh }); };

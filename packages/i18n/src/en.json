@@ -834,5 +834,80 @@
   "emptyBody": "Rankings fill up as coaches and players complete sessions.",
   "onlyTop": "Only the top three so far.",
   "formula": "Separate leaderboards for every sport. Coach Score = reviews 35% · retention 25% · student improvement 20% · verification 10% · responsiveness 10%. Updated nightly."
+ },
+ "review": {
+  "title": "Rate your coach",
+  "write": "Write a review",
+  "starN": "{{n}} stars",
+  "body": "What went well? (optional)",
+  "submit": "Submit review",
+  "thanks": "Thanks for your review",
+  "thanksBody": "It helps other families find the right coach.",
+  "mine": "My reviews",
+  "none": "No reviews yet",
+  "reply": "Reply",
+  "replyLabel": "Your reply (max 300 characters)",
+  "replySend": "Post reply",
+  "tag": {
+   "PUNCTUAL": "Punctual",
+   "TECHNICAL": "Technical",
+   "MOTIVATING": "Motivating",
+   "SAFE": "Safe",
+   "GOOD_WITH_KIDS": "Good with kids",
+   "VALUE_FOR_MONEY": "Value for money"
+  }
+ },
+ "report": {
+  "cta": "Report",
+  "title": "Report",
+  "body": "Tell us what is wrong. Our team reviews every report.",
+  "reason": "Reason",
+  "send": "Send report",
+  "sent": "Report sent"
+ },
+ "chat": {
+  "title": "Messages",
+  "empty": "No conversations yet",
+  "emptyBody": "Message a coach from their profile.",
+  "unread": "{{n}} unread",
+  "noMessages": "Say hello",
+  "message": "Message",
+  "send": "Send",
+  "attach": "Attach photo",
+  "image": "Photo",
+  "masked": "Contact details are hidden until a session is booked.",
+  "seen": "Seen",
+  "blocked": "This conversation is blocked.",
+  "blockedToast": "You cannot send messages in this conversation.",
+  "messageCoach": "Message coach"
+ },
+ "set": {
+  "role": "Switch role",
+  "roles": {
+   "STUDENT": "Student",
+   "PARENT": "Parent",
+   "COACH": "Coach",
+   "ACADEMY_ADMIN": "Academy",
+   "PLATFORM_ADMIN": "Admin"
+  },
+  "language": "Language",
+  "family": "Family and consents",
+  "leaderboard": "Show my child on public leaderboards",
+  "media": "Allow photos and media to be public",
+  "saved": "Saved coaches",
+  "noSaved": "No saved coaches yet",
+  "prefs": "Notifications",
+  "cat": {
+   "REMINDERS": "Reminders",
+   "PAYMENTS": "Payments",
+   "ATTENDANCE": "Attendance",
+   "ASSESSMENTS": "Assessments",
+   "MESSAGES": "Messages",
+   "MARKETING": "Offers and news"
+  },
+  "delete": "Delete account",
+  "deleteTitle": "Delete your account?",
+  "deleteBody": "Your account and your children's data will be deleted within 30 days. This cannot be undone.",
+  "deleteConfirm": "Yes, delete my account"
  }
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { track } from '../../src/lib/analytics';
 import { Linking, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -47,7 +48,7 @@ export default function Pay() {
     if (stage !== 'pay' || !payment?.id || phase === 'success' || phase === 'failed') return;
     const id = setInterval(async () => {
       setElapsed(Date.now() - t0.current);
-      try { const p = await getPayment(payment.id!); setPayment(p); if (p.status === 'CAPTURED' || p.status === 'FAILED') { void qc.invalidateQueries(); } } catch { /* keep polling */ }
+      try { const p = await getPayment(payment.id!); setPayment(p); if (p.status === 'CAPTURED' || p.status === 'FAILED') { track(p.status === 'CAPTURED' ? 'payment_succeeded' : 'payment_failed'); void qc.invalidateQueries(); } } catch { /* keep polling */ }
     }, 2000);
     return () => clearInterval(id);
   }, [stage, payment?.id, phase, qc]);

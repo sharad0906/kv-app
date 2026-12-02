@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { track } from '../lib/analytics';
 import { unwrap, type Schemas } from '@kv/api-client';
 import { api } from '../lib/api';
 import { uuid } from '../lib/time';
@@ -42,7 +43,7 @@ export function useToggleFavourite() {
   return useMutation({
     mutationFn: async (v: { coachId: string; on: boolean }) =>
       v.on ? unwrap(await api.PUT('/me/favourites/{coachId}', { params: { path: { coachId: v.coachId } }, body: {} })) : unwrap(await api.DELETE('/me/favourites/{coachId}', { params: { path: { coachId: v.coachId } } })),
-    onSuccess: (_d, v) => { void qc.invalidateQueries({ queryKey: ['coach', v.coachId] }); void qc.invalidateQueries({ queryKey: ['favourites'] }); },
+    onSuccess: (_d, v) => { if (v.on) track('coach_saved'); void qc.invalidateQueries({ queryKey: ['coach', v.coachId] }); void qc.invalidateQueries({ queryKey: ['favourites'] }); },
   });
 }
 export const useCreateBooking = () => useMutation({

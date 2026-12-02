@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
+import { track } from '../../../src/lib/analytics';
 import { Pressable, Share, View } from 'react-native';
+import { useStartThread } from '../../../src/api/chat';
+import { ReportSheet, type ReportTarget } from '../../../src/features/reviews/ReportSheet';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
@@ -13,7 +16,8 @@ import { errorCode } from '../../../src/lib/api';
 /** S04 Coach profile (US-DISC-02/03) */
 export default function CoachProfile() {
   const { t } = useTranslation(); const { coachId } = useLocalSearchParams<{ coachId: string }>();
-  const coach = useCoachPublic(coachId); const [sportCode, setSport] = useState<string>();
+  const coach = useCoachPublic(coachId); const [sportCode, setSport] = useState<string>(); const [report, setReport] = useState<ReportTarget>(); const start = useStartThread();
+  useEffect(() => { if (coach.data?.id) track('coach_profile_viewed'); }, [coach.data?.id]);
   useEffect(() => { if (!sportCode && coach.data?.sports?.[0]?.sportCode) setSport(coach.data.sports[0].sportCode); }, [coach.data, sportCode]);
   const batches = usePublicBatches(coachId, sportCode); const reviews = useCoachReviews(coachId, sportCode, 3); const fav = useToggleFavourite();
   const back = <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/discover'))} accessibilityRole="button" accessibilityLabel={t('common.back')} style={{ width: 44, height: 44, justifyContent: 'center' }}><Icon name="back" /></Pressable>;
@@ -79,14 +83,17 @@ export default function CoachProfile() {
           </Pressable>
         ) : null}
       </Card>
+      <Button variant="secondary" title={t('chat.messageCoach')} loading={start.isPending} onPress={() => start.mutate({ coachId: c.id!, sportCode: s?.sportCode }, { onSuccess: (th) => router.push({ pathname: '/chat/[threadId]', params: { threadId: th.id! } } as never), onError: (e) => toast(errorMessage(errorCode(e), t), 'error') })} />
       <Text variant="h2">{t('coachp.reviewsTitle')}</Text>
       {!reviews.data?.items?.length ? <Text color={colors.muted}>{t('coachp.noReviews')}</Text> : reviews.data.items.map((r) => (
         <Card key={r.id} style={{ gap: 8 }}>
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><Text color={colors.accent}>{'★'.repeat(r.stars ?? 0)}</Text><Text variant="xs" weight={600} color={colors.muted}>{r.authorLabel}</Text></View>
           {r.body ? <Text variant="sm" weight={600}>“{r.body}”</Text> : null}
           {r.coachReply ? <Text variant="xs" color={colors.muted}>↳ {r.coachReply}</Text> : null}
+          <Pressable onPress={() => setReport({ targetType: 'REVIEW', targetId: r.id! })} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}><Text variant="xs" color={colors.muted}>{t('report.cta')}</Text></Pressable>
         </Card>
       ))}
+      <ReportSheet target={report} onClose={() => setReport(undefined)} />
     </Screen>
   );
 }
