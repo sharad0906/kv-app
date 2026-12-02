@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FlatList, RefreshControl, ScrollView, View } from 'react-native';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '@kv/theme';
@@ -54,6 +55,7 @@ export default function Students() {
         <Text variant="sm">{open?.attendancePct30d != null ? t('stud.attendance', { n: open.attendancePct30d }) : t('stud.noAttendance')}</Text>
         <Text variant="sm">{open?.lastAssessmentAt ? t('stud.assessed', { date: istDate(open.lastAssessmentAt) }) : t('stud.notAssessed')}</Text>
         {open?.parentChatAvailable ? <Text variant="xs" color={colors.muted}>{t('stud.chat')}</Text> : null}
+        <Button title={t('player.open')} onPress={() => { const o = open!; setOpen(undefined); router.push({ pathname: '/players/[playerId]', params: { playerId: o.player!.id!, name: o.player!.displayName ?? '', sportCode: o.sportCode ?? '' } }); }} />
         <Button variant="secondary" title={t('stud.close')} onPress={() => setOpen(undefined)} />
       </BottomSheet>
     </SafeAreaView>

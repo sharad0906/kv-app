@@ -1,20 +1,27 @@
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
-import { Button } from '@kv/ui';
+import { Button, Skeleton, Text } from '@kv/ui';
 import { Screen } from '../../src/components/Screen';
 import { PlayerSwitcher } from '../../src/components/PlayerSwitcher';
-import { Placeholder } from '../../src/components/Placeholder';
+import { PlayerProfile } from '../../src/features/player/PlayerProfile';
+import { usePlayers } from '../../src/api/family';
+import { useActivePlayer } from '../../src/store/player';
 import { useLogout } from '../../src/api/hooks';
 
-/** Profile tab: full screen (S08/S21) lands later; hosts family management for now. */
+/** Profile tab = S07 for the active player; settings (S20) arrive with FE-40 */
 export default function Profile() {
-  const { t } = useTranslation(); const logout = useLogout();
+  const { t } = useTranslation(); const logout = useLogout(); const players = usePlayers(); const { playerId } = useActivePlayer();
+  const p = players.data?.find((x) => x.id === playerId) ?? players.data?.find((x) => x.isSelf) ?? players.data?.[0];
   return (
-    <View style={{ flex: 1 }}>
-      <Screen scroll={false}><PlayerSwitcher /><Button variant="secondary" title={t('family.add')} onPress={() => router.push('/family/add-child')} /></Screen>
-      <Placeholder name={t('nav.profile')} />
-      <Button variant="secondary" title={t('auth.signOut')} style={{ margin: 16 }} onPress={async () => { await logout(); router.replace('/onboarding/role'); }} />
-    </View>
+    <Screen onRefresh={() => { void players.refetch(); }} refreshing={players.isRefetching}>
+      <Text variant="h1">{t('nav.profile')}</Text>
+      <PlayerSwitcher />
+      {players.isLoading ? <Skeleton height={120} round={16} /> : p ? <PlayerProfile key={p.id} player={p} /> : null}
+      <View style={{ gap: 10 }}>
+        <Button variant="secondary" title={t('family.add')} onPress={() => router.push('/family/add-child')} />
+        <Button variant="secondary" title={t('auth.signOut')} onPress={async () => { await logout(); router.replace('/onboarding/role'); }} />
+      </View>
+    </Screen>
   );
 }

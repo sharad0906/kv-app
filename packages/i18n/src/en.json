@@ -786,5 +786,36 @@
   "allowCamera": "Allow camera",
   "manual": "No camera? Enter the code shown under the QR.",
   "code": "Check-in code"
+ },
+ "assess": {
+  "title": "Assess player",
+  "hint": "Score every skill from 1 to 10. You can edit this month's assessment until month end.",
+  "save": "Save assessment",
+  "saved": "Assessment saved",
+  "previous": "Last: {{n}}",
+  "custom": "custom",
+  "required": "Score required",
+  "unset": "not set",
+  "note": "Coach note (max {{n}} characters)",
+  "noteLong": "Keep the note under {{n}} characters"
+ },
+ "player": {
+  "title": "Player profile",
+  "coach": "Coach: {{name}}",
+  "addSport": "+ Add sport",
+  "noSports": "No sports yet",
+  "rating": "{{sport}} rating",
+  "provisional": "Provisional",
+  "ratingPending": "After 4 sessions",
+  "rank": "State rank",
+  "attendance": "Attendance",
+  "thisMonth": "This month",
+  "pendingBody": "Rating unlocks after 4 attended sessions and a first assessment. Attended: {{n}}. Assessment: {{a}}.",
+  "noAssessment": "not yet",
+  "skills": "{{sport}} skills",
+  "by": "by {{name}}",
+  "noAssessmentYet": "No assessment yet. Your coach assesses skills once a month.",
+  "history": "Assessment history",
+  "open": "Open profile"
  }
 }
