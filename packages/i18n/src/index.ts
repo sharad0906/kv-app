@@ -1,4 +1,5 @@
 import i18next from 'i18next';
+import { initReactI18next } from 'react-i18next';
 import en from './en.json';
 import hi from './hi.json';
 
@@ -7,7 +8,7 @@ export type Lang = 'en' | 'hi';
 
 export function initI18n(lng: Lang = 'en') {
   if (!i18next.isInitialized) {
-    void i18next.init({ resources, lng, fallbackLng: 'en', interpolation: { escapeValue: false }, returnNull: false, initAsync: false });
+    void i18next.use(initReactI18next).init({ resources, lng, fallbackLng: 'en', interpolation: { escapeValue: false }, returnNull: false, initAsync: false });
   } else if (i18next.language !== lng) void i18next.changeLanguage(lng);
   return i18next;
 }
