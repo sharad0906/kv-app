@@ -78,3 +78,16 @@ export function useSuspendUser() {
   const qc = useQueryClient();
   return useMutation({ mutationFn: async (v: { userId: string; suspended: boolean; reason: string }) => { const { userId, ...body } = v; return unwrap(await api.POST('/admin/users/{userId}/suspend', { params: { path: { userId } }, body })); }, onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-users'] }) });
 }
+
+export const usePayouts = (status: Schemas['PayoutStatus']) => useQuery({ queryKey: ['payouts', status], queryFn: async () => unwrap(await api.GET('/admin/payouts', { params: { query: { status } } })) });
+export function useApprovePayouts() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: async (payoutIds: string[]) => unwrap(await api.POST('/admin/payouts/approve', { body: { payoutIds } })), onSuccess: () => qc.invalidateQueries({ queryKey: ['payouts'] }) });
+}
+export const useMyAcademy = () => useQuery({ queryKey: ['academy', 'mine'], retry: false, queryFn: async () => unwrap(await api.GET('/academies/mine')) });
+export const useAcademyEarnings = (id: string | undefined, month: string) => useQuery({ queryKey: ['academy', id, 'earnings', month], enabled: !!id, queryFn: async () => unwrap(await api.GET('/academies/{academyId}/earnings', { params: { path: { academyId: id! }, query: { month } } })) });
+export const useInviteCoach = () => useMutation({ mutationFn: async (v: { academyId: string; phone: string }) => unwrap(await api.POST('/academies/{academyId}/invites', { params: { path: { academyId: v.academyId } }, body: { phone: v.phone } })) });
+export const useRemoveAcademyCoach = () => {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: async (v: { academyId: string; coachId: string }) => unwrap(await api.DELETE('/academies/{academyId}/coaches/{coachId}', { params: { path: v } })), onSuccess: () => qc.invalidateQueries({ queryKey: ['academy'] }) });
+};
