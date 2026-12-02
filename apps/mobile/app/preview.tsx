@@ -19,7 +19,7 @@ export default function Preview() {
         <Button title="Loading" loading />
         <View style={{ flexDirection: 'row', gap: 8 }}><Chip label="All" active /><Chip label="Nearby" /><SportChip label="Volleyball" color="#1747D1" active /><SportChip label="Cricket" color="#0B1F3A" /></View>
         <View style={{ flexDirection: 'row', gap: 8 }}><Pill label="Verified" tone="green" /><Pill label="Trial" tone="blue" /><Pill label="₹1,200/mo" tone="orange" /><Pill label="Pending" tone="yellow" /></View>
-        <CoachCard name="Ravi Kumar" verified sportLabels={['Volleyball', 'Badminton']} rating={4.8} ratingCount={126} distanceLabel="2.1 km" fromPaise={150000} fromSuffix="/mo" />
+        <CoachCard name="Ravi Kumar" verified headline="Setter & serve specialist · 12 yrs" areaLine="Kadavanthra, Kochi · 2.1 km" rating={4.8} reviewCount={126} scoreLabel="Score 862" feeLabel="₹2,500/mo" availabilityLine="4 seats left in Evening Advanced" />
         <View style={{ flexDirection: 'row', gap: 8 }}><StatTile label="Rating" value="4.8" sub="126 reviews" /><StatTile label="Earned" value="₹1,42,500" /></View>
         <Card style={{ gap: 10 }}><SkillBar label="Serve" value={8} highlight /><SkillBar label="Block" value={6} /></Card>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><Avatar name="Sneha Menon" size="sm" /><Avatar name="Arjun Joseph" /><Avatar name="Ananya S" size="lg" /><Avatar name="Ravi Kumar" size="xl" /></View>

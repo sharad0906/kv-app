@@ -10,6 +10,7 @@ import { ToastHost } from '@kv/ui';
 import { fontMap } from '../src/lib/fonts';
 import { setupI18n } from '../src/lib/i18n';
 import { useAuth } from '../src/store/auth';
+import { usePush } from "../src/lib/usePush";
 
 void SplashScreen.preventAutoHideAsync();
 const i18n = setupI18n();
@@ -19,6 +20,7 @@ export default function RootLayout() {
   const [fontsLoaded] = useFonts(fontMap);
   const ready = useAuth((s) => s.ready);
   useEffect(() => { void useAuth.getState().hydrate(); }, []);
+  usePush();
   useEffect(() => { if (fontsLoaded && ready) void SplashScreen.hideAsync(); }, [fontsLoaded, ready]);
   if (!fontsLoaded || !ready) return null;
   return (

@@ -4234,6 +4234,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List config keys with current and default values (A04; additive, CC-03) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            key: string;
+                            value: unknown;
+                            defaultValue?: unknown;
+                            /** Format: date-time */
+                            updatedAt?: string | null;
+                            /** Format: uuid */
+                            updatedBy?: string | null;
+                        }[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/config/{key}": {
         parameters: {
             query?: never;
@@ -5258,6 +5302,10 @@ export interface components {
             pricePaise?: components["schemas"]["Money"];
             /** Format: date-time */
             holdExpiresAt?: string | null;
+            /** @description present for slot (1-on-1 or slot trial) bookings */
+            slot?: components["schemas"]["Slot"];
+            /** @description set on cancelled bookings: true when cancelled >= 12 h before start (student) or by the coach and a payment exists */
+            refundEligible?: boolean;
         };
         Enrolment: {
             /** Format: uuid */
@@ -5285,6 +5333,8 @@ export interface components {
             /** Format: date-time */
             holdExpiresAt?: string | null;
             autopayActive?: boolean;
+            /** @description renewal stopped; enrolment closes at cycleEnd (CC-04) */
+            endsAtCycleEnd?: boolean;
             attendedSessions?: number;
             canReview?: boolean;
         };
