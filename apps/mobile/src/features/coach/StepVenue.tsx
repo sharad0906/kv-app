@@ -9,7 +9,7 @@ import { useCoachVenues } from '../../api/coach';
 import { errorCode } from '../../lib/api';
 import { WizardShell } from './Shell';
 
-/** Step 3: venues (S14 form lives at /(coach)/venues/[venueId]) */
+/** Step 3: venues (S14 form lives at /venues/[venueId]) */
 export function StepVenue({ self }: { self: Schemas['CoachSelf'] }) {
   const { t } = useTranslation();
   const v = useCoachVenues();
@@ -20,13 +20,13 @@ export function StepVenue({ self }: { self: Schemas['CoachSelf'] }) {
         <ErrorState message={errorMessage(errorCode(v.error), t)} retryLabel={t('common.retry')} onRetry={() => v.refetch()} />
       ) : !v.data?.length ? <EmptyState icon="pin" title={t('coach.venue.empty')} body={t('coach.venue.emptyBody')} /> : (
         v.data.map((x) => (
-          <Card key={x.id} onPress={() => router.push(`/(coach)/venues/${x.id}`)} accessibilityLabel={x.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Card key={x.id} onPress={() => router.push(`/venues/${x.id}?from=wizard`)} accessibilityLabel={x.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Icon name="pin" size={20} color={colors.primary} />
             <View style={{ flex: 1 }}><Text weight={700}>{x.name}</Text><Text variant="xs" color={colors.muted} numberOfLines={1}>{x.address}</Text></View>
           </Card>
         ))
       )}
-      <Button variant="secondary" title={t('coach.venue.add')} onPress={() => router.push('/(coach)/venues/new')} />
+      <Button variant="secondary" title={t('coach.venue.add')} onPress={() => router.push('/venues/new?from=wizard')} />
     </WizardShell>
   );
 }

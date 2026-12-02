@@ -1,0 +1,27 @@
+appId: in.khelveer.app
+name: 1 New student - OTP, role, sports, discover, enrol, pay, session appears
+---
+- clearState
+- launchApp
+- tapOn: "Continue with mobile number"
+- inputText: "01011990"            # date of birth (DD/MM/YYYY)
+- tapOn: "Continue"
+- tapOn:
+    id: "phone-input"
+- inputText: "9000000011"
+- tapOn: "Send OTP"
+- tapOn:
+    id: "otp-input"
+- inputText: "123456"
+- inputText: "Ananya"             # profile step: first name
+- tapOn: "Continue"
+- tapOn: "Volleyball.*"
+- tapOn: "Badminton.*"
+- tapOn: "Continue · 2 sports selected"
+- assertVisible: "Home"
+- tapOn: "Discover"
+- tapOn: "Ravi Kumar.*"           # S04 coach profile (FE-21)
+- tapOn: "Enrol"                  # S05 (FE-22)
+- tapOn: "Pay"
+- tapOn: "Sessions"
+- assertVisible: ".*Ravi Kumar.*"

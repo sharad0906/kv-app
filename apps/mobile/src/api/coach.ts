@@ -19,7 +19,8 @@ export function useCoachSelf() {
 }
 function useSelfMutation<V, R>(fn: (v: V) => Promise<R>) {
   const qc = useQueryClient();
-  return useMutation({ mutationFn: fn, onSuccess: () => qc.invalidateQueries({ queryKey: ck.self }) });
+  // /me too: creating the coach profile adds the COACH role, which the (coach) route guard reads
+  return useMutation({ mutationFn: fn, onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ck.self }), qc.refetchQueries({ queryKey: ['me'] })]) });
 }
 export const useSaveProfile = (exists: boolean) =>
   useSelfMutation(async (b: Schemas['CoachProfileInput']) => unwrap(exists ? await api.PATCH('/coach/profile', { body: b }) : await api.POST('/coach/profile', { body: b })));

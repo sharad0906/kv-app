@@ -6,12 +6,12 @@ import { colors, radius } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
 import type { Schemas } from '@kv/api-client';
 import { Button, Chip, ErrorState, Field, Icon, Skeleton, Text, toast } from '@kv/ui';
-import { Screen } from '../../../src/components/Screen';
-import { MapPin, type LatLng } from '../../../src/components/MapPin';
-import { useSaveVenue, useVenue } from '../../../src/api/coach';
-import { useCities, useSports } from '../../../src/api/hooks';
-import { errorCode } from '../../../src/lib/api';
-import { pickImage, uploadFile, validateFile } from '../../../src/lib/upload';
+import { Screen } from '../../src/components/Screen';
+import { MapPin, type LatLng } from '../../src/components/MapPin';
+import { useSaveVenue, useVenue } from '../../src/api/coach';
+import { useCities, useSports } from '../../src/api/hooks';
+import { errorCode } from '../../src/lib/api';
+import { pickImage, uploadFile, validateFile } from '../../src/lib/upload';
 
 const FACILITIES = ['PARKING', 'CHANGING_ROOM', 'DRINKING_WATER', 'FLOODLIGHTS', 'WASHROOM', 'FIRST_AID'] as const;
 const Row = ({ children }: { children: React.ReactNode }) => <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{children}</View>;
@@ -27,7 +27,8 @@ export function buildVenue(f: { name: string; address: string; area: string; pin
 /** S14 Add/edit venue: form + map pin + photo grid (US-VENUE-01). Venue types come from GET /sports. */
 export default function VenueScreen() {
   const { t } = useTranslation();
-  const { venueId } = useLocalSearchParams<{ venueId: string }>();
+  const { venueId, from } = useLocalSearchParams<{ venueId: string; from?: string }>();
+  const leave = () => (from === 'wizard' ? router.replace('/coach-onboarding/3') : router.back());
   const isNew = venueId === 'new';
   const existing = useVenue(venueId); const cities = useCities(); const sports = useSports(); const save = useSaveVenue(isNew ? undefined : venueId);
   const [f, setF] = useState({ name: '', address: '', area: '', pincode: '', cityId: undefined as string | undefined });
@@ -54,13 +55,13 @@ export default function VenueScreen() {
   const body = buildVenue({ ...f, pin, sports: sel, facilities: fac, photoKeys: photos.map((p) => p.key) });
   const onSave = async () => {
     if (!body) { toast(t('venue.invalid'), 'error'); return; }
-    try { await save.mutateAsync(body); toast(t('venue.saved'), 'success'); router.back(); } catch (e) { toast(errorMessage(errorCode(e), t), 'error'); }
+    try { await save.mutateAsync(body); toast(t('venue.saved'), 'success'); leave(); } catch (e) { toast(errorMessage(errorCode(e), t), 'error'); }
   };
 
   if (!isNew && existing.isLoading) return <Screen><Skeleton height={48} round={12} /><Skeleton height={48} round={12} /><Skeleton height={180} round={16} /></Screen>;
   if (!isNew && existing.isError) return <Screen><ErrorState message={errorMessage(errorCode(existing.error), t)} retryLabel={t('common.retry')} onRetry={() => existing.refetch()} /></Screen>;
   return (
-    <Screen footer={<><Button variant="secondary" title={t('common.cancel')} onPress={() => router.back()} /><Button flex title={t('venue.save')} loading={save.isPending} onPress={onSave} /></>}>
+    <Screen footer={<><Button variant="secondary" title={t('common.cancel')} onPress={leave} /><Button flex title={t('venue.save')} loading={save.isPending} onPress={onSave} /></>}>
       <Text variant="h1" style={{ marginTop: 8 }}>{isNew ? t('venue.titleNew') : t('venue.titleEdit')}</Text>
       <Field label={t('venue.name')} value={f.name} onChangeText={(v) => setF({ ...f, name: v })} />
       <Field label={t('venue.address')} value={f.address} onChangeText={(v) => setF({ ...f, address: v })} multiline />

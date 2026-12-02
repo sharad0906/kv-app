@@ -24,10 +24,11 @@ export default function Profile() {
   const { role, dob } = useOnboarding();
   const add = useAddRole();
   const [err, setErr] = useState<string | undefined>();
-  const started = useRef(false);
+  const started = useRef(false); const finished = useRef(false);
   const { control, handleSubmit, formState: { errors } } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: { firstName: '', lastName: '', gender: 'UNDISCLOSED' } });
 
   const finish = (r: NonNullable<typeof role>) => {
+    finished.current = true; // clear() resets role; don't bounce back to S01
     useOnboarding.getState().clear();
     router.replace(r === 'STUDENT' ? '/onboarding/sports' : r === 'COACH' ? '/coach-onboarding/1' : '/(student)/home');
   };
@@ -37,6 +38,7 @@ export default function Profile() {
     try { await add.mutateAsync({ role, selfPlayer }); finish(role); } catch (e) { setErr(errorMessage(errorCode(e), t)); }
   };
   useEffect(() => {
+    if (finished.current) return;
     if (!role) { router.replace('/onboarding/role'); return; }
     // Coach role is created by POST /coach/profile in the wizard (step 1), not /me/roles.
     if (role === 'COACH') { finish('COACH'); return; }

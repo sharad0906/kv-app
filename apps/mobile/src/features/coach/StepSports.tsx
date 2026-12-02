@@ -19,8 +19,9 @@ export function draftToInput(d: SportDraft): Schemas['CoachSportInput'] | null {
   const years = Number(d.years);
   if (d.years === '' || !Number.isInteger(years) || years < 0 || years > 60) return null;
   const min = Number(d.minAge); const max = Number(d.maxAge);
+  if (!d.level) return null; // API requires PLAYING_LEVEL for submission
   if (!d.minAge || !d.maxAge || min > max) return null; // age group is required for submission (API: AGE_GROUP)
-  return { yearsCoaching: years, ...(d.level ? { playingLevel: d.level } : {}), specialisations: d.specs.slice(0, 5), ...(d.headline ? { headline: d.headline.slice(0, 60) } : {}),
+  return { yearsCoaching: years, playingLevel: d.level, specialisations: d.specs.slice(0, 5), ...(d.headline ? { headline: d.headline.slice(0, 60) } : {}),
     ...(d.minAge ? { minAge: Number(d.minAge) } : {}), ...(d.maxAge ? { maxAge: Number(d.maxAge) } : {}) };
 }
 

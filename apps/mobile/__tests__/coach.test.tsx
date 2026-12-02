@@ -3,7 +3,7 @@ import { validateFile } from '../src/lib/upload';
 import { draftToInput } from '../src/features/coach/StepSports';
 import { basicsSchema } from '../src/features/coach/StepBasics';
 import { IFSC_RE, UPI_RE } from '../src/features/coach/StepKyc';
-import { buildVenue } from '../app/(coach)/venues/[venueId]';
+import { buildVenue } from '../app/venues/[venueId]';
 import { missingFromError } from '../src/api/coach';
 import { ApiError } from '@kv/api-client';
 import StatusScreen from '../src/features/coach/Status';
@@ -24,6 +24,7 @@ test('sport draft requires years and an age group, caps specialisations', () => 
   expect(draftToInput({ ...ok, years: '' })).toBeNull();
   expect(draftToInput({ ...ok, minAge: '20' })).toBeNull();
   expect(draftToInput({ ...ok, minAge: '' })).toBeNull();
+  expect(draftToInput({ ...ok, level: undefined })).toBeNull();
 });
 test('bio min 80 chars, GSTIN format', () => {
   const base = { displayName: 'R', bio: 'x'.repeat(80), languages: ['English'], gstin: '' };

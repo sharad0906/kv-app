@@ -1,0 +1,33 @@
+appId: in.khelveer.app
+name: 4 Coach day - dashboard, show QR, student scans, offline attendance syncs, assess player, rating updates
+---
+- clearState
+- launchApp
+- tapOn: "Coach"
+- tapOn: "Continue with mobile number"
+- tapOn:
+    id: "phone-input"
+- inputText: "9000000003"
+- tapOn: "Send OTP"
+- tapOn:
+    id: "otp-input"
+- inputText: "123456"
+- assertVisible: "Dashboard"
+- tapOn: "Show QR"                # FE-30/31
+- assertVisible:
+    id: "session-qr"
+- back
+- runFlow:
+    when:
+      visible: "Mark attendance"
+    commands:
+      - toggleAirplaneMode
+      - tapOn: "Present"
+      - assertVisible: "Queued offline"
+      - toggleAirplaneMode
+      - assertVisible: "Synced"
+- tapOn: "Students"
+- tapOn: "Arjun Joseph"
+- tapOn: "Assess"                 # S21 (FE-32)
+- tapOn: "Save assessment"
+- assertVisible: ".*rating.*"

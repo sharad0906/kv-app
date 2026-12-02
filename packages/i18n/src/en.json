@@ -239,7 +239,8 @@
    "BIO": "Complete your bio",
    "PHOTO": "Add a photo",
    "POLICE_VERIFICATION": "Police verification needed",
-   "AGE_GROUP": "Set an age group"
+   "AGE_GROUP": "Set an age group",
+   "PLAYING_LEVEL": "Choose your highest playing level"
   },
   "submitSport": "Submit {{sport}}",
   "submitted": "Submitted for verification",

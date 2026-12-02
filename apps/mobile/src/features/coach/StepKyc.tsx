@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +9,7 @@ import type { Schemas } from '@kv/api-client';
 import { Button, Card, Field, Pill, SegmentedControl, Text, toast } from '@kv/ui';
 import { missingFromError, useSavePayout, useStartKyc, useSubmitSport, ck } from '../../api/coach';
 import { useQueryClient } from '@tanstack/react-query';
-import { API_URL } from '../../lib/config';
+import { API_URL, DEV_TOOLS } from '../../lib/config';
 import { errorCode } from '../../lib/api';
 import { WizardShell, Label } from './Shell';
 
@@ -30,7 +30,8 @@ export function StepKyc({ self }: { self: Schemas['CoachSelf'] }) {
   const startKyc = async () => {
     try {
       const r = await kyc.mutateAsync();
-      if (r.redirectUrl) { setRef(r.redirectUrl.split('/').pop() ?? null); toast(t('coach.kyc.opened')); void Linking.openURL(r.redirectUrl); }
+      // web: open in a new tab so the app tab stays alive
+      if (r.redirectUrl) { setRef(r.redirectUrl.split('/').pop() ?? null); toast(t('coach.kyc.opened')); if (Platform.OS === 'web') window.open(r.redirectUrl, '_blank', 'noopener'); else void Linking.openURL(r.redirectUrl); }
     } catch (e) { toast(errorMessage(errorCode(e), t), 'error'); }
   };
   const devPass = async () => {
@@ -63,7 +64,7 @@ export function StepKyc({ self }: { self: Schemas['CoachSelf'] }) {
         </View>
         {self.kycStatus !== 'PASSED' ? <Button variant="secondary" title={t('coach.kyc.start')} loading={kyc.isPending} onPress={startKyc} /> : null}
         {self.kycStatus !== 'PASSED' && ref ? <Button compact variant="secondary" title={t('coach.kyc.refresh')} onPress={() => qc.invalidateQueries({ queryKey: ck.self })} /> : null}
-        {__DEV__ && ref && self.kycStatus !== 'PASSED' ? <Button compact variant="secondary" title={t('coach.kyc.devPass')} onPress={devPass} /> : null}
+        {DEV_TOOLS && ref && self.kycStatus !== 'PASSED' ? <Button compact variant="secondary" title={t('coach.kyc.devPass')} onPress={devPass} /> : null}
       </Card>
       <Card style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

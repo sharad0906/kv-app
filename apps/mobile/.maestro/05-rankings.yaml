@@ -1,0 +1,21 @@
+appId: in.khelveer.app
+name: 5 Rankings - switch sport and scope, own row pinned
+---
+- clearState
+- launchApp
+- tapOn: "Continue with mobile number"
+- tapOn:
+    id: "phone-input"
+- inputText: "9000000001"
+- tapOn: "Send OTP"
+- tapOn:
+    id: "otp-input"
+- inputText: "123456"
+- tapOn: "Rankings"
+- assertVisible: "Rankings"
+- tapOn: "Volleyball.*"
+- tapOn: "Badminton"
+- tapOn: "Players"
+- tapOn: "Kerala"
+- assertVisible:
+    id: "own-row"

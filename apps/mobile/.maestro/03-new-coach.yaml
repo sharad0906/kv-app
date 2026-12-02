@@ -1,0 +1,70 @@
+appId: in.khelveer.app
+name: 3 New coach - onboarding 5 steps, submit, (admin approves in web), create batch, appears in search
+---
+- clearState
+- launchApp
+- tapOn: "Coach"
+- tapOn: "Continue with mobile number"
+- tapOn:
+    id: "phone-input"
+- inputText: "9000000012"
+- tapOn: "Send OTP"
+- tapOn:
+    id: "otp-input"
+- inputText: "123456"
+# step 1 about you
+- tapOn: "Add a photo"
+- tapOn: "Display name"
+- inputText: "Test Coach"
+- tapOn: "Bio.*"
+- inputText: "Ten years coaching school and club volleyball, focused on fundamentals, serve receive and match tactics for juniors."
+- tapOn: "English"
+- tapOn: "Next"
+# step 2 sports
+- tapOn: "Volleyball"
+- tapOn: "Years coaching"
+- inputText: "5"
+- tapOn: "Min age"
+- inputText: "8"
+- tapOn: "Max age"
+- inputText: "18"
+- tapOn: "Next"
+# step 3 venue
+- tapOn: "Add a venue"
+- tapOn: "Venue name"
+- inputText: "Kadavanthra Indoor"
+- tapOn: "Address"
+- inputText: "Kadavanthra, Kochi"
+- tapOn: "Volleyball"
+- tapOn: "Save venue"
+- tapOn: "Next"
+# step 4 credentials
+- tapOn: "Choose file"
+- tapOn: "Add credential"
+- tapOn: "Next"
+# step 5 KYC and payout
+- tapOn: "Start KYC"
+- tapOn: "Simulate KYC pass (dev)"
+- tapOn: "UPI ID"
+- inputText: "coach@okhdfc"
+- tapOn: "Verify & save"
+- tapOn: "Submit for verification"
+- assertVisible: "In review"
+# admin approves in the web console (A01) - see e2e/coach-to-batch.spec.ts
+- tapOn: "Go to dashboard"
+- tapOn: "Schedule"
+- tapOn: "Create batch"
+- tapOn: "Batch title.*"
+- inputText: "Evening Advanced"
+- tapOn: "Min age"
+- inputText: "14"
+- tapOn: "Max age"
+- inputText: "18"
+- tapOn: "Capacity.*"
+- inputText: "18"
+- tapOn: "Fee.*"
+- inputText: "1500"
+- tapOn: "Start date.*"
+- inputText: "01012027"
+- tapOn: "Publish"
+- assertVisible: "Schedule"

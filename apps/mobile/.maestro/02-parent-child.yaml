@@ -1,0 +1,28 @@
+appId: in.khelveer.app
+name: 2 Parent - OTP, KYC (mock), add child with consent, book trial, attendance notification
+---
+- clearState
+- launchApp
+- tapOn: "Parent of a player"
+- tapOn: "Continue with mobile number"
+- tapOn:
+    id: "phone-input"
+- inputText: "9000000002"
+- tapOn: "Send OTP"
+- tapOn:
+    id: "otp-input"
+- inputText: "123456"
+- tapOn: "Profile"
+- tapOn: "Add child"              # S06 (FE-24)
+- tapOn: "Start KYC"
+- tapOn: "Simulate KYC pass (dev)"
+- inputText: "Aarav"
+- tapOn: "I consent.*"
+- tapOn: "Save"
+- tapOn: "Discover"
+- tapOn: "Ravi Kumar.*"
+- tapOn: "Book a trial"           # S17 (FE-21)
+- tapOn: "Confirm"
+- tapOn:
+    id: "notifications-bell"
+- assertVisible: ".*attendance.*"

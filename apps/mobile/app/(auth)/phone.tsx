@@ -31,7 +31,7 @@ export default function Phone() {
         <Text variant="h1">{t('auth.phoneTitle')}</Text>
         <Text variant="sm" color={colors.muted}>{t('auth.phoneSubtitle')}</Text>
       </View>
-      <Field label={t('auth.phoneLabel')} prefix="+91" placeholder={t('auth.phonePlaceholder')} value={phone} error={err} autoFocus
+      <Field testID="phone-input" label={t('auth.phoneLabel')} prefix="+91" placeholder={t('auth.phonePlaceholder')} value={phone} error={err} autoFocus
         onChangeText={(v) => setPhone(v.replace(/\D/g, '').slice(0, 10))} keyboardType="number-pad" textContentType="telephoneNumber" autoComplete="tel" maxLength={10} onSubmitEditing={submit} />
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
         <Icon name="lock" size={14} color={colors.muted} /><Text variant="xs" color={colors.muted}>{t('auth.terms')}</Text>

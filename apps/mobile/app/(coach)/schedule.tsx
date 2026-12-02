@@ -64,13 +64,13 @@ export default function ScheduleScreen() {
         </>}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text variant="h1">{t('sched.title')}</Text>
-          <Pressable onPress={() => router.push('/(coach)/batches/new')} accessibilityRole="button" accessibilityLabel={t('sched.newBatch')}
+          <Pressable onPress={() => router.push('/batches/new')} accessibilityRole="button" accessibilityLabel={t('sched.newBatch')}
             style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}><Icon name="plus" size={20} color={colors.onBrand} /></Pressable>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           <Chip label={t('sched.allVenues')} active={!venueId} onPress={() => setVenueId(undefined)} />
           {venues.data?.map((v) => <Chip key={v.id} label={v.name} active={venueId === v.id} onPress={() => setVenueId(v.id)} />)}
-          <Chip label={t('sched.centre')} onPress={() => router.push('/(coach)/venues/new')} />
+          <Chip label={t('sched.centre')} onPress={() => router.push('/venues/new')} />
         </ScrollView>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           {week.map((d, i) => {
@@ -87,9 +87,9 @@ export default function ScheduleScreen() {
         {sched.isLoading ? <><Skeleton height={64} round={16} /><Skeleton height={64} round={16} /><Skeleton height={64} round={16} /></> : sched.isError ? (
           <ErrorState message={errorMessage(errorCode(sched.error), t)} retryLabel={t('common.retry')} onRetry={() => sched.refetch()} />
         ) : !items.length ? (
-          <EmptyState icon="calendar" title={t('sched.empty')} body={t('sched.emptyBody')} actionLabel={t('sched.newBatch')} onAction={() => router.push('/(coach)/batches/new')} />
+          <EmptyState icon="calendar" title={t('sched.empty')} body={t('sched.emptyBody')} actionLabel={t('sched.newBatch')} onAction={() => router.push('/batches/new')} />
         ) : items.map((i, k) => <Row key={`${i.startsAt}-${i.title}-${k}`} item={i} />)}
-        <Pressable onPress={() => router.push('/(coach)/batches/list')} accessibilityRole="link" accessibilityLabel={t('sched.batches')} style={{ minHeight: 44, justifyContent: 'center' }}>
+        <Pressable onPress={() => router.push('/batches/list')} accessibilityRole="link" accessibilityLabel={t('sched.batches')} style={{ minHeight: 44, justifyContent: 'center' }}>
           <Text variant="sm" weight={700} color={colors.primary}>{t('sched.batches')}</Text>
         </Pressable>
       </Screen>

@@ -6,14 +6,14 @@ import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
 import { ApiError, type Schemas } from '@kv/api-client';
 import { Button, Card, Chip, ErrorState, Field, Pill, Skeleton, Text, Toggle, formatINR, toast } from '@kv/ui';
-import { Screen } from '../../../src/components/Screen';
-import { TimeField } from '../../../src/components/TimeField';
-import { blankBatch, buildBatch, serverErrors, type BatchFormState, type Errors } from '../../../src/features/schedule/batchForm';
-import { useBatch, useBatchStatus, useSaveBatch } from '../../../src/api/schedule';
-import { useCoachSelf, useCoachVenues } from '../../../src/api/coach';
-import { useSports } from '../../../src/api/hooks';
-import { errorCode } from '../../../src/lib/api';
-import { parseDMY, isoDate, scheduleLabel, toDMY, todayIst } from '../../../src/lib/time';
+import { Screen } from '../../src/components/Screen';
+import { TimeField } from '../../src/components/TimeField';
+import { blankBatch, buildBatch, serverErrors, type BatchFormState, type Errors } from '../../src/features/schedule/batchForm';
+import { useBatch, useBatchStatus, useSaveBatch } from '../../src/api/schedule';
+import { useCoachSelf, useCoachVenues } from '../../src/api/coach';
+import { useSports } from '../../src/api/hooks';
+import { errorCode } from '../../src/lib/api';
+import { parseDMY, isoDate, scheduleLabel, toDMY, todayIst } from '../../src/lib/time';
 
 const LEVELS = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'ELITE'] as const;
 const GENDERS = ['OPEN', 'GIRLS', 'BOYS', 'WOMEN', 'MEN'] as const;
@@ -57,7 +57,7 @@ export default function BatchScreen() {
 
   if (!isNew && existing.isLoading) return <Screen><Skeleton height={48} round={12} /><Skeleton height={48} round={12} /><Skeleton height={120} round={16} /></Screen>;
   if (!isNew && existing.isError) return <Screen><ErrorState message={errorMessage(errorCode(existing.error), t)} retryLabel={t('common.retry')} onRetry={() => existing.refetch()} /></Screen>;
-  if (venues.data && !venues.data.length) return <Screen><ErrorState message={t('batch.noVenue')} retryLabel={t('venue.titleNew')} onRetry={() => router.push('/(coach)/venues/new')} /></Screen>;
+  if (venues.data && !venues.data.length) return <Screen><ErrorState message={t('batch.noVenue')} retryLabel={t('venue.titleNew')} onRetry={() => router.push('/venues/new')} /></Screen>;
 
   const venueName = venues.data?.find((v) => v.id === f.venueId)?.name ?? '';
   const sportName = sports.data?.find((s) => s.code === f.sportCode)?.name ?? f.sportCode ?? '';

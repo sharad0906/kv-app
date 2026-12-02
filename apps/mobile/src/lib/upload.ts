@@ -1,6 +1,6 @@
 import { unwrap } from '@kv/api-client';
 import { api } from './api';
-import { USE_FIXTURES } from './config';
+import { DEV_TOOLS, USE_FIXTURES } from './config';
 
 export type Purpose = 'AVATAR' | 'CREDENTIAL' | 'VENUE_PHOTO' | 'CHAT_IMAGE' | 'PLAYER_AVATAR';
 export type PickedFile = { uri: string; mimeType: string; size: number; name?: string };
@@ -23,7 +23,7 @@ export async function uploadFile(purpose: Purpose, f: PickedFile): Promise<strin
     if (!put.ok) throw new Error('upload failed');
   } catch (e) {
     // Dev stack has no object store (BE note): the key is still valid, so keep going in __DEV__.
-    if (!__DEV__) throw e;
+    if (!DEV_TOOLS) throw e;
   }
   return res.key!;
 }
