@@ -19,7 +19,7 @@ async function newStudent(page: Page) {
 test('student: discover -> coach profile -> book free trial', async ({ page }) => {
   await newStudent(page);
   await page.getByRole('tab', { name: 'Discover' }).click();
-  await expect(page.getByText('Find a coach')).toBeVisible();
+  await expect(page.getByText('Find a coach', { exact: true }).last()).toBeVisible();
   await page.getByRole('button', { name: /Choose city/ }).click();
   await page.getByRole('button', { name: /^Kochi/ }).click();
   await page.getByText('Ravi Kumar').first().click();
