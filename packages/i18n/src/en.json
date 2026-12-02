@@ -712,7 +712,13 @@
   "noBoard": "Rankings fill up as players complete sessions.",
   "seats": "{{n}} seats left",
   "perMonth": "/mo",
-  "you": "You"
+  "you": "You",
+  "qaTrial": "Book trial",
+  "qaCheckIn": "Check in",
+  "qaInvite": "Invite",
+  "inviteText": "Train smarter with Whistle-Up: find verified coaches, book a free trial and track your progress.",
+  "city": "City",
+  "state": "State"
  },
  "dash": {
   "morning": "Good morning",

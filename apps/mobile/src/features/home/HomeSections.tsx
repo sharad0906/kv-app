@@ -78,9 +78,9 @@ export function StatRow({ items }: { items: { label: string; value: string; sub?
   return (
     <View style={{ flexDirection: 'row', gap: 10 }}>
       {items.map((i) => (
-        <Card key={i.label} style={{ flex: 1, padding: 12, gap: 4 }} accessibilityLabel={`${i.label} ${i.value}`}>
+        <Card key={i.label} style={{ flex: 1, padding: 12, gap: 4, borderTopWidth: 4, borderTopColor: i.tone }} accessibilityLabel={`${i.label} ${i.value}`}>
           <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: i.tone, alignItems: 'center', justifyContent: 'center' }}><Icon name={i.icon} size={16} color="#fff" /></View>
-          <Text size={20} weight={800}>{i.value}</Text>
+          <Text size={30} weight={800} color={i.tone} style={{ lineHeight: 36 }}>{i.value}</Text>
           <Text variant="label" weight={600} color={colors.muted}>{i.label}</Text>
           {i.sub ? <Text variant="label" color={colors.muted}>{i.sub}</Text> : null}
         </Card>
@@ -113,7 +113,8 @@ export function RecoCarousel({ items }: { items: Schemas['CoachCard'][] }) {
   );
 }
 
-export function BoardTeaser({ rows }: { rows: Schemas['LeaderboardEntry'][] }) {
+export function BoardTeaser({ rows, me }: { rows: Schemas['LeaderboardEntry'][]; me?: Schemas['LeaderboardEntry'] | null }) {
+  const pinned = me && !rows.some((r) => r.entityId === me.entityId) ? me : null;
   const medal = ['#F5B301', '#9AA5B8', '#C27B3C'];
   return (
     <Card style={{ gap: 6, paddingVertical: 8 }}>
@@ -125,6 +126,7 @@ export function BoardTeaser({ rows }: { rows: Schemas['LeaderboardEntry'][] }) {
           <Text weight={800} color={colors.primary}>{r.score}</Text>
         </View>
       ))}
+      {pinned ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, backgroundColor: colors.primarySoft, borderRadius: 12, paddingHorizontal: 6 }} testID="board-me"><View style={{ minWidth: 26, height: 26, borderRadius: 13, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Text variant="xs" weight={800} color="#fff">{pinned.rank}</Text></View><Text weight={700} style={{ flex: 1 }} numberOfLines={1}>{pinned.displayName}</Text><Text weight={800} color={colors.primary}>{pinned.score}</Text></View> : null}
     </Card>
   );
 }
@@ -136,6 +138,37 @@ export function Badges({ items }: { items: { code?: string; label?: string }[] }
         <View key={b.code} style={{ alignItems: 'center', gap: 6, width: 84 }} accessibilityLabel={b.label}>
           <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: colors.accentSoft, borderWidth: 2, borderColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}><Icon name="badge" size={26} color={colors.accent} /></View>
           <Text variant="label" weight={600} style={{ textAlign: 'center' }} numberOfLines={2}>{b.label}</Text>
+        </View>
+      ))}
+    </ScrollView>
+  );
+}
+
+export type QuickAction = { key: string; label: string; icon: 'calendar' | 'qr' | 'search' | 'share'; tone: string; onPress: () => void };
+/** Quick-actions row: book trial, check in, find coach, invite */
+export function QuickActions({ items }: { items: QuickAction[] }) {
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }} testID="quick-actions">
+      {items.map((a) => (
+        <Pressable key={a.key} onPress={a.onPress} accessibilityRole="button" accessibilityLabel={a.label} style={{ alignItems: 'center', gap: 6, width: 80, minHeight: 44 }}>
+          <View style={{ width: 56, height: 56, borderRadius: 20, backgroundColor: a.tone, alignItems: 'center', justifyContent: 'center' }}><Icon name={a.icon} size={24} color="#fff" /></View>
+          <Text variant="label" weight={700} style={{ textAlign: 'center' }} numberOfLines={2}>{a.label}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+export type LiveItem = { key: string; tone: 'live' | 'today' | 'result'; text: string };
+/** Ticker-style live strip: ongoing / today's sessions and recent results */
+export function LiveStrip({ items }: { items: LiveItem[] }) {
+  const bg = { live: colors.danger, today: colors.primary, result: colors.success } as const;
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} testID="live-strip">
+      {items.map((i) => (
+        <View key={i.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 12 }}>
+          <View style={{ backgroundColor: bg[i.tone], borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}><Text variant="label" weight={800} color="#fff">{i.tone === 'live' ? 'LIVE' : i.tone === 'today' ? 'TODAY' : 'DONE'}</Text></View>
+          <Text variant="sm" weight={600}>{i.text}</Text>
         </View>
       ))}
     </ScrollView>

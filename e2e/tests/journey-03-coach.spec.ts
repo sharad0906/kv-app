@@ -57,6 +57,8 @@ test('new coach: onboarding, admin approval, batch creation', async ({ browser, 
   await loginAdminVia(admin);
   await admin.goto(`${ADMIN}/verification`);
   await expect(admin.getByRole('heading', { name: /Verification queue/ })).toBeVisible();
+  // the queue is oldest-first and paginated; leftovers from earlier runs can push this coach past page 1
+  for (let i = 0; i < 10 && !(await admin.getByRole('button', { name: name }).count()); i++) { await admin.getByRole('button', { name: 'Load more' }).click(); await admin.waitForTimeout(800); }
   await admin.getByRole('button', { name: name }).click();
   await expect(admin.getByRole('tab', { name: 'NIS' })).toBeVisible();
   await admin.getByLabel('Police verification confirmed (allows coaching minors)').check();

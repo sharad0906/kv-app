@@ -1,17 +1,20 @@
-import { Linking, View } from 'react-native';
+import { useState } from 'react';
+import { Linking, Share, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
-import { Button, Card, ErrorState, formatINR, Skeleton, Text } from '@kv/ui';
+import { Button, Card, ErrorState, formatINR, SegmentedControl, Skeleton, Text } from '@kv/ui';
 import { Screen } from '../../src/components/Screen';
 import { PlayerSwitcher } from '../../src/components/PlayerSwitcher';
 import { useHome } from '../../src/api/sessions';
 import { useMe } from '../../src/api/hooks';
 import { usePlayerSport } from '../../src/api/players';
 import { useLeaderboard } from '../../src/api/rankings';
+import { useMySessions } from '../../src/api/sessions';
+import { istDate, todayIst } from '../../src/lib/time';
 import { useActivePlayer } from '../../src/store/player';
-import { Badges, BoardTeaser, Hero, Illustrated, NextCard, RecoCarousel, SectionHead, StatRow, useNow } from '../../src/features/home/HomeSections';
+import { Badges, BoardTeaser, Hero, Illustrated, LiveStrip, NextCard, QuickActions, RecoCarousel, SectionHead, StatRow, useNow, type LiveItem } from '../../src/features/home/HomeSections';
 import { ratingTile } from '../../src/features/player/assessment';
 import { mapsUrl } from '../../src/features/sessions/util';
 import { errorCode } from '../../src/lib/api';
@@ -22,7 +25,13 @@ export default function Home() {
   const player = me.data?.players?.find((p) => p.id === playerId) ?? me.data?.players?.find((p) => p.isSelf) ?? me.data?.players?.[0];
   const sport = h?.sports?.[0] ?? player?.sports?.[0]?.sportCode;
   const ps = usePlayerSport(player?.id, sport); const s = ps.data; const rt = ratingTile(s);
-  const board = useLeaderboard({ type: 'PLAYER', sportCode: sport, scope: 'CITY' }, me.data?.city ? { id: me.data.city.id, state: me.data.city.state } : undefined);
+  const [scope, setScope] = useState<'CITY' | 'STATE'>('CITY');
+  const up = useMySessions('UPCOMING', player?.id); const past = useMySessions('PAST', player?.id);
+  const live: LiveItem[] = [
+    ...(up.data?.pages?.[0]?.items ?? []).filter((x) => x.session?.startsAt && istDate(x.session.startsAt) === todayIst()).map((x): LiveItem => ({ key: `u${x.session?.id}`, tone: new Date(x.session!.startsAt!).getTime() <= now ? 'live' : 'today', text: `${x.session?.title} · ${x.session?.startsAt ? new Date(x.session.startsAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : ''}` })),
+    ...(past.data?.pages?.[0]?.items ?? []).slice(0, 3).map((x): LiveItem => ({ key: `p${x.session?.id}`, tone: 'result', text: `${x.session?.title} · ${x.attendance ? t(`sess.${x.attendance.toLowerCase()}`) : ''}` })),
+  ];
+  const board = useLeaderboard({ type: 'PLAYER', sportCode: sport, scope }, me.data?.city ? { id: me.data.city.id, state: me.data.city.state } : undefined);
   const rows = (board.data?.pages?.[0]?.items ?? []).slice(0, 3);
   const next = h?.nextSession; const url = mapsUrl(next?.session?.venue?.lat, next?.session?.venue?.lng);
   const att = s?.attendanceThisMonth;
@@ -39,6 +48,13 @@ export default function Home() {
               <Button compact variant="accent" title={t('home.payNow')} onPress={() => router.push({ pathname: '/pay/[ref]', params: { ref: e.id!, kind: 'enrolment', go: '1' } })} />
             </Card>
           ))}
+          {live.length ? <LiveStrip items={live} /> : null}
+          <QuickActions items={[
+            { key: 'trial', label: t('home.qaTrial'), icon: 'calendar', tone: colors.primary, onPress: () => router.push('/discover') },
+            { key: 'checkin', label: t('home.qaCheckIn'), icon: 'qr', tone: colors.success, onPress: () => router.push('/checkin' as never) },
+            { key: 'find', label: t('home.find'), icon: 'search', tone: colors.accent, onPress: () => router.push('/discover') },
+            { key: 'invite', label: t('home.qaInvite'), icon: 'share', tone: colors.navy, onPress: () => { void Share.share({ message: t('home.inviteText') }).catch(() => undefined); } },
+          ]} />
           <SectionHead title={t('home.next')} />
           {next?.session
             ? <NextCard s={next} now={now} onOpen={() => router.push('/sessions')} onDirections={url ? () => void Linking.openURL(url) : undefined} onCheckIn={next.canCheckIn ? () => router.push({ pathname: '/checkin', params: { sessionId: next.session?.id } } as never) : undefined} />
@@ -55,7 +71,8 @@ export default function Home() {
           {sport ? (
             <>
               <SectionHead title={t('home.topIn', { sport })} action={t('home.seeAll')} onAction={() => router.push('/rankings')} />
-              {board.isLoading ? <Skeleton height={140} round={16} /> : rows.length ? <BoardTeaser rows={rows} /> : <Text variant="sm" color={colors.muted}>{t('home.noBoard')}</Text>}
+              <SegmentedControl value={scope} onChange={setScope} options={[{ value: 'CITY', label: me.data?.city?.name ?? t('home.city') }, { value: 'STATE', label: me.data?.city?.state ?? t('home.state') }]} />
+              {board.isLoading ? <Skeleton height={140} round={16} /> : rows.length ? <BoardTeaser rows={rows} me={board.data?.pages?.[0]?.me} /> : <Text variant="sm" color={colors.muted}>{t('home.noBoard')}</Text>}
             </>
           ) : null}
           <SectionHead title={t('home.badges')} />
