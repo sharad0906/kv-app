@@ -61,7 +61,7 @@ export default function Home() {
             { key: 'invite', label: t('home.qaInvite'), icon: 'share', tone: colors.primarySoft, dark: true, onPress: () => { void Share.share({ message: t('home.inviteText') }).catch(() => undefined); } },
           ]} />
           {firstRun ? <FirstCoachHero title={t('home.firstTitle')} body={t('home.firstBody')} cta={t('home.find')} onCta={() => router.push('/discover')} /> : (
-            <SessionPager cards={cards} now={now} chip={lastChip} sportName={(c) => allSports.data?.find((x) => x.code === c)?.name}
+            <SessionPager cards={cards} now={now} chip={lastChip} showPlayer={(me.data?.players?.length ?? 0) >= 2} sportName={(c) => allSports.data?.find((x) => x.code === c)?.name}
               onDirections={(c) => { const u = mapsUrl(c.session?.venue?.lat, c.session?.venue?.lng); if (u) void Linking.openURL(u); }}
               onCheckIn={(c) => router.push({ pathname: '/checkin', params: { sessionId: c.session?.id } } as never)}
               onChat={(c) => start.mutate({ coachId: c.coach!.id!, sportCode: c.session?.sportCode }, { onSuccess: (th) => router.push({ pathname: '/chat/[threadId]', params: { threadId: th.id! } } as never) })} />

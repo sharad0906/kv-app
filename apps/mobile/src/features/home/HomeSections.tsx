@@ -200,7 +200,7 @@ const ActionPill = ({ label, onPress, primary }: { label: string; onPress: () =>
 );
 
 /** One session card: sport icon, kind tag, countdown (first card), date/time, venue/coach/player lines, compact pill actions. No Pressable nests another. */
-export function SessionCard({ s, now, width, first, sportName, onDirections, onCheckIn, onChat }: { s: Schemas['StudentSession']; now: number; width: number; first?: boolean; sportName?: string; onDirections?: () => void; onCheckIn?: () => void; onChat?: () => void }) {
+export function SessionCard({ s, now, width, first, sportName, showPlayer, onDirections, onCheckIn, onChat }: { s: Schemas['StudentSession']; now: number; width: number; first?: boolean; sportName?: string; showPlayer?: boolean; onDirections?: () => void; onCheckIn?: () => void; onChat?: () => void }) {
   const { t } = useTranslation(); const x = s.session; const c = first ? countdown(x?.startsAt, now, x?.endsAt) : null;
   return (
     <GradientBox radius={20} style={{ padding: 16, gap: 10, width }} testID={first ? 'next-session' : undefined}>
@@ -210,11 +210,10 @@ export function SessionCard({ s, now, width, first, sportName, onDirections, onC
         <View style={{ flex: 1 }} />
         {c ? <View style={{ backgroundColor: c.kind === 'now' ? colors.success : colors.accent, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Text variant="xs" weight={800} color={c.kind === 'now' ? '#fff' : colors.navy} testID="countdown">{t(countdownKey(c), { m: c.m, h: c.h, d: c.d })}</Text></View> : null}
       </View>
-      <Text weight={800} color="#fff" size={19} numberOfLines={2}>{x?.kind === 'ONE_ON_ONE' ? t('home.sportWith', { sport: sportName ?? x?.sportCode, coach: s.coach?.displayName ?? '' }) : x?.title}</Text>
+      <Text weight={800} color="#fff" size={19} numberOfLines={2}>{x?.kind === 'ONE_ON_ONE' ? t('home.sportWith', { sport: sportName ?? x?.sportCode, coach: s.coach?.displayName ?? '' }) : s.coach?.displayName ? t('home.titleWith', { title: x?.title, coach: s.coach.displayName }) : x?.title}</Text>
       <Line icon="calendar" text={x?.startsAt ? whenLabel(x.startsAt) : ''} />
       <Line icon="pin" text={x?.venue?.name} />
-      <Line icon="user" text={s.coach?.displayName} />
-      <Line icon="users" text={s.player?.displayName} />
+      {showPlayer && s.player?.displayName ? <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }} testID="player-chip"><Icon name="users" size={14} color="#fff" /><Text variant="xs" weight={700} color="#fff">{s.player.displayName}</Text></View> : null}
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 2 }}>
         {onCheckIn ? <ActionPill primary label={t('sess.checkIn')} onPress={onCheckIn} /> : null}
         {onDirections ? <ActionPill label={t('sess.directions')} onPress={onDirections} /> : null}
@@ -225,7 +224,7 @@ export function SessionCard({ s, now, width, first, sportName, onDirections, onC
 }
 
 /** Swipe carousel with snap paging, page dots and an "n of m" counter */
-export function SessionPager({ cards, now, chip, sportName, onDirections, onCheckIn, onChat }: { cards: Schemas['StudentSession'][]; now: number; chip?: string; sportName?: (code?: string) => string | undefined; onDirections: (s: Schemas['StudentSession']) => void; onCheckIn: (s: Schemas['StudentSession']) => void; onChat: (s: Schemas['StudentSession']) => void }) {
+export function SessionPager({ cards, now, chip, showPlayer, sportName, onDirections, onCheckIn, onChat }: { cards: Schemas['StudentSession'][]; now: number; chip?: string; showPlayer?: boolean; sportName?: (code?: string) => string | undefined; onDirections: (s: Schemas['StudentSession']) => void; onCheckIn: (s: Schemas['StudentSession']) => void; onChat: (s: Schemas['StudentSession']) => void }) {
   const { t } = useTranslation(); const { width } = useWindowDimensions(); const [i, setI] = useState(0);
   const w = cards.length > 1 ? Math.min(width, 520) - 32 - 24 : Math.min(width, 520) - 32; const step = w + 12;
   return (
@@ -237,7 +236,7 @@ export function SessionPager({ cards, now, chip, sportName, onDirections, onChec
       <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={step} snapToAlignment="start" decelerationRate="fast" scrollEventThrottle={32}
         onScroll={(e) => setI(Math.max(0, Math.min(cards.length - 1, Math.round(e.nativeEvent.contentOffset.x / step))))} contentContainerStyle={{ gap: 12, paddingRight: 16 }}>
         {cards.map((c, k) => (
-          <SessionCard key={`${c.session?.id}-${c.player?.id}`} s={c} now={now} width={w} first={k === 0} sportName={sportName?.(c.session?.sportCode)}
+          <SessionCard key={`${c.session?.id}-${c.player?.id}`} s={c} now={now} width={w} first={k === 0} sportName={sportName?.(c.session?.sportCode)} showPlayer={showPlayer}
             onDirections={mapsUrl(c.session?.venue?.lat, c.session?.venue?.lng) ? () => onDirections(c) : undefined} onCheckIn={c.canCheckIn ? () => onCheckIn(c) : undefined} onChat={c.coach?.id ? () => onChat(c) : undefined} />
         ))}
       </ScrollView>

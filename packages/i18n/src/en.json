@@ -742,7 +742,8 @@
   "sportWith": "{{sport}} · with {{coach}}",
   "statAttOf": "{{a}} of {{h}} sessions",
   "statRatingUp": "▲ {{n}} skill points this month",
-  "heroRank": "State rank #{{n}} · {{label}}"
+  "heroRank": "State rank #{{n}} · {{label}}",
+  "titleWith": "{{title}} · with {{coach}}"
  },
  "dash": {
   "morning": "Good morning",

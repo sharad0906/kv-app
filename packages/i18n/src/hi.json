@@ -742,7 +742,8 @@
   "sportWith": "{{sport}} · {{coach}} के साथ",
   "statAttOf": "{{h}} में से {{a}} सेशन",
   "statRatingUp": "▲ इस महीने {{n}} स्किल अंक",
-  "heroRank": "राज्य रैंक #{{n}} · {{label}}"
+  "heroRank": "राज्य रैंक #{{n}} · {{label}}",
+  "titleWith": "{{title}} · {{coach}} के साथ"
  },
  "dash": {
   "morning": "सुप्रभात",
