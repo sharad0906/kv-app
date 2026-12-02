@@ -37,3 +37,21 @@ export function useDecision() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['verifications'] }),
   });
 }
+
+export function useRefunds(status: Schemas['RefundStatus']) {
+  return useInfiniteQuery({
+    queryKey: ['refunds', status], initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam }) => unwrap(await api.GET('/admin/refunds', { params: { query: { status, cursor: pageParam, limit: 20 } } })),
+    getNextPageParam: (p) => p.nextCursor ?? undefined,
+  });
+}
+export function useRefundDecision() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { refundId: string; approve: boolean; approvedPaise?: number; note?: string }) => {
+      const { refundId, ...body } = v;
+      return unwrap(await api.POST('/admin/refunds/{refundId}/decision', { params: { path: { refundId } }, body }));
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['refunds'] }),
+  });
+}
