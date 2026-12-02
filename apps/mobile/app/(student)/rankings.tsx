@@ -1,3 +1,2 @@
-import { useTranslation } from 'react-i18next';
-import { Placeholder } from '../../src/components/Placeholder';
-export default function Screen() { const { t } = useTranslation(); return <Placeholder name={t('nav.rankings')} />; }
+import { RankingsScreen } from '../../src/features/rankings/RankingsScreen';
+export default RankingsScreen;

@@ -817,5 +817,22 @@
   "noAssessmentYet": "No assessment yet. Your coach assesses skills once a month.",
   "history": "Assessment history",
   "open": "Open profile"
+ },
+ "rank": {
+  "title": "Rankings",
+  "sport": "Sport",
+  "COACH": "Coaches",
+  "PLAYER": "Players",
+  "ACADEMY": "Academies",
+  "city": "City",
+  "state": "State",
+  "india": "India",
+  "women": "Women",
+  "men": "Men",
+  "open": "Open",
+  "empty": "No rankings yet",
+  "emptyBody": "Rankings fill up as coaches and players complete sessions.",
+  "onlyTop": "Only the top three so far.",
+  "formula": "Separate leaderboards for every sport. Coach Score = reviews 35% · retention 25% · student improvement 20% · verification 10% · responsiveness 10%. Updated nightly."
  }
 }

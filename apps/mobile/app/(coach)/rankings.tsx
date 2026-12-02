@@ -1,3 +1,8 @@
-import { useTranslation } from 'react-i18next';
-import { Placeholder } from '../../src/components/Placeholder';
-export default function Screen() { const { t } = useTranslation(); return <Placeholder name={t('nav.rankings')} />; }
+import { RankingsScreen } from '../../src/features/rankings/RankingsScreen';
+import { useCoachSelf } from '../../src/api/coach';
+
+/** Coaches default to their own sport so their row is on the board */
+export default function CoachRankings() {
+  const self = useCoachSelf();
+  return <RankingsScreen mine={self.data?.sports?.map((s) => s.sportCode!).filter(Boolean)} />;
+}
