@@ -763,5 +763,28 @@
    "PENDING": "Pending",
    "APPROVED": "Approved"
   }
+ },
+ "att": {
+  "save": "Save attendance ({{n}})",
+  "saved": "Attendance saved",
+  "queued": "Saved offline. It will sync automatically.",
+  "offline": "Offline: {{n}} saved change(s) will sync when you're back online.",
+  "synced": "Synced {{n}} saved change(s)",
+  "dropped": "{{n}} saved change(s) could not be applied (attendance window closed).",
+  "windowClosed": "The attendance window for this session is closed (30 min before to 24 h after).",
+  "counts": "P {{p}} · A {{a}} · E {{e}} · Unmarked {{u}}",
+  "markAll": "Mark all present",
+  "empty": "No players on this session yet",
+  "viaQr": "checked in by QR",
+  "qrHint": "Players scan this code in the KhelVeer app. It refreshes every minute.",
+  "qrWindow": "The QR is available from 15 minutes before to 30 minutes after the start.",
+  "badQr": "That QR code isn't a KhelVeer check-in code.",
+  "qrExpired": "That code expired. Ask the coach to show the current QR.",
+  "checkedIn": "You're checked in",
+  "forWhom": "Check in for",
+  "needCamera": "Allow camera access to scan the coach's QR.",
+  "allowCamera": "Allow camera",
+  "manual": "No camera? Enter the code shown under the QR.",
+  "code": "Check-in code"
  }
 }

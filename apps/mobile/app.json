@@ -3,5 +3,5 @@
   "ios": { "supportsTablet": false, "bundleIdentifier": "in.khelveer.app" },
   "android": { "package": "in.khelveer.app" },
   "web": { "bundler": "metro", "output": "single" },
-  "plugins": ["expo-router", "expo-secure-store", "expo-font", "expo-notifications"],
+  "plugins": ["expo-router", "expo-secure-store", "expo-font", "expo-notifications", ["expo-camera", { "cameraPermission": "Allow KhelVeer to scan the coach check-in QR." }]],
   "experiments": { "typedRoutes": false } } }
