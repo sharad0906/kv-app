@@ -35,19 +35,19 @@ export default function Dashboard() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><LogoMark size={32} /><Text weight={800} color="#fff">Whistle-Up</Text></View>
           <Avatar name={me.data?.name ?? ''} uri={me.data?.avatarUrl} size="lg" />
         </View>
-        <View><Text variant="xs" weight={600} color="#B6C3DA">{t(`dash.${greetingPart()}`)}</Text><Text size={28} weight={800} color="#fff" testID="dash-greeting">{d?.greetingName ?? me.data?.name?.split(' ')[0] ?? ''}</Text></View>
+        <View><Text variant="xs" weight={600} color="#DCE6F8">{t(`dash.${greetingPart()}`)}</Text><Text size={28} weight={800} color="#fff" testID="dash-greeting">{d?.greetingName ?? me.data?.name?.split(' ')[0] ?? ''}</Text></View>
       </GradientBox>
       {sports.length > 1 ? <View style={{ flexDirection: 'row', gap: 8 }}>{sports.map((s) => <Chip key={s.sportCode} label={s.sportCode ?? ''} active={(sport ?? d?.sportCode) === s.sportCode} onPress={() => setSport(s.sportCode)} />)}</View> : null}
       {q.isLoading ? <><Skeleton height={120} round={20} /><Skeleton height={64} round={16} /><Skeleton height={140} round={16} /></> : unverified ? <>{statusCard}{start}</> : q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : (
         <>
           <Pressable onPress={() => router.push('/earnings')} accessibilityRole="button" accessibilityLabel={`${t('dash.collected')} ${formatINR(d?.collectedThisMonthPaise ?? 0)}. ${t('dash.earnings')}`}>
             <View style={{ backgroundColor: colors.navy, borderRadius: 20, padding: 18, gap: 6 }}>
-              <Text variant="xs" weight={600} color="#B6C3DA">{t('dash.collected')}</Text>
+              <Text variant="xs" weight={600} color="#DCE6F8">{t('dash.collected')}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <Text size={28} weight={800} color="#fff" testID="dash-collected">{formatINR(d?.collectedThisMonthPaise ?? 0)}</Text>
                 {change ? <View style={{ backgroundColor: change.up ? 'rgba(22,163,74,.2)' : 'rgba(239,68,68,.2)', borderRadius: 99, paddingHorizontal: 8, paddingVertical: 3 }}><Text variant="xs" weight={700} color={change.up ? '#4ADE80' : '#FCA5A5'}>{change.text}</Text></View> : null}
               </View>
-              <Text variant="xs" color="#B6C3DA">{d?.nextPayout ? t('dash.nextPayout', { amount: formatINR(d.nextPayout.amountPaise ?? 0), date: dayLabel(d.nextPayout.date!) }) : t('dash.noPayout')}</Text>
+              <Text variant="xs" color="#DCE6F8">{d?.nextPayout ? t('dash.nextPayout', { amount: formatINR(d.nextPayout.amountPaise ?? 0), date: dayLabel(d.nextPayout.date!) }) : t('dash.noPayout')}</Text>
             </View>
           </Pressable>
           <View style={{ flexDirection: 'row', gap: 8 }}>

@@ -12,11 +12,12 @@ import { useHome } from '../../src/api/sessions';
 import { useMe, useSports } from '../../src/api/hooks';
 import { usePlayerSport } from '../../src/api/players';
 import { useLeaderboard } from '../../src/api/rankings';
+import { useStartThread } from '../../src/api/chat';
 import { useMySessions } from '../../src/api/sessions';
-import { istDate, todayIst } from '../../src/lib/time';
+import { istDate } from '../../src/lib/time';
 import { dayLabel } from '../../src/features/dashboard/util';
 import { useActivePlayer } from '../../src/store/player';
-import { Badges, BoardTeaser, FirstCoachHero, Hero, Illustrated, LiveStrip, NextCard, PopularBatches, QuickActions, RecoCarousel, SectionHead, SessionCarousel, StatRow, Steps, useNow, type LiveItem } from '../../src/features/home/HomeSections';
+import { Badges, BoardTeaser, FirstCoachHero, Hero, Illustrated, PopularBatches, QuickActions, RecoCarousel, SectionHead, SessionPager, StatRow, Steps, useNow } from '../../src/features/home/HomeSections';
 import { ratingTile } from '../../src/features/player/assessment';
 import { mapsUrl } from '../../src/features/sessions/util';
 import { errorCode } from '../../src/lib/api';
@@ -28,11 +29,9 @@ export default function Home() {
   const own = h?.sports?.[0] ?? player?.sports?.[0]?.sportCode; const allSports = useSports(me.data?.city?.id);
   const sport = own ?? allSports.data?.[0]?.code; // first-run users still get a leaderboard preview
   const ps = usePlayerSport(player?.id, own); const s = ps.data; const rt = ratingTile(s);
-  const [scope, setScope] = useState<'CITY' | 'STATE'>('CITY');
+  const start = useStartThread(); const [scope, setScope] = useState<'CITY' | 'STATE'>('CITY');
   const up = useMySessions('UPCOMING', player?.id); const past = useMySessions('PAST', player?.id);
   const upItems = (up.data?.pages ?? []).flatMap((p) => p.items ?? []);
-  const today = (x: Schemas['StudentSession']) => !!x.session?.startsAt && istDate(x.session.startsAt) === todayIst();
-  const live: LiveItem[] = upItems.filter(today).map((x): LiveItem => ({ key: `u${x.session?.id}-${x.player?.id}`, tone: new Date(x.session!.startsAt!).getTime() <= now ? 'live' : 'today', text: `${x.session?.title} · ${new Date(x.session!.startsAt!).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })}` }));
   // one carousel: next session first, then the rest of the upcoming ones (deduped)
   const cards = [...(h?.nextSession?.session ? [h.nextSession] : []), ...upItems].filter((x, i, a) => a.findIndex((y) => y.session?.id === x.session?.id && y.player?.id === x.player?.id) === i).slice(0, 6);
   const last = (past.data?.pages?.[0]?.items ?? [])[0]; const lastChip = last?.session?.startsAt && last.attendance === 'PRESENT' ? t('home.lastAttended', { title: last.session.title, day: dayLabel(istDate(last.session.startsAt)) }) : undefined;
@@ -54,7 +53,6 @@ export default function Home() {
               <Button compact variant="accent" title={t('home.payNow')} onPress={() => router.push({ pathname: '/pay/[ref]', params: { ref: e.id!, kind: 'enrolment', go: '1' } })} />
             </Card>
           ))}
-          {live.length ? <LiveStrip items={live} /> : null}
           <QuickActions items={[
             { key: 'trial', label: t('home.qaTrial'), icon: 'calendar', tone: colors.primary, onPress: () => router.push('/discover') },
             { key: 'checkin', label: t('home.qaCheckIn'), icon: 'qr', tone: colors.success, onPress: () => router.push('/checkin' as never) },
@@ -62,14 +60,10 @@ export default function Home() {
             { key: 'invite', label: t('home.qaInvite'), icon: 'share', tone: colors.navy, onPress: () => { void Share.share({ message: t('home.inviteText') }).catch(() => undefined); } },
           ]} />
           {firstRun ? <FirstCoachHero title={t('home.firstTitle')} body={t('home.firstBody')} cta={t('home.find')} onCta={() => router.push('/discover')} /> : (
-            <>
-              <SectionHead title={t('home.next')} />
-              <SessionCarousel>
-                {cards.map((c, i) => { const u = mapsUrl(c.session?.venue?.lat, c.session?.venue?.lng); return (
-                  <NextCard key={`${c.session?.id}-${c.player?.id}`} width={cards.length > 1 ? 300 : undefined} s={c} now={now} chip={i === 0 ? lastChip : undefined} onOpen={() => router.push('/sessions')} onDirections={u ? () => void Linking.openURL(u) : undefined} onCheckIn={c.canCheckIn ? () => router.push({ pathname: '/checkin', params: { sessionId: c.session?.id } } as never) : undefined} />
-                ); })}
-              </SessionCarousel>
-            </>
+            <SessionPager cards={cards} now={now} chip={lastChip}
+              onDirections={(c) => { const u = mapsUrl(c.session?.venue?.lat, c.session?.venue?.lng); if (u) void Linking.openURL(u); }}
+              onCheckIn={(c) => router.push({ pathname: '/checkin', params: { sessionId: c.session?.id } } as never)}
+              onChat={(c) => start.mutate({ coachId: c.coach!.id!, sportCode: c.session?.sportCode }, { onSuccess: (th) => router.push({ pathname: '/chat/[threadId]', params: { threadId: th.id! } } as never) })} />
           )}
           {sport ? (
             <StatRow items={[

@@ -18,3 +18,5 @@ describe('coach start state', () => {
     expect(startState(mk('VERIFIED'), 1, 2)).toMatchObject({ stage: 3, pct: 100 });
   });
 });
+
+it('uses a singular key for one day', () => { expect(countdownKey({ kind: 'days', d: 1 })).toBe('home.cdDay'); expect(countdownKey({ kind: 'days', d: 3 })).toBe('home.cdDays'); });

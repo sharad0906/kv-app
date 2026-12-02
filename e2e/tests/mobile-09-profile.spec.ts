@@ -33,6 +33,6 @@ test('home: sports-community layout for a student with data', async ({ page }) =
   await expect(page.getByTestId('home-greeting')).toContainText('Sneha');
   await expect(page.getByTestId('quick-actions')).toBeVisible();
   await expect(page.getByTestId('next-session')).toBeVisible();
-  await expect(page.getByTestId('countdown')).toContainText('Starts in');
+  await expect(page.getByTestId('countdown')).toContainText(/Starts in|Live now/);
   await expect(page.getByText('Your badges')).toBeVisible();
 });

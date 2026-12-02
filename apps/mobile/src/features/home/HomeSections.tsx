@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
@@ -8,6 +8,7 @@ import type { Schemas } from '@kv/api-client';
 import { countdown, countdownKey } from './countdown';
 import { feeLabel } from '../discover/format';
 import { greetingPart } from '../dashboard/util';
+import { mapsUrl, whenLabel } from '../sessions/util';
 
 /** Re-render every 30 s so countdowns stay fresh. */
 export const useNow = (ms = 30000) => { const [n, setN] = useState(Date.now()); useEffect(() => { const i = setInterval(() => setN(Date.now()), ms); return () => clearInterval(i); }, [ms]); return n; };
@@ -23,7 +24,7 @@ export function Hero({ name, unread, sub }: { name: string; unread: number; sub?
         </Pressable>
       </View>
       <View style={{ gap: 2 }}>
-        <Text variant="xs" weight={600} color="#B6C3DA">{t(`dash.${greetingPart()}`)}</Text>
+        <Text variant="xs" weight={600} color="#DCE6F8">{t(`dash.${greetingPart()}`)}</Text>
         <Text size={28} weight={800} color="#fff" testID="home-greeting">{t('home.hi', { name })}</Text>
         <Text variant="sm" color="#DCE6F8">{sub ?? t('home.heroSub')}</Text>
       </View>
@@ -54,25 +55,6 @@ export function SectionHead({ title, action, onAction }: { title: string; action
       <Text variant="h2">{title}</Text>
       {action ? <Pressable onPress={onAction} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}><Text variant="sm" weight={700} color={colors.primary}>{action}</Text></Pressable> : null}
     </View>
-  );
-}
-
-export function NextCard({ s, now, onDirections, onCheckIn, onOpen, chip, width }: { s: Schemas['StudentSession']; now: number; onDirections?: () => void; onCheckIn?: () => void; onOpen: () => void; chip?: string; width?: number }) {
-  const { t } = useTranslation(); const c = countdown(s.session?.startsAt, now);
-  // No Pressable inside another (invalid <button> nesting on web): body is the press target, actions are siblings.
-  return (
-    <GradientBox radius={20} style={{ padding: 16, gap: 8, width }}>
-      <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={s.session?.title} testID="next-session" style={{ gap: 8 }}>
-        {c ? <View style={{ alignSelf: 'flex-start', backgroundColor: colors.accent, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 }}><Text variant="xs" weight={800} color="#fff" testID="countdown">{t(countdownKey(c), { m: c.m, h: c.h, d: c.d })}</Text></View> : null}
-        <Text weight={800} color="#fff" size={19}>{s.session?.title}</Text>
-        <Text variant="xs" color="#DCE6F8">{[s.session?.venue?.name, s.coach?.displayName, s.player?.displayName].filter(Boolean).join(' · ')}</Text>
-      </Pressable>
-      {chip ? <Text variant="label" weight={600} color="#DCE6F8" testID="last-attended">{chip}</Text> : null}
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        {onDirections ? <Button compact variant="secondary" title={t('sess.directions')} onPress={onDirections} /> : null}
-        {onCheckIn ? <Button compact variant="accent" title={t('sess.checkIn')} onPress={onCheckIn} /> : null}
-      </View>
-    </GradientBox>
   );
 }
 
@@ -161,25 +143,7 @@ export function QuickActions({ items }: { items: QuickAction[] }) {
   );
 }
 
-export type LiveItem = { key: string; tone: 'live' | 'today' | 'result'; text: string };
-/** Ticker-style live strip: ongoing / today's sessions and recent results */
-export function LiveStrip({ items }: { items: LiveItem[] }) {
-  const bg = { live: colors.danger, today: colors.primary, result: colors.success } as const;
-  return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} testID="live-strip">
-      {items.map((i) => (
-        <View key={i.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 12 }}>
-          <View style={{ backgroundColor: bg[i.tone], borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}><Text variant="label" weight={800} color="#fff">{i.tone === 'live' ? 'LIVE' : i.tone === 'today' ? 'TODAY' : 'DONE'}</Text></View>
-          <Text variant="sm" weight={600}>{i.text}</Text>
-        </View>
-      ))}
-    </ScrollView>
-  );
-}
 
-export function SessionCarousel({ children }: { children: ReactNode }) {
-  return <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 16 }} testID="session-carousel">{children}</ScrollView>;
-}
 
 /** First-run hero for users with nothing booked yet */
 export function FirstCoachHero({ title, body, cta, onCta }: { title: string; body: string; cta: string; onCta: () => void }) {
@@ -220,6 +184,68 @@ export function PopularBatches({ items }: { items: Schemas['CoachCard'][] }) {
           </Card>
         </Pressable>
       ))}
+    </View>
+  );
+}
+
+const SPORT_TONE = '#DCE6F8';
+const Line = ({ icon, text }: { icon: 'pin' | 'user' | 'users' | 'calendar'; text?: string }) => text ? (
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icon name={icon} size={16} color={SPORT_TONE} /><Text variant="sm" color="#fff" style={{ flex: 1 }} numberOfLines={1}>{text}</Text></View>
+) : null;
+const ActionPill = ({ label, onPress, primary }: { label: string; onPress: () => void; primary?: boolean }) => (
+  <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', backgroundColor: primary ? colors.accent : '#fff' }}>
+    <Text variant="sm" weight={700} color={colors.navy}>{label}</Text>
+  </Pressable>
+);
+
+/** One session card: sport icon, kind tag, countdown (first card), date/time, venue/coach/player lines, compact pill actions. No Pressable nests another. */
+export function SessionCard({ s, now, width, first, onDirections, onCheckIn, onChat }: { s: Schemas['StudentSession']; now: number; width: number; first?: boolean; onDirections?: () => void; onCheckIn?: () => void; onChat?: () => void }) {
+  const { t } = useTranslation(); const x = s.session; const c = first ? countdown(x?.startsAt, now, x?.endsAt) : null;
+  return (
+    <GradientBox radius={20} style={{ padding: 16, gap: 10, width }} testID={first ? 'next-session' : undefined}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}><Icon name="ball" size={20} color="#fff" /></View>
+        <View style={{ backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Text variant="xs" weight={700} color="#fff">{x?.kind === 'ONE_ON_ONE' ? t('home.oneOnOne') : t('home.batch')}</Text></View>
+        <View style={{ flex: 1 }} />
+        {c ? <View style={{ backgroundColor: c.kind === 'now' ? colors.success : colors.accent, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Text variant="xs" weight={800} color={c.kind === 'now' ? '#fff' : colors.navy} testID="countdown">{t(countdownKey(c), { m: c.m, h: c.h, d: c.d })}</Text></View> : null}
+      </View>
+      <Text weight={800} color="#fff" size={19} numberOfLines={2}>{x?.title}</Text>
+      <Line icon="calendar" text={x?.startsAt ? whenLabel(x.startsAt) : ''} />
+      <Line icon="pin" text={x?.venue?.name} />
+      <Line icon="user" text={s.coach?.displayName} />
+      <Line icon="users" text={s.player?.displayName} />
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 2 }}>
+        {onCheckIn ? <ActionPill primary label={t('sess.checkIn')} onPress={onCheckIn} /> : null}
+        {onDirections ? <ActionPill label={t('sess.directions')} onPress={onDirections} /> : null}
+        {onChat ? <ActionPill label={t('home.chatCoach')} onPress={onChat} /> : null}
+      </View>
+    </GradientBox>
+  );
+}
+
+/** Swipe carousel with snap paging, page dots and an "n of m" counter */
+export function SessionPager({ cards, now, chip, onDirections, onCheckIn, onChat }: { cards: Schemas['StudentSession'][]; now: number; chip?: string; onDirections: (s: Schemas['StudentSession']) => void; onCheckIn: (s: Schemas['StudentSession']) => void; onChat: (s: Schemas['StudentSession']) => void }) {
+  const { t } = useTranslation(); const { width } = useWindowDimensions(); const [i, setI] = useState(0);
+  const w = cards.length > 1 ? Math.min(width, 520) - 32 - 24 : Math.min(width, 520) - 32; const step = w + 12;
+  return (
+    <View style={{ gap: 10 }} testID="session-carousel">
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text variant="h2">{t('home.next')}</Text>
+        {cards.length > 1 ? <Text variant="sm" weight={700} color={colors.muted} testID="session-counter">{t('home.nOfM', { n: i + 1, m: cards.length })}</Text> : null}
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={step} snapToAlignment="start" decelerationRate="fast" scrollEventThrottle={32}
+        onScroll={(e) => setI(Math.max(0, Math.min(cards.length - 1, Math.round(e.nativeEvent.contentOffset.x / step))))} contentContainerStyle={{ gap: 12, paddingRight: 16 }}>
+        {cards.map((c, k) => (
+          <SessionCard key={`${c.session?.id}-${c.player?.id}`} s={c} now={now} width={w} first={k === 0}
+            onDirections={mapsUrl(c.session?.venue?.lat, c.session?.venue?.lng) ? () => onDirections(c) : undefined} onCheckIn={c.canCheckIn ? () => onCheckIn(c) : undefined} onChat={c.coach?.id ? () => onChat(c) : undefined} />
+        ))}
+      </ScrollView>
+      {cards.length > 1 ? (
+        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }} accessibilityElementsHidden>
+          {cards.map((c, k) => <View key={`d${c.session?.id}-${k}`} style={{ width: k === i ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: k === i ? colors.primary : colors.border }} />)}
+        </View>
+      ) : null}
+      {chip ? <Text variant="xs" color={colors.muted} testID="last-attended">{chip}</Text> : null}
     </View>
   );
 }

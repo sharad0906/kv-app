@@ -689,7 +689,7 @@
   "assessment": "Latest assessment",
   "assessedBy": "by {{coach}}",
   "viewAll": "See all",
-  "cdNow": "Happening now",
+  "cdNow": "Live now",
   "cdMin": "Starts in {{m}} min",
   "cdHm": "Starts in {{h}}h {{m}}m",
   "cdDays": "Starts in {{d}} days",
@@ -733,7 +733,12 @@
   "bd1": "First session",
   "bd2": "4 in a row",
   "bd3": "Perfect month",
-  "bd4": "Rising star"
+  "bd4": "Rising star",
+  "oneOnOne": "1-on-1",
+  "batch": "Batch",
+  "chatCoach": "Chat coach",
+  "nOfM": "{{n}} of {{m}}",
+  "cdDay": "Starts tomorrow"
  },
  "dash": {
   "morning": "Good morning",
