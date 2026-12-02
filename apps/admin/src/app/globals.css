@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+/* Tokens from spec/design/design-tokens.json (via @kv/theme). Single place for colour values. */
+@theme {
+  --color-primary: #1747D1; --color-primary-soft: #E8EEFD; --color-navy: #0B1F3A;
+  --color-accent: #FF7A1A; --color-accent-soft: #FFF1E6;
+  --color-ink: #0F172A; --color-muted: #64748B; --color-bg: #F5F7FB; --color-card: #FFFFFF; --color-subtle: #F8FAFC; --color-segment: #E9EDF5;
+  --color-line: #E2E8F0; --color-success: #16A34A; --color-success-soft: #E7F6EC; --color-warning: #F59E0B; --color-warning-soft: #FEF3C7;
+  --color-danger: #DC2626; --color-danger-soft: #FEE2E2;
+  --radius-sm: 6px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 20px;
+  --font-sans: 'Plus Jakarta Sans', system-ui, Roboto, sans-serif;
+}
+body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); font-size: 14px; }
