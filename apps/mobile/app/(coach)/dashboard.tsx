@@ -5,6 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
 import { Avatar, Button, Card, Chip, ErrorState, formatINR, GradientBox, Icon, LogoMark, Pill, Skeleton, Text } from '@kv/ui';
+import { CoachStart } from '../../src/features/home/CoachStart';
+import { useCoachVenues } from '../../src/api/coach';
+import { useCoachBatches } from '../../src/api/schedule';
 import { Screen } from '../../src/components/Screen';
 import { useCoachDashboard } from '../../src/api/dashboard';
 import { useCoachSelf } from '../../src/api/coach';
@@ -19,6 +22,7 @@ const Tile = ({ label, value, tone }: { label: string; value: string; tone?: str
 export default function Dashboard() {
   const { t } = useTranslation(); const me = useMe(); const self = useCoachSelf();
   const sports = (self.data?.sports ?? []).filter((s) => s.status === 'VERIFIED'); const [sport, setSport] = useState<string>();
+  const venues = useCoachVenues(); const batches = useCoachBatches(); const start = <CoachStart self={self.data} venues={venues.data?.length ?? 0} batches={batches.data?.length ?? 0} name={me.data?.name ?? ''} />;
   const q = useCoachDashboard(sport); const d = q.data; const change = changeLabel(d?.changeVsLastMonthPct);
   const unverified = q.isError && ['FORBIDDEN', 'NOT_FOUND', 'COACH_NOT_VERIFIED'].includes(errorCode(q.error));
   const statusCard = (
@@ -34,7 +38,7 @@ export default function Dashboard() {
         <View><Text variant="xs" weight={600} color="#B6C3DA">{t(`dash.${greetingPart()}`)}</Text><Text size={28} weight={800} color="#fff" testID="dash-greeting">{d?.greetingName ?? me.data?.name?.split(' ')[0] ?? ''}</Text></View>
       </GradientBox>
       {sports.length > 1 ? <View style={{ flexDirection: 'row', gap: 8 }}>{sports.map((s) => <Chip key={s.sportCode} label={s.sportCode ?? ''} active={(sport ?? d?.sportCode) === s.sportCode} onPress={() => setSport(s.sportCode)} />)}</View> : null}
-      {q.isLoading ? <><Skeleton height={120} round={20} /><Skeleton height={64} round={16} /><Skeleton height={140} round={16} /></> : unverified ? statusCard : q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : (
+      {q.isLoading ? <><Skeleton height={120} round={20} /><Skeleton height={64} round={16} /><Skeleton height={140} round={16} /></> : unverified ? <>{statusCard}{start}</> : q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : (
         <>
           <Pressable onPress={() => router.push('/earnings')} accessibilityRole="button" accessibilityLabel={`${t('dash.collected')} ${formatINR(d?.collectedThisMonthPaise ?? 0)}. ${t('dash.earnings')}`}>
             <View style={{ backgroundColor: colors.navy, borderRadius: 20, padding: 18, gap: 6 }}>
@@ -79,6 +83,7 @@ export default function Dashboard() {
               <Icon name="clock" size={16} color="#B45309" /><Text variant="xs" weight={600} color="#92400E" style={{ flex: 1 }}>{t('dash.assessmentsDue', { n: d?.assessmentsDue })}</Text><Text variant="xs" weight={700} color="#92400E">{t('dash.start')}</Text>
             </Pressable>
           ) : null}
+          {!batches.isLoading && (batches.data?.length ?? 0) === 0 ? start : null}
         </>
       )}
     </Screen>

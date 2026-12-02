@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -57,16 +57,17 @@ export function SectionHead({ title, action, onAction }: { title: string; action
   );
 }
 
-export function NextCard({ s, now, onDirections, onCheckIn, onOpen }: { s: Schemas['StudentSession']; now: number; onDirections?: () => void; onCheckIn?: () => void; onOpen: () => void }) {
+export function NextCard({ s, now, onDirections, onCheckIn, onOpen, chip, width }: { s: Schemas['StudentSession']; now: number; onDirections?: () => void; onCheckIn?: () => void; onOpen: () => void; chip?: string; width?: number }) {
   const { t } = useTranslation(); const c = countdown(s.session?.startsAt, now);
   // No Pressable inside another (invalid <button> nesting on web): body is the press target, actions are siblings.
   return (
-    <GradientBox radius={20} style={{ padding: 16, gap: 8 }}>
+    <GradientBox radius={20} style={{ padding: 16, gap: 8, width }}>
       <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={s.session?.title} testID="next-session" style={{ gap: 8 }}>
         {c ? <View style={{ alignSelf: 'flex-start', backgroundColor: colors.accent, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 }}><Text variant="xs" weight={800} color="#fff" testID="countdown">{t(countdownKey(c), { m: c.m, h: c.h, d: c.d })}</Text></View> : null}
         <Text weight={800} color="#fff" size={19}>{s.session?.title}</Text>
         <Text variant="xs" color="#DCE6F8">{[s.session?.venue?.name, s.coach?.displayName, s.player?.displayName].filter(Boolean).join(' · ')}</Text>
       </Pressable>
+      {chip ? <Text variant="label" weight={600} color="#DCE6F8" testID="last-attended">{chip}</Text> : null}
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {onDirections ? <Button compact variant="secondary" title={t('sess.directions')} onPress={onDirections} /> : null}
         {onCheckIn ? <Button compact variant="accent" title={t('sess.checkIn')} onPress={onCheckIn} /> : null}
@@ -132,12 +133,12 @@ export function BoardTeaser({ rows, me }: { rows: Schemas['LeaderboardEntry'][];
   );
 }
 
-export function Badges({ items }: { items: { code?: string; label?: string }[] }) {
+export function Badges({ items, locked }: { items: { code?: string; label?: string }[]; locked?: boolean }) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
       {items.map((b) => (
         <View key={b.code} style={{ alignItems: 'center', gap: 6, width: 84 }} accessibilityLabel={b.label}>
-          <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: colors.accentSoft, borderWidth: 2, borderColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}><Icon name="badge" size={26} color={colors.accent} /></View>
+          <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: locked ? colors.subtle : colors.accentSoft, borderWidth: 2, borderColor: locked ? colors.border : colors.accent, alignItems: 'center', justifyContent: 'center' }}><Icon name={locked ? 'lock' : 'badge'} size={26} color={locked ? colors.muted : colors.accent} /></View>
           <Text variant="label" weight={600} style={{ textAlign: 'center' }} numberOfLines={2}>{b.label}</Text>
         </View>
       ))}
@@ -173,5 +174,52 @@ export function LiveStrip({ items }: { items: LiveItem[] }) {
         </View>
       ))}
     </ScrollView>
+  );
+}
+
+export function SessionCarousel({ children }: { children: ReactNode }) {
+  return <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 16 }} testID="session-carousel">{children}</ScrollView>;
+}
+
+/** First-run hero for users with nothing booked yet */
+export function FirstCoachHero({ title, body, cta, onCta }: { title: string; body: string; cta: string; onCta: () => void }) {
+  return (
+    <GradientBox radius={20} style={{ padding: 18, gap: 10 }} >
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1, gap: 6 }}><Text size={20} weight={800} color="#fff" testID="first-hero">{title}</Text><Text variant="sm" color="#DCE6F8">{body}</Text></View>
+        <LogoMark size={64} />
+      </View>
+      <Button variant="accent" title={cta} onPress={onCta} />
+    </GradientBox>
+  );
+}
+
+export function Steps({ items }: { items: { title: string; body: string }[] }) {
+  return (
+    <Card style={{ gap: 12 }} testID="how-it-works">
+      {items.map((x, i) => (
+        <View key={x.title} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+          <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}><Text weight={800} color="#fff">{i + 1}</Text></View>
+          <View style={{ flex: 1 }}><Text weight={700}>{x.title}</Text><Text variant="xs" color={colors.muted}>{x.body}</Text></View>
+        </View>
+      ))}
+    </Card>
+  );
+}
+
+/** Popular batches: derived from recommended coaches' open batches */
+export function PopularBatches({ items }: { items: Schemas['CoachCard'][] }) {
+  return (
+    <View style={{ gap: 8 }} testID="popular-batches">
+      {items.filter((c) => c.availabilityLine).slice(0, 3).map((c) => (
+        <Pressable key={c.coachId} onPress={() => router.push(`/coaches/${c.coachId}`)} accessibilityRole="button" accessibilityLabel={`${c.displayName}. ${c.availabilityLine}`}>
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Avatar name={c.displayName ?? ''} uri={c.photoUrl} />
+            <View style={{ flex: 1 }}><Text weight={700} numberOfLines={1}>{c.availabilityLine}</Text><Text variant="xs" color={colors.muted} numberOfLines={1}>{c.displayName} · {c.sportCode}</Text></View>
+            <Text weight={800} color={colors.muted}>›</Text>
+          </Card>
+        </Pressable>
+      ))}
+    </View>
   );
 }

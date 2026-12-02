@@ -13,6 +13,8 @@ async function login(page: Page, phone: string) {
 const roles: [string, string, string[]][] = [
   ['student', '9000000001', ['Home', 'Discover', 'Sessions', 'Rankings', 'Profile']],
   ['parent', '9000000002', ['Home', 'Discover', 'Sessions', 'Rankings', 'Profile']],
+  ['student-new', '9000000004', ['Home', 'Discover', 'Sessions', 'Rankings', 'Profile']],
+  ['coach-new', '9000000005', ['Dashboard', 'Schedule', 'Students', 'Rankings', 'Profile']],
   ['coach', '9000000003', ['Dashboard', 'Schedule', 'Students', 'Rankings', 'Profile']],
 ];
 for (const [role, phone, tabs] of roles) {

@@ -7,3 +7,14 @@ describe('countdown', () => {
   it('shows days beyond 24h', () => { expect(countdown('2026-12-05T10:00:00Z', now)).toEqual({ kind: 'days', d: 3 }); });
   it('is "now" once started and null for bad input', () => { expect(countdown('2026-12-02T09:00:00Z', now)).toEqual({ kind: 'now' }); expect(countdown(undefined, now)).toBeNull(); expect(countdownKey({ kind: 'now' })).toBe('home.cdNow'); });
 });
+
+import { startState } from '../src/features/home/startState';
+describe('coach start state', () => {
+  it('draft coach with nothing set up', () => { expect(startState({ completenessPct: 20, sports: [] } as never, 0, 0)).toMatchObject({ stage: 0, pct: 0 }); });
+  it('submitted then verified then live', () => {
+    const mk = (status: string) => ({ completenessPct: 100, sports: [{ status }] }) as never;
+    expect(startState(mk('SUBMITTED'), 1, 0).stage).toBe(1);
+    expect(startState(mk('VERIFIED'), 1, 0).stage).toBe(2);
+    expect(startState(mk('VERIFIED'), 1, 2)).toMatchObject({ stage: 3, pct: 100 });
+  });
+});
