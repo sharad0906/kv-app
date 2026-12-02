@@ -1,0 +1,19 @@
+{
+  "name": "khelveer-frontend",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "gen:api": "npm run gen -w @kv/api-client",
+    "gen:theme": "npm run gen -w @kv/theme",
+    "mock": "prism mock ../kv-kit/spec/api/openapi.yaml -p 4010",
+    "test": "npm test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@stoplight/prism-cli": "^5.16.0",
+    "typescript": "~5.9.2"
+  }
+}

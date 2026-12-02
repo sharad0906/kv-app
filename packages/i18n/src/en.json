@@ -1,0 +1,55 @@
+{
+  "common": {
+    "continue": "Continue", "retry": "Retry", "cancel": "Cancel", "save": "Save", "back": "Back", "loading": "Loading",
+    "offline": "You are offline", "genericError": "Something went wrong. Please try again.", "comingSoon": "Coming soon",
+    "close": "Close", "done": "Done"
+  },
+  "nav": {
+    "home": "Home", "discover": "Discover", "sessions": "Sessions", "rankings": "Rankings", "profile": "Profile",
+    "dashboard": "Dashboard", "schedule": "Schedule", "students": "Students"
+  },
+  "auth": {
+    "phoneTitle": "Enter your mobile number", "phoneSubtitle": "We will send you a 6-digit code",
+    "phoneLabel": "Mobile number", "phonePlaceholder": "98765 43210", "phoneInvalid": "Enter a valid 10-digit Indian mobile number",
+    "sendOtp": "Send OTP", "otpTitle": "Enter the 6-digit code", "otpSubtitle": "Sent to +91 {{phone}}",
+    "otpBoxLabel": "OTP digit {{n}}", "verify": "Verify", "resendIn": "Resend code in {{s}}s", "resend": "Resend code",
+    "changeNumber": "Change number", "invalidOtp": "That code is not correct. Try again.", "expiredOtp": "That code has expired. Request a new one.",
+    "terms": "By continuing you agree to our Terms and Privacy Policy.", "signOut": "Sign out"
+  },
+  "role": {
+    "tagline": "Find your coach. Track every skill. Rise in the rankings.", "sportsLine": "Cricket · Football · Badminton · Volleyball · +6 more",
+    "title": "I am a…", "student": "Player (18+)", "studentSub": "Find coaches, enrol, track your skills",
+    "parent": "Parent of a player", "parentSub": "Manage your child’s training safely",
+    "coach": "Coach", "coachSub": "List batches, fill seats, get paid",
+    "academy": "Academy / Centre", "academySub": "Run multiple coaches and courts",
+    "cta": "Continue with mobile number", "footnote": "Players under 18 join through a parent account with verified consent.",
+    "dobTitle": "Your date of birth", "dobHint": "You must be 18 or older to join as a player", "dobLabel": "Date of birth (DD/MM/YYYY)",
+    "under18": "Ask a parent to sign up and add you.", "dobInvalid": "Enter a valid date of birth",
+    "firstName": "First name", "lastName": "Last name", "gender": "Gender"
+  },
+  "gender": { "MALE": "Male", "FEMALE": "Female", "OTHER": "Other", "UNDISCLOSED": "Prefer not to say" },
+  "sports": {
+    "title": "What do you play?", "subtitle": "Pick one or more. You can add sports any time.",
+    "coachesIn": "{{count}} coaches in {{city}}", "coachesInOne": "{{count}} coach in {{city}}", "cta": "Continue · {{count}} sports selected",
+    "ctaOne": "Continue · 1 sport selected", "ctaNone": "Pick at least one sport",
+    "request": "Don’t see your sport? Request it, and we’ll add it in your city.", "requestTitle": "Request a sport", "requestName": "Sport name",
+    "requestSend": "Send request", "requestThanks": "Thanks, we'll let you know", "empty": "No sports available yet.",
+    "limit": "You can pick up to the maximum number of sports."
+  },
+  "tabs": { "placeholder": "{{name}} is coming soon" },
+  "ui": { "empty": "Nothing here yet", "toastClose": "Dismiss", "selected": "Selected", "notSelected": "Not selected" },
+  "errors": {
+    "VALIDATION_FAILED": "Please check the details and try again.", "UNAUTHORIZED": "Please sign in again.", "FORBIDDEN": "You do not have access to this.",
+    "NOT_FOUND": "We could not find that.", "RATE_LIMITED": "Too many attempts. Please wait a moment.", "OTP_INVALID": "That code is not correct. Try again.",
+    "OTP_EXPIRED": "That code has expired. Request a new one.", "AGE_UNDER_18": "Ask a parent to sign up and add you.", "KYC_REQUIRED": "Verify your identity to continue.",
+    "CONSENT_REQUIRED": "Consent is required to continue.", "COACH_NOT_VERIFIED": "This coach is not verified yet.", "POLICE_VERIFICATION_REQUIRED": "Police verification is required.",
+    "MAX_SPORTS_REACHED": "You have reached the maximum number of sports.", "MAX_CHILDREN_REACHED": "You have reached the maximum number of children.",
+    "SEAT_UNAVAILABLE": "That batch just filled up.", "NOT_ELIGIBLE_AGE": "This batch is not open for this age.", "NOT_ELIGIBLE_GENDER": "This batch is not open for this player.",
+    "TRIAL_ALREADY_USED": "A free trial was already used with this coach.", "SLOT_UNAVAILABLE": "That slot is no longer available.", "SLOT_OVERLAP": "That overlaps with another slot.",
+    "HOLD_EXPIRED": "Your hold expired. Please try again.", "ALREADY_ENROLLED": "You are already enrolled in this batch.", "ATTENDANCE_WINDOW_CLOSED": "The attendance window is closed.",
+    "QR_EXPIRED": "That QR code expired. Ask for a fresh one.", "ASSESSMENT_INCOMPLETE": "Rate every required skill first.", "REVIEW_NOT_ELIGIBLE": "You cannot review this coach yet.",
+    "REVIEW_EDIT_WINDOW_CLOSED": "The edit window has closed.", "PAYMENT_FAILED": "Payment failed. You were not charged.", "REFUND_NOT_ALLOWED": "A refund is not possible here.",
+    "ACTIVE_BATCHES_EXIST": "Close your active batches first.", "CONFLICT": "That changed in the meantime. Refresh and try again.", "INTERNAL": "Something went wrong. Please try again.",
+    "NETWORK": "No connection. Check your internet and retry.", "UNKNOWN": "Something went wrong. Please try again."
+  }
+}

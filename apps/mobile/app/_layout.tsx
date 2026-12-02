@@ -1,0 +1,33 @@
+import { useEffect } from 'react';
+import { Slot } from 'expo-router';
+import { useFonts } from 'expo-font';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { I18nextProvider } from 'react-i18next';
+import { fontMap } from '../src/lib/fonts';
+import { setupI18n } from '../src/lib/i18n';
+import { useAuth } from '../src/store/auth';
+
+void SplashScreen.preventAutoHideAsync();
+const i18n = setupI18n();
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } });
+
+export default function RootLayout() {
+  const [fontsLoaded] = useFonts(fontMap);
+  const ready = useAuth((s) => s.ready);
+  useEffect(() => { void useAuth.getState().hydrate(); }, []);
+  useEffect(() => { if (fontsLoaded && ready) void SplashScreen.hideAsync(); }, [fontsLoaded, ready]);
+  if (!fontsLoaded || !ready) return null;
+  return (
+    <SafeAreaProvider>
+      <I18nextProvider i18n={i18n}>
+        <QueryClientProvider client={queryClient}>
+          <StatusBar style="dark" />
+          <Slot />
+        </QueryClientProvider>
+      </I18nextProvider>
+    </SafeAreaProvider>
+  );
+}

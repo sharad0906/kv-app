@@ -1,0 +1,17 @@
+{
+  "name": "@kv/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0"
+  },
+  "dependencies": {
+    "openapi-fetch": "^0.17.0"
+  },
+  "scripts": {
+    "gen": "openapi-typescript ../../../kv-kit/spec/api/openapi.yaml -o src/schema.d.ts",
+    "typecheck": "tsc --noEmit -p ."
+  }
+}

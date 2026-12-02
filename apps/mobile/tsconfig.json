@@ -1,0 +1,1 @@
+{ "extends": "../../tsconfig.base.json", "compilerOptions": { "types": ["jest"], "jsx": "react-jsx", "paths": {"@/*": ["./src/*"]} }, "include": ["app", "src", "__tests__", "*.d.ts"] }

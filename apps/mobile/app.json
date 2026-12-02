@@ -1,0 +1,7 @@
+{ "expo": { "name": "KhelVeer", "slug": "khelveer", "scheme": "khelveer", "version": "0.1.0", "orientation": "portrait",
+  "userInterfaceStyle": "light", "newArchEnabled": true,
+  "ios": { "supportsTablet": false, "bundleIdentifier": "in.khelveer.app" },
+  "android": { "package": "in.khelveer.app" },
+  "web": { "bundler": "metro", "output": "single" },
+  "plugins": ["expo-router", "expo-secure-store", "expo-font"],
+  "experiments": { "typedRoutes": false } } }
