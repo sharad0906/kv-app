@@ -1,7 +1,7 @@
 import { buildSearchQuery, defaultFilters } from '../src/api/discovery';
 import { feeLabel, sportQuickFilters } from '../src/features/discover/format';
 import { enrolTarget } from '../src/features/discover/coachProfile';
-import { bookingBody, calendarUrl, groupByDate, playerState, sessionChoice, slotChoice } from '../src/features/discover/trial';
+import { bookingBody, calendarUrl, groupByDate, eligibleFor, playerState, sessionChoice, slotChoice } from '../src/features/discover/trial';
 import { consentPayload, validateChild } from '../src/features/discover/child';
 import { routeForDeepLink } from '../src/lib/deepLink';
 import { groupNotifications } from '../src/lib/notifGroup';
@@ -42,6 +42,12 @@ describe('trial booking', () => {
     expect(playerState({ id: 'p', isMinor: true, consentsComplete: false } as never)).toBe('consent');
     expect(playerState({ id: 'p' } as never, ['p'])).toBe('used'); expect(playerState({ id: 'q' } as never, ['p'])).toBe('ok');
   });
+  it('filters sessions by player age and gender', () => {
+    expect(eligibleFor({ age: 36, gender: 'FEMALE' }, { minAge: 8, maxAge: 16, gender: 'OPEN' })).toBe(false);
+    expect(eligibleFor({ age: 12, gender: 'MALE' }, { minAge: 8, maxAge: 16, gender: 'GIRLS' })).toBe(false);
+    expect(eligibleFor({ age: 12, gender: 'FEMALE' }, { minAge: 8, maxAge: 16, gender: 'GIRLS' })).toBe(true);
+    expect(eligibleFor({ age: 3 }, undefined)).toBe(true);
+  });
   it('builds a calendar link', () => { expect(calendarUrl('Trial', '2026-12-07T12:30:00Z', '2026-12-07T14:30:00Z')).toContain('dates=20261207T123000Z%2F20261207T143000Z'); });
 });
 describe('add child', () => {
@@ -66,3 +72,5 @@ describe('deep links + inbox', () => {
     expect(g.map((x) => [x.key, x.items.length])).toEqual([['today', 1], ['earlier', 1]]);
   });
 });
+import { maskDob } from '../src/lib/age';
+it('masks DOB input', () => { expect(maskDob('14032014')).toBe('14/03/2014'); expect(maskDob('1403')).toBe('14/03'); expect(maskDob('14/03/20149999')).toBe('14/03/2014'); });

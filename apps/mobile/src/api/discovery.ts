@@ -8,7 +8,7 @@ export type SearchFilters = {
   timeOfDay?: 'MORNING' | 'AFTERNOON' | 'EVENING'; days?: 'WEEKDAYS' | 'WEEKEND'; venueType?: string; mode?: 'BATCH' | 'ONE_ON_ONE';
   feeMaxRupees?: number; minRating4: boolean; trialOnly: boolean; sort: 'RELEVANCE' | 'DISTANCE' | 'FEE_ASC' | 'RATING';
 };
-export const defaultFilters = (): SearchFilters => ({ radiusKm: 10, q: '', minRating4: false, trialOnly: false, sort: 'RELEVANCE' });
+export const defaultFilters = (): SearchFilters => ({ radiusKm: 10, q: '', minRating4: false, trialOnly: false, sort: 'DISTANCE' });
 
 /** Filters -> query params (verified-only is implicit server-side; rupees -> paise) */
 export function buildSearchQuery(f: SearchFilters, lat: number, lng: number) {

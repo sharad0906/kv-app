@@ -45,7 +45,6 @@ export default function CoachProfile() {
         <Avatar name={c.displayName ?? ''} uri={c.photoUrl} size="xl" />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Text variant="h1">{c.displayName}</Text>{s?.verified ? <Icon name="badge" size={18} color={colors.primary} /> : null}</View>
         <Text variant="xs" weight={600} color={colors.muted} style={{ textAlign: 'center' }}>{[s?.headline, s?.yearsCoaching ? t('coachp.years', { n: s.yearsCoaching }) : ''].filter(Boolean).join(' · ')}</Text>
-        {c.bio ? <Text variant="sm" color={colors.muted} style={{ textAlign: 'center' }}>{c.bio}</Text> : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, paddingTop: 4 }}>{c.credentialsSummary?.map((p, i) => <Pill key={i} label={p.label ?? ''} tone={p.tone ?? 'blue'} />)}</View>
       </Card>
       {(c.sports?.length ?? 0) > 1 ? (

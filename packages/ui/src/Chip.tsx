@@ -11,11 +11,11 @@ export function Chip({ label, active, onPress }: { label: string; active?: boole
   );
 }
 /** Sport selector chip with a sport colour dot; colour always from /sports. */
-export function SportChip({ label, color, active, onPress }: { label: string; color: string; active?: boolean; onPress?: () => void }) {
+export function SportChip({ label, color, active, onPress }: { label: string; color?: string; active?: boolean; onPress?: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!active }} hitSlop={{ top: 6, bottom: 6 }}
       style={[styles.sp, active && styles.spOn]}>
-      <View style={[styles.dot, { backgroundColor: color }]} />
+      {color ? <View style={[styles.dot, { backgroundColor: color }]} /> : null}
       <Text variant="xs" weight={700} color={active ? colors.onBrand : colors.ink}>{label}</Text>
     </Pressable>
   );

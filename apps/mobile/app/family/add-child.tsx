@@ -7,10 +7,11 @@ import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
 import { BottomSheet, Button, Card, Checkbox, Chip, Field, Icon, Pill, SegmentedControl, Text, toast } from '@kv/ui';
 import { Screen } from '../../src/components/Screen';
-import { useMe, useSports } from '../../src/api/hooks';
+import { useAddRole, useMe, useSports } from '../../src/api/hooks';
 import { useCreateChild, useGrantConsents, usePlayers, useStartKyc } from '../../src/api/family';
 import { API_URL, DEV_TOOLS } from '../../src/lib/config';
 import { errorCode } from '../../src/lib/api';
+import { maskDob } from '../../src/lib/age';
 import { consentPayload, MAX_CHILDREN, validateChild, type ChildErrors, type ChildForm } from '../../src/features/discover/child';
 
 const Bars = ({ n }: { n: number }) => <View style={{ flexDirection: 'row', gap: 6 }}>{[1, 2, 3].map((i) => <View key={i} style={{ flex: 1, height: 4, borderRadius: 9, backgroundColor: i <= n ? colors.primary : colors.border }} />)}</View>;
@@ -19,7 +20,7 @@ const Bars = ({ n }: { n: number }) => <View style={{ flexDirection: 'row', gap:
 export default function AddChild() {
   const { t } = useTranslation(); const qc = useQueryClient();
   const me = useMe(); const players = usePlayers(); const sports = useSports(me.data?.city?.id);
-  const kyc = useStartKyc(); const create = useCreateChild(); const grant = useGrantConsents();
+  const addRole = useAddRole(); const kyc = useStartKyc(); const create = useCreateChild(); const grant = useGrantConsents();
   const [ref, setRef] = useState<string | null>(null);
   const passed = me.data?.kycStatus === 'PASSED';
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -42,6 +43,7 @@ export default function AddChild() {
     const v = validateChild({ ...f, cityId: me.data?.city?.id }); setErrs(v.errors); setDataErr(!data);
     if (!v.body || !data) return;
     try {
+      if (!me.data?.roles?.includes('PARENT')) await addRole.mutateAsync({ role: 'PARENT' }); // a student account becomes a parent on first child
       const p = await create.mutateAsync(v.body);
       await grant.mutateAsync({ playerId: p.id!, consents: consentPayload(lb, media) });
       setAdded(p.firstName); setStep(3);
@@ -80,7 +82,7 @@ export default function AddChild() {
       {head}
       <Field label={t('family.name')} value={f.first} onChangeText={(v) => setF({ ...f, first: v })} error={err('first')} autoCapitalize="words" />
       <Field label={t('family.last')} value={f.last} onChangeText={(v) => setF({ ...f, last: v })} error={err('last')} autoCapitalize="words" />
-      <Field label={t('family.dob')} value={f.dob} onChangeText={(v) => setF({ ...f, dob: v })} error={err('dob')} keyboardType="number-pad" placeholder="DD/MM/YYYY" maxLength={10} />
+      <Field label={t('family.dob')} value={f.dob} onChangeText={(v) => setF({ ...f, dob: maskDob(v) })} error={err('dob')} keyboardType="number-pad" placeholder="DD/MM/YYYY" maxLength={10} />
       <Text variant="xs" weight={600} color={colors.muted}>{t('family.gender')}</Text>
       <SegmentedControl value={f.gender ?? ('' as never)} onChange={(g) => setF({ ...f, gender: g })} options={(['MALE', 'FEMALE', 'OTHER'] as const).map((g) => ({ value: g, label: t(`gender.${g}`) }))} />
       {errs.gender ? <Text variant="xs" color={colors.danger}>{t('family.req')}</Text> : null}

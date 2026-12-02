@@ -14,3 +14,5 @@ export function ageOn(isoDob: string, now = new Date()): number {
   if (now.getUTCMonth() + 1 < m || (now.getUTCMonth() + 1 === m && now.getUTCDate() < d)) a--;
   return a;
 }
+/** Live DD/MM/YYYY mask: digits only, slashes inserted. */
+export function maskDob(v: string): string { const d = v.replace(/\D/g, '').slice(0, 8); return [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join('/'); }

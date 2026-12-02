@@ -23,8 +23,8 @@ export function Pill({ label, tone = 'blue' }: { label: string; tone?: PillTone 
 export function StatTile({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <Card style={styles.tile} accessibilityLabel={`${label} ${value}`}>
-      <Text variant="xs" color={colors.muted}>{label}</Text>
-      <Text size={20} weight={800}>{value}</Text>
+      <Text size={20} weight={800} color={colors.primary}>{value}</Text>
+      <Text variant="xs" weight={700}>{label}</Text>
       {sub ? <Text variant="label" color={colors.muted}>{sub}</Text> : null}
     </Card>
   );
