@@ -1,4 +1,4 @@
-appId: in.khelveer.app
+appId: in.whistleup.app
 name: 4 Coach day - dashboard, show QR, student scans, offline attendance syncs, assess player, rating updates
 ---
 - clearState

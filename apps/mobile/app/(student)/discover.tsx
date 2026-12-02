@@ -68,7 +68,7 @@ export default function Discover() {
       </ScrollView>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.accentSoft, borderRadius: 14, padding: 14 }}>
         <Icon name="ball" size={28} color={colors.accent} />
-        <View style={{ flex: 1 }}><Text weight={700}>{t('disc.promo')}</Text><Text variant="xs" color={colors.muted}>{t('disc.promoSub', { n: sport?.cityCoachCount ?? '', sport: sport?.name?.toLowerCase() ?? '', city: city?.name ?? '' })}</Text></View>
+        <View style={{ flex: 1 }}><Text weight={700}>{t('disc.promo')}</Text><Text variant="xs" color={colors.muted}>{sport?.cityCoachCount ? t('disc.promoSub', { n: sport.cityCoachCount, sport: sport.name?.toLowerCase() ?? '', city: city?.name ?? '' }) : t('disc.promoSubAll', { city: city?.name ?? '' })}</Text></View>
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text variant="h2">{sport ? t('disc.top', { sport: sport.name.toLowerCase() }) : t('disc.topAll')}</Text>

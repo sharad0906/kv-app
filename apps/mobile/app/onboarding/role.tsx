@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors, radius } from '@kv/theme';
-import { BottomSheet, Button, Card, Field, Icon, Text, type IconName } from '@kv/ui';
+import { BottomSheet, Button, Card, Field, Icon, Text, type IconName, LogoMark } from '@kv/ui';
 import { Screen } from '../../src/components/Screen';
 import { useOnboarding, type PickedRole } from '../../src/store/onboarding';
 import { useAuth } from '../../src/store/auth';
@@ -39,8 +39,8 @@ export default function RoleScreen() {
     <Screen>
       <View style={{ backgroundColor: colors.navy, borderRadius: radius['2xl'], paddingVertical: 24, paddingHorizontal: 20, gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Icon name="ball" size={28} color={colors.accent} />
-          <Text size={24} weight={800} color={colors.onBrand}>KhelVeer</Text>
+          <LogoMark size={48} />
+          <Text size={28} weight={800} color={colors.onBrand}>Whistle-Up</Text>
         </View>
         <Text size={22} weight={700} color={colors.onBrand} style={{ lineHeight: 29 }}>{t('role.tagline')}</Text>
         <Text variant="sm" weight={600} color={colors.accent}>{t('role.sportsLine')}</Text>

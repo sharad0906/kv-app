@@ -17,6 +17,5 @@ export default function Index() {
   const m = me.data;
   if (!m.roles?.length) return <Redirect href="/onboarding/role" />;
   const role = m.lastActiveRole ?? m.roles[0];
-  if (role === 'STUDENT' && !m.sportCodes?.length) return <Redirect href="/onboarding/sports" />;
   return <Redirect href={homeFor(role)} />;
 }

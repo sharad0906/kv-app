@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Logo } from '@/components/Logo';
 import { useRouter } from 'next/navigation';
 import { unwrap } from '@kv/api-client';
 import { api, signIn } from '@/lib/auth';
@@ -28,7 +29,7 @@ export default function Login() {
   return (
     <main className="mx-auto flex min-h-screen max-w-sm items-center px-4">
       <Card className="w-full space-y-4 p-6">
-        <h1 className="text-[22px] font-extrabold text-navy">{t.title}</h1>
+        <div className="flex items-center gap-3"><Logo size={44} /><h1 className="text-[22px] font-extrabold text-navy">{t.title}</h1></div>
         {!sent ? (
           <form onSubmit={send} className="space-y-4">
             <Field label={t.phone} inputMode="numeric" maxLength={10} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))} error={err} autoFocus />

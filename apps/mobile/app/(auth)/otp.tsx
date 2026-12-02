@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
-import { Button, Text } from '@kv/ui';
+import { Button, Text, LogoMark } from '@kv/ui';
 import { errorMessage } from '@kv/i18n';
 import { Screen } from '../../src/components/Screen';
 import { OtpInput } from '../../src/components/OtpInput';
@@ -39,6 +39,7 @@ export default function Otp() {
     <Screen footer={<Button flex title={t('auth.verify')} loading={verify.isPending} disabled={otp.length < 6} onPress={() => submit()} />}>
       <Button compact variant="secondary" title={t('auth.changeNumber')} onPress={() => router.back()} style={{ alignSelf: 'flex-start' }} />
       <View style={{ gap: 4, marginTop: 8 }}>
+        <LogoMark size={56} />
         <Text variant="h1">{t('auth.otpTitle')}</Text>
         <Text variant="sm" color={colors.muted}>{t('auth.otpSubtitle', { phone })}</Text>
       </View>

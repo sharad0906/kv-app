@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
-import { Avatar, Button, Card, Chip, ErrorState, formatINR, Icon, Pill, Skeleton, Text } from '@kv/ui';
+import { Avatar, Button, Card, Chip, ErrorState, formatINR, GradientBox, Icon, LogoMark, Pill, Skeleton, Text } from '@kv/ui';
 import { Screen } from '../../src/components/Screen';
 import { useCoachDashboard } from '../../src/api/dashboard';
 import { useCoachSelf } from '../../src/api/coach';
@@ -26,10 +26,13 @@ export default function Dashboard() {
   );
   return (
     <Screen onRefresh={() => { void q.refetch(); }} refreshing={q.isRefetching}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <View><Text variant="xs" weight={600} color={colors.muted}>{t(`dash.${greetingPart()}`)}</Text><Text variant="h1" testID="dash-greeting">{d?.greetingName ?? me.data?.name?.split(' ')[0] ?? ''}</Text></View>
-        <Avatar name={me.data?.name ?? ''} uri={me.data?.avatarUrl} size="lg" />
-      </View>
+      <GradientBox style={{ padding: 18, gap: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><LogoMark size={32} /><Text weight={800} color="#fff">Whistle-Up</Text></View>
+          <Avatar name={me.data?.name ?? ''} uri={me.data?.avatarUrl} size="lg" />
+        </View>
+        <View><Text variant="xs" weight={600} color="#B6C3DA">{t(`dash.${greetingPart()}`)}</Text><Text size={28} weight={800} color="#fff" testID="dash-greeting">{d?.greetingName ?? me.data?.name?.split(' ')[0] ?? ''}</Text></View>
+      </GradientBox>
       {sports.length > 1 ? <View style={{ flexDirection: 'row', gap: 8 }}>{sports.map((s) => <Chip key={s.sportCode} label={s.sportCode ?? ''} active={(sport ?? d?.sportCode) === s.sportCode} onPress={() => setSport(s.sportCode)} />)}</View> : null}
       {q.isLoading ? <><Skeleton height={120} round={20} /><Skeleton height={64} round={16} /><Skeleton height={140} round={16} /></> : unverified ? statusCard : q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : (
         <>

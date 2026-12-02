@@ -15,7 +15,7 @@ export function counts(roster: Entry[], edits: Record<string, Status>) {
 /** Trial players first so the coach sees them highlighted at the top; stable otherwise. */
 export const sortRoster = (r: Entry[]) => [...r].sort((a, b) => Number(!!b.isTrial) - Number(!!a.isTrial));
 /** QR payload scanned by the student app: just the opaque token plus session id (token is bound to the session server-side). */
-export const qrPayload = (token: string) => `khelveer://checkin/${token}`;
-export function parseQr(data: string): string | null { const m = /^(?:khelveer:\/\/checkin\/)?([\w.\-~]{8,512})$/.exec(data.trim()); return m ? m[1] : null; }
+export const qrPayload = (token: string) => `whistleup://checkin/${token}`;
+export function parseQr(data: string): string | null { const m = /^(?:(?:khelveer|whistleup):\/\/checkin\/)?([\w.\-~]{8,512})$/.exec(data.trim()); return m ? m[1] : null; }
 /** Seconds until the next token refresh (poll a little before expiry, minimum 5 s). */
 export const refreshInMs = (expiresAt: string, now = Date.now()) => Math.max(5000, new Date(expiresAt).getTime() - now - 5000);

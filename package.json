@@ -1,5 +1,5 @@
 {
-  "name": "khelveer-frontend",
+  "name": "whistleup-frontend",
   "private": true,
   "workspaces": [
     "apps/*",

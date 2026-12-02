@@ -1,4 +1,4 @@
-appId: in.khelveer.app
+appId: in.whistleup.app
 name: 2 Parent - OTP, KYC (mock), add child with consent, book trial, attendance notification
 ---
 - clearState

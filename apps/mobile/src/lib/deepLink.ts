@@ -1,10 +1,10 @@
 /**
- * Map a notification deepLink (khelveer://…) to an in-app route. Whitelist only: unknown targets return null
+ * Map a notification deepLink (whistleup:// or legacy khelveer://) to an in-app route. Whitelist only: unknown targets return null
  * (the inbox stays put) so a crafted link can never navigate anywhere unexpected.
  */
 export function routeForDeepLink(link?: string | null): string | null {
   if (!link) return null;
-  const m = /^khelveer:\/\/([a-z-]+)(?:\/([\w-]+))?(?:\/([\w-]+))?/i.exec(link.trim()); if (!m) return null;
+  const m = /^(?:khelveer|whistleup):\/\/([a-z-]+)(?:\/([\w-]+))?(?:\/([\w-]+))?/i.exec(link.trim()); if (!m) return null;
   const [, area, id, sub] = m; const uuid = id && /^[\w-]{1,64}$/.test(id) ? id : undefined;
   switch (area.toLowerCase()) {
     case 'sessions': case 'bookings': case 'payments': case 'attendance': return '/sessions';

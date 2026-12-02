@@ -1,4 +1,4 @@
-appId: in.khelveer.app
+appId: in.whistleup.app
 name: 3 New coach - onboarding 5 steps, submit, (admin approves in web), create batch, appears in search
 ---
 - clearState

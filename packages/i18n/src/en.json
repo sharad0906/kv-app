@@ -449,7 +449,8 @@
   "mapPins": "{{n}} venues on map",
   "saved": "Saved",
   "save": "Save coach",
-  "unsave": "Remove from saved"
+  "unsave": "Remove from saved",
+  "promoSubAll": "Trials with verified coaches in {{city}}"
  },
  "coachp": {
   "title": "Coach profile",
@@ -475,7 +476,7 @@
   "noBatches": "No batches yet",
   "policeVerified": "Police verified",
   "years": "{{n}} yrs coaching",
-  "shareText": "{{name}} on KhelVeer"
+  "shareText": "{{name}} on Whistle-Up"
  },
  "trial": {
   "title": "Book a trial",
@@ -519,11 +520,11 @@
   "sports": "Sports",
   "position": "Position (optional)",
   "consentTitle": "Parental consent",
-  "c1": "I am {{name}}’s parent / legal guardian and consent to KhelVeer processing their data for coaching, attendance and skill tracking.",
+  "c1": "I am {{name}}’s parent / legal guardian and consent to Whistle-Up processing their data for coaching, attendance and skill tracking.",
   "c2": "Show them on public leaderboards as “{{name}}” only.",
   "c3": "Allow coaches to share their training videos publicly.",
   "viewText": "Read full consent text",
-  "consentText": "KhelVeer processes your child’s name, date of birth, attendance, assessments and chat metadata only to run coaching sessions and track skills. You can withdraw consent any time in Profile; withdrawing data-processing consent pauses the child’s profile.",
+  "consentText": "Whistle-Up processes your child’s name, date of birth, attendance, assessments and chat metadata only to run coaching sessions and track skills. You can withdraw consent any time in Profile; withdrawing data-processing consent pauses the child’s profile.",
   "give": "Give consent & continue",
   "needData": "Data-processing consent is required",
   "tooOld": "Children must be under 18",
@@ -687,7 +688,31 @@
   "payNow": "Pay now",
   "assessment": "Latest assessment",
   "assessedBy": "by {{coach}}",
-  "viewAll": "See all"
+  "viewAll": "See all",
+  "cdNow": "Happening now",
+  "cdMin": "Starts in {{m}} min",
+  "cdHm": "Starts in {{h}}h {{m}}m",
+  "cdDays": "Starts in {{d}} days",
+  "heroSub": "Ready to level up today?",
+  "statAtt": "Attendance",
+  "statRating": "Rating",
+  "statRank": "State rank",
+  "statAttSub": "this month",
+  "statRatingSub": "{{sport}}",
+  "statRankSub": "{{label}}",
+  "noStat": "Not yet",
+  "coachesNear": "Coaches near you",
+  "topIn": "Top players in {{sport}}",
+  "seeAll": "See all",
+  "badges": "Your badges",
+  "noBadges": "Attend sessions and improve your skills to earn badges.",
+  "noNextTitle": "Your next session starts here",
+  "noRecoTitle": "No coaches to show yet",
+  "noRecoBody": "Pick your sports and city to see coaches near you.",
+  "noBoard": "Rankings fill up as players complete sessions.",
+  "seats": "{{n}} seats left",
+  "perMonth": "/mo",
+  "you": "You"
  },
  "dash": {
   "morning": "Good morning",
@@ -776,9 +801,9 @@
   "markAll": "Mark all present",
   "empty": "No players on this session yet",
   "viaQr": "checked in by QR",
-  "qrHint": "Players scan this code in the KhelVeer app. It refreshes every minute.",
+  "qrHint": "Players scan this code in the Whistle-Up app. It refreshes every minute.",
   "qrWindow": "The QR is available from 15 minutes before to 30 minutes after the start.",
-  "badQr": "That QR code isn't a KhelVeer check-in code.",
+  "badQr": "That QR code isn't a Whistle-Up check-in code.",
   "qrExpired": "That code expired. Ask the coach to show the current QR.",
   "checkedIn": "You're checked in",
   "forWhom": "Check in for",
@@ -908,6 +933,7 @@
   "delete": "Delete account",
   "deleteTitle": "Delete your account?",
   "deleteBody": "Your account and your children's data will be deleted within 30 days. This cannot be undone.",
-  "deleteConfirm": "Yes, delete my account"
+  "deleteConfirm": "Yes, delete my account",
+  "verified": "Verified"
  }
 }

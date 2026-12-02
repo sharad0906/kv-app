@@ -1,31 +1,36 @@
-import { Linking, Pressable, View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
-import { Button, Card, CoachCard, ErrorState, formatINR, Icon, Pill, Skeleton, Text } from '@kv/ui';
+import { Button, Card, ErrorState, formatINR, Skeleton, Text } from '@kv/ui';
 import { Screen } from '../../src/components/Screen';
 import { PlayerSwitcher } from '../../src/components/PlayerSwitcher';
 import { useHome } from '../../src/api/sessions';
 import { useMe } from '../../src/api/hooks';
-import { feeLabel } from '../../src/features/discover/format';
-import { mapsUrl, whenLabel } from '../../src/features/sessions/util';
+import { usePlayerSport } from '../../src/api/players';
+import { useLeaderboard } from '../../src/api/rankings';
+import { useActivePlayer } from '../../src/store/player';
+import { Badges, BoardTeaser, Hero, Illustrated, NextCard, RecoCarousel, SectionHead, StatRow, useNow } from '../../src/features/home/HomeSections';
+import { ratingTile } from '../../src/features/player/assessment';
+import { mapsUrl } from '../../src/features/sessions/util';
 import { errorCode } from '../../src/lib/api';
 
-/** S27 Student home (US-HOME-01): next session, renewals, latest assessment, recommended coaches */
+/** S27 Student / parent home (US-HOME-01): hero, next session with countdown, stats, coaches, leaderboard, badges */
 export default function Home() {
-  const { t } = useTranslation(); const me = useMe(); const q = useHome(); const h = q.data;
+  const { t } = useTranslation(); const me = useMe(); const q = useHome(); const h = q.data; const now = useNow(); const { playerId } = useActivePlayer();
+  const player = me.data?.players?.find((p) => p.id === playerId) ?? me.data?.players?.find((p) => p.isSelf) ?? me.data?.players?.[0];
+  const sport = h?.sports?.[0] ?? player?.sports?.[0]?.sportCode;
+  const ps = usePlayerSport(player?.id, sport); const s = ps.data; const rt = ratingTile(s);
+  const board = useLeaderboard({ type: 'PLAYER', sportCode: sport, scope: 'CITY' }, me.data?.city ? { id: me.data.city.id, state: me.data.city.state } : undefined);
+  const rows = (board.data?.pages?.[0]?.items ?? []).slice(0, 3);
   const next = h?.nextSession; const url = mapsUrl(next?.session?.venue?.lat, next?.session?.venue?.lng);
+  const att = s?.attendanceThisMonth;
   return (
-    <Screen onRefresh={() => { void q.refetch(); void me.refetch(); }} refreshing={q.isRefetching}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text variant="h1" testID="home-greeting">{t('home.hi', { name: me.data?.name?.split(' ')[0] ?? '' })}</Text>
-        <Pressable onPress={() => router.push('/notifications')} accessibilityRole="button" accessibilityLabel={t('notif.bell', { n: me.data?.unreadNotifications ?? 0 })} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="bell" size={20} />{(me.data?.unreadNotifications ?? 0) > 0 ? <View style={{ position: 'absolute', top: 8, right: 9, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent }} /> : null}
-        </Pressable>
-      </View>
+    <Screen onRefresh={() => { void q.refetch(); void me.refetch(); void ps.refetch(); }} refreshing={q.isRefetching}>
+      <Hero name={me.data?.name?.split(' ')[0] ?? ''} unread={me.data?.unreadNotifications ?? 0} />
       <PlayerSwitcher />
-      {q.isLoading ? <><Skeleton height={110} round={16} /><Skeleton height={90} round={16} /><Skeleton height={116} round={16} /></> : q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : (
+      {q.isLoading ? <><Skeleton height={130} round={20} /><Skeleton height={96} round={16} /><Skeleton height={150} round={16} /></> : q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : (
         <>
           {(h?.renewalsDue ?? []).map((e) => (
             <Card key={e.id} style={{ gap: 6, backgroundColor: colors.accentSoft, borderColor: colors.accent }}>
@@ -34,32 +39,27 @@ export default function Home() {
               <Button compact variant="accent" title={t('home.payNow')} onPress={() => router.push({ pathname: '/pay/[ref]', params: { ref: e.id!, kind: 'enrolment', go: '1' } })} />
             </Card>
           ))}
-          <Text variant="h2">{t('home.next')}</Text>
-          {next?.session ? (
-            <Card style={{ gap: 8, backgroundColor: colors.navy }} testID="next-session">
-              <Text weight={800} color="#fff" size={18}>{next.session.title}</Text>
-              <Text variant="sm" weight={600} color="#B6C3DA">{next.session.startsAt ? whenLabel(next.session.startsAt) : ''}</Text>
-              <Text variant="xs" color="#B6C3DA">{[next.session.venue?.name, next.coach?.displayName, next.player?.displayName].filter(Boolean).join(' · ')}</Text>
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                {url ? <Button compact variant="secondary" title={t('sess.directions')} onPress={() => void Linking.openURL(url)} /> : null}
-                {next.canCheckIn ? <Button compact variant="accent" title={t('sess.checkIn')} onPress={() => router.push({ pathname: '/checkin', params: { sessionId: next.session?.id } } as never)} /> : null}
-              </View>
-            </Card>
-          ) : (
-            <Card style={{ gap: 8 }}><Text weight={700}>{t('home.noNext')}</Text><Text variant="sm" color={colors.muted}>{t('home.noNextBody')}</Text><Button compact title={t('home.find')} onPress={() => router.push('/discover')} /></Card>
-          )}
-          {h?.latestAssessment ? (
-            <Card style={{ gap: 6 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text variant="h2" style={{ fontSize: 14 }}>{t('home.assessment')}</Text><Text variant="xs" color={colors.muted}>{t('home.assessedBy', { coach: h.latestAssessment.coach?.displayName ?? '' })}</Text></View>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{h.latestAssessment.scores?.slice(0, 4).map((s) => <Pill key={s.skillCode} tone={(s.delta ?? 0) > 0 ? 'green' : 'blue'} label={`${s.label} ${s.score}${s.delta ? ` (${s.delta > 0 ? '+' : ''}${s.delta})` : ''}`} />)}</View>
-            </Card>
+          <SectionHead title={t('home.next')} />
+          {next?.session
+            ? <NextCard s={next} now={now} onOpen={() => router.push('/sessions')} onDirections={url ? () => void Linking.openURL(url) : undefined} onCheckIn={next.canCheckIn ? () => router.push({ pathname: '/checkin', params: { sessionId: next.session?.id } } as never) : undefined} />
+            : <Illustrated title={t('home.noNextTitle')} body={t('home.noNextBody')} cta={t('home.find')} onCta={() => router.push('/discover')} />}
+          {sport ? (
+            <StatRow items={[
+              { label: t('home.statAtt'), value: att ? `${att.attended ?? 0}/${att.held ?? 0}` : t('home.noStat'), sub: t('home.statAttSub'), icon: 'calendar', tone: colors.primary },
+              { label: t('home.statRating'), value: rt.value, sub: t('home.statRatingSub', { sport }), icon: 'badge', tone: colors.success },
+              { label: t('home.statRank'), value: s?.rank?.rank ? `#${s.rank.rank}` : t('home.noStat'), sub: s?.rank ? t('home.statRankSub', { label: s.rank.scopeLabel ?? '' }) : undefined, icon: 'trophy', tone: colors.accent },
+            ]} />
           ) : null}
-          {(h?.recommended?.length ?? 0) > 0 ? <Text variant="h2">{t('home.recommended')}</Text> : null}
-          {h?.recommended?.map((c) => (
-            <CoachCard key={c.coachId} name={c.displayName!} verified={c.verified} avatarUrl={c.photoUrl} headline={[c.headline, c.yearsCoaching ? `${c.yearsCoaching} yrs` : ''].filter(Boolean).join(' · ')}
-              areaLine={[c.area, c.distanceKm != null ? t('disc.km', { n: c.distanceKm }) : ''].filter(Boolean).join(' · ')} rating={c.ratingAvg} reviewCount={c.reviewCount}
-              scoreLabel={c.coachScore != null ? t('disc.score', { n: c.coachScore }) : undefined} feeLabel={feeLabel(c, t)} availabilityLine={c.availabilityLine} availabilityTone={c.availabilityTone} onPress={() => router.push(`/coaches/${c.coachId}`)} />
-          ))}
+          <SectionHead title={t('home.coachesNear')} action={t('home.seeAll')} onAction={() => router.push('/discover')} />
+          {h?.recommended?.length ? <RecoCarousel items={h.recommended} /> : <Illustrated title={t('home.noRecoTitle')} body={t('home.noRecoBody')} cta={t('home.find')} onCta={() => router.push('/discover')} />}
+          {sport ? (
+            <>
+              <SectionHead title={t('home.topIn', { sport })} action={t('home.seeAll')} onAction={() => router.push('/rankings')} />
+              {board.isLoading ? <Skeleton height={140} round={16} /> : rows.length ? <BoardTeaser rows={rows} /> : <Text variant="sm" color={colors.muted}>{t('home.noBoard')}</Text>}
+            </>
+          ) : null}
+          <SectionHead title={t('home.badges')} />
+          {s?.badges?.length ? <Badges items={s.badges} /> : <Text variant="sm" color={colors.muted}>{t('home.noBadges')}</Text>}
         </>
       )}
     </Screen>

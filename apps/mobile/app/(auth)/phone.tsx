@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
-import { Button, Field, Icon, Text } from '@kv/ui';
+import { Button, Field, Icon, Text, LogoMark } from '@kv/ui';
 import { Screen } from '../../src/components/Screen';
 import { useSendOtp } from '../../src/api/hooks';
 import { errorCode } from '../../src/lib/api';
@@ -28,6 +28,7 @@ export default function Phone() {
     <Screen footer={<Button flex title={t('auth.sendOtp')} loading={send.isPending} disabled={phone.length < 10} onPress={submit} />}>
       <Button compact variant="secondary" title={t('common.back')} onPress={() => router.back()} style={{ alignSelf: 'flex-start' }} />
       <View style={{ gap: 4, marginTop: 8 }}>
+        <LogoMark size={56} />
         <Text variant="h1">{t('auth.phoneTitle')}</Text>
         <Text variant="sm" color={colors.muted}>{t('auth.phoneSubtitle')}</Text>
       </View>

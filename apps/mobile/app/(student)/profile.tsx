@@ -7,7 +7,7 @@ import { PlayerSwitcher } from '../../src/components/PlayerSwitcher';
 import { PlayerProfile } from '../../src/features/player/PlayerProfile';
 import { usePlayers } from '../../src/api/family';
 import { useActivePlayer } from '../../src/store/player';
-import { Settings } from '../../src/features/settings/Settings';
+import { AccountCard, Settings } from '../../src/features/settings/Settings';
 import { useLogout } from '../../src/api/hooks';
 
 /** Profile tab = S07 for the active player; settings (S20) arrive with FE-40 */
@@ -19,6 +19,7 @@ export default function Profile() {
       <Text variant="h1">{t('nav.profile')}</Text>
       <PlayerSwitcher />
       {players.isLoading ? <Skeleton height={120} round={16} /> : p ? <PlayerProfile key={p.id} player={p} /> : null}
+      <AccountCard />
       <Settings />
       <View style={{ gap: 10 }}>
         <Button variant="secondary" title={t('family.add')} onPress={() => router.push('/family/add-child')} />

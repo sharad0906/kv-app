@@ -1,5 +1,6 @@
 'use client';
 import { useEffect } from 'react';
+import { Logo } from '@/components/Logo';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -25,7 +26,7 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
   return (
     <div className="flex min-h-screen">
       <aside className="w-60 shrink-0 bg-navy p-4 text-white">
-        <div className="mb-6 text-xl font-extrabold">KhelVeer</div>
+        <div className="mb-6 flex items-center gap-2 text-xl font-extrabold"><Logo size={32} />Whistle-Up</div>
         <nav aria-label="Admin" className="space-y-1">
           {NAV.map(([href, key, code]) => (
             <Link key={href} href={href} aria-current={path.startsWith(href) ? 'page' : undefined}

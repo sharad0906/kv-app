@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { errorMessage, initI18n } from '@kv/i18n';
 import type { Schemas } from '@kv/api-client';
-import { BottomSheet, Button, Card, Chip, SegmentedControl, Text, Toggle, toast } from '@kv/ui';
+import { Avatar, BottomSheet, Button, Card, Chip, Pill, SegmentedControl, Text, Toggle, toast } from '@kv/ui';
 import { useMe, useLogout } from '../../api/hooks';
 import { usePlayers, useGrantConsents } from '../../api/family';
 import { useDeleteAccount, useFavourites, useNotifPrefs, usePlayerConsents, useSavePrefs, useUpdateMe } from '../../api/settings';
@@ -13,6 +13,9 @@ import { errorCode } from '../../lib/api';
 import { consentPayload } from '../discover/child';
 
 const CATS = ['REMINDERS', 'PAYMENTS', 'ATTENDANCE', 'ASSESSMENTS', 'MESSAGES', 'MARKETING'] as const;
+const Row = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => (
+  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 44 }}><Text style={{ flex: 1 }}>{label}</Text><Toggle label={label} value={value} onChange={onChange} /></View>
+);
 const H = ({ children }: { children: string }) => <Text variant="h2" style={{ fontSize: 14 }}>{children}</Text>;
 
 function ConsentRow({ p }: { p: Schemas['Player'] }) {
@@ -22,8 +25,8 @@ function ConsentRow({ p }: { p: Schemas['Player'] }) {
   return (
     <Card style={{ gap: 6 }}>
       <Text weight={700}>{p.displayName}</Text>
-      <Toggle label={t('set.leaderboard')} value={on('LEADERBOARD_PUBLIC')} onChange={(v) => set(v, on('MEDIA_PUBLIC'))} />
-      <Toggle label={t('set.media')} value={on('MEDIA_PUBLIC')} onChange={(v) => set(on('LEADERBOARD_PUBLIC'), v)} />
+      <Row label={t('set.leaderboard')} value={on('LEADERBOARD_PUBLIC')} onChange={(v) => set(v, on('MEDIA_PUBLIC'))} />
+      <Row label={t('set.media')} value={on('MEDIA_PUBLIC')} onChange={(v) => set(on('LEADERBOARD_PUBLIC'), v)} />
     </Card>
   );
 }
@@ -47,7 +50,7 @@ export function Settings() {
         <Pressable key={c.coachId} onPress={() => router.push(`/coaches/${c.coachId}` as never)} accessibilityRole="button" accessibilityLabel={c.displayName} style={{ minHeight: 44, justifyContent: 'center' }}><Text weight={600}>{c.displayName}</Text></Pressable>
       ))}
       <H>{t('set.prefs')}</H>
-      {CATS.map((c) => <Toggle key={c} label={t(`set.cat.${c}`)} value={prefOn(c)} onChange={(v) => setPref(c, v)} />)}
+      {CATS.map((c) => <Row key={c} label={t(`set.cat.${c}`)} value={prefOn(c)} onChange={(v) => setPref(c, v)} />)}
       <Button variant="secondary" title={t('set.delete')} onPress={() => setConfirm(true)} />
       <BottomSheet visible={confirm} onClose={() => setConfirm(false)} title={t('set.deleteTitle')} closeLabel={t('common.close')}>
         <Text variant="sm" color={colors.muted}>{t('set.deleteBody')}</Text>
@@ -55,5 +58,23 @@ export function Settings() {
         <Button variant="secondary" title={t('common.cancel')} onPress={() => setConfirm(false)} />
       </BottomSheet>
     </View>
+  );
+}
+
+/** Account identity card (name, phone, city, roles, verification) shown at the top of the Profile tab */
+export function AccountCard() {
+  const { t } = useTranslation(); const me = useMe(); const m = me.data;
+  return (
+    <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }} testID="account-card">
+      <Avatar name={m?.name ?? ''} uri={m?.avatarUrl} size="lg" />
+      <View style={{ flex: 1, gap: 3 }}>
+        <Text size={18} weight={800} testID="account-name">{m?.name ?? ' '}</Text>
+        <Text variant="xs" color={colors.muted}>{[m?.phoneMasked, m?.city?.name].filter(Boolean).join(' · ')}</Text>
+        <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+          {(m?.roles ?? []).map((r) => <Pill key={r} tone="blue" label={t(`set.roles.${r}`)} />)}
+          {m?.kycStatus === 'PASSED' ? <Pill tone="green" label={t('set.verified')} /> : null}
+        </View>
+      </View>
+    </Card>
   );
 }
