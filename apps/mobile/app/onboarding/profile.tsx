@@ -1,0 +1,61 @@
+import { useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
+import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { Controller, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { colors } from '@kv/theme';
+import { errorMessage } from '@kv/i18n';
+import { Button, Chip, Field, Text } from '@kv/ui';
+import type { Schemas } from '@kv/api-client';
+import { Screen } from '../../src/components/Screen';
+import { useAddRole } from '../../src/api/hooks';
+import { errorCode } from '../../src/lib/api';
+import { useOnboarding } from '../../src/store/onboarding';
+
+const GENDERS: Schemas['Gender'][] = ['MALE', 'FEMALE', 'OTHER', 'UNDISCLOSED'];
+const schema = z.object({ firstName: z.string().trim().min(1).max(40), lastName: z.string().trim().min(1).max(40), gender: z.enum(['MALE', 'FEMALE', 'OTHER', 'UNDISCLOSED']) });
+type Form = z.infer<typeof schema>;
+
+/** After OTP: applies the role chosen on S01 (POST /me/roles). Players give name + gender (DOB captured on S01). */
+export default function Profile() {
+  const { t } = useTranslation();
+  const { role, dob } = useOnboarding();
+  const add = useAddRole();
+  const [err, setErr] = useState<string | undefined>();
+  const started = useRef(false);
+  const { control, handleSubmit, formState: { errors } } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: { firstName: '', lastName: '', gender: 'UNDISCLOSED' } });
+
+  const finish = (r: NonNullable<typeof role>) => {
+    useOnboarding.getState().clear();
+    router.replace(r === 'STUDENT' ? '/onboarding/sports' : r === 'COACH' ? '/(coach)/dashboard' : '/(student)/home');
+  };
+  const apply = async (selfPlayer?: Schemas['PlayerCreate']) => {
+    if (!role) return;
+    setErr(undefined);
+    try { await add.mutateAsync({ role, selfPlayer }); finish(role); } catch (e) { setErr(errorMessage(errorCode(e), t)); }
+  };
+  useEffect(() => {
+    if (!role) { router.replace('/onboarding/role'); return; }
+    if (role !== 'STUDENT' && !started.current) { started.current = true; void apply(); }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [role]);
+
+  if (role !== 'STUDENT') {
+    return <Screen>{err ? <><Text color={colors.danger}>{err}</Text><Button title={t('common.retry')} onPress={() => apply()} /></> : <Text color={colors.muted}>{t('common.loading')}</Text>}</Screen>;
+  }
+  return (
+    <Screen footer={<Button flex title={t('common.continue')} loading={add.isPending}
+      onPress={() => void handleSubmit((v) => apply({ firstName: v.firstName, lastName: v.lastName, gender: v.gender, dob: dob! }))()} />}>
+      <Text variant="h1" style={{ marginTop: 8 }}>{t('role.student')}</Text>
+      <Controller control={control} name="firstName" render={({ field }) => <Field label={t('role.firstName')} value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.firstName ? t('errors.VALIDATION_FAILED') : undefined} />} />
+      <Controller control={control} name="lastName" render={({ field }) => <Field label={t('role.lastName')} value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.lastName ? t('errors.VALIDATION_FAILED') : undefined} />} />
+      <Text variant="xs" weight={600} color={colors.muted}>{t('role.gender')}</Text>
+      <Controller control={control} name="gender" render={({ field }) => (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{GENDERS.map((g) => <Chip key={g} label={t(`gender.${g}`)} active={field.value === g} onPress={() => field.onChange(g)} />)}</View>
+      )} />
+      {err ? <Text variant="xs" color={colors.danger} accessibilityRole="alert">{err}</Text> : null}
+    </Screen>
+  );
+}
