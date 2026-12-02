@@ -55,3 +55,26 @@ export function useRefundDecision() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['refunds'] }),
   });
 }
+
+export function useAdminReviews(status: Schemas['ReviewStatus']) {
+  return useInfiniteQuery({
+    queryKey: ['admin-reviews', status], initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam }) => unwrap(await api.GET('/admin/reviews', { params: { query: { status, cursor: pageParam, limit: 20 } } })),
+    getNextPageParam: (p) => p.nextCursor ?? undefined,
+  });
+}
+export function useModerateReview() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: async (v: { reviewId: string; status: 'PUBLISHED' | 'HIDDEN'; note?: string }) => { const { reviewId, ...body } = v; return unwrap(await api.POST('/admin/reviews/{reviewId}/moderate', { params: { path: { reviewId } }, body })); }, onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-reviews'] }) });
+}
+export const useAdminReports = (status: 'OPEN' | 'ACTIONED' | 'DISMISSED') => useQuery({ queryKey: ['admin-reports', status], queryFn: async () => unwrap(await api.GET('/admin/reports', { params: { query: { status } } })) });
+export function useResolveReport() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: async (v: { reportId: string; status: 'ACTIONED' | 'DISMISSED'; note?: string }) => { const { reportId, ...body } = v; return unwrap(await api.POST('/admin/reports/{reportId}/resolve', { params: { path: { reportId } }, body })); }, onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-reports'] }) });
+}
+export const useSportRequests = () => useQuery({ queryKey: ['sport-requests'], queryFn: async () => unwrap(await api.GET('/admin/sport-requests')) });
+export const useAdminUsers = (q: string) => useQuery({ queryKey: ['admin-users', q], enabled: q.trim().length >= 2, queryFn: async () => unwrap(await api.GET('/admin/users', { params: { query: { q: q.trim() } } })) });
+export function useSuspendUser() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: async (v: { userId: string; suspended: boolean; reason: string }) => { const { userId, ...body } = v; return unwrap(await api.POST('/admin/users/{userId}/suspend', { params: { path: { userId } }, body })); }, onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-users'] }) });
+}
