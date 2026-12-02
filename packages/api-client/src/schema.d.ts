@@ -4147,6 +4147,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/coach/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Refund requests on this coach's payments (CC-05, additive) */
+        get: {
+            parameters: {
+                query?: {
+                    status?: components["schemas"]["RefundStatus"];
+                    cursor?: components["parameters"]["cursor"];
+                    limit?: components["parameters"]["limit"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RefundPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/coach/refunds/{refundId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Coach approves (default = unused share) or declines (goes to admin) within 48 h (CC-05, additive) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    refundId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        approve: boolean;
+                        approvedPaise?: number;
+                        note?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Refund"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/sports/{sportCode}": {
         parameters: {
             query?: never;
@@ -5392,6 +5478,13 @@ export interface components {
             reason?: string | null;
             /** Format: date-time */
             createdAt?: string;
+            /** @description CC-05, additive */
+            paymentAmountPaise?: number;
+            /** Format: uuid */
+            enrolmentId?: string | null;
+            batchTitle?: string | null;
+            playerName?: string | null;
+            decisionNote?: string | null;
         };
         AssessmentInput: {
             /** Format: uuid */

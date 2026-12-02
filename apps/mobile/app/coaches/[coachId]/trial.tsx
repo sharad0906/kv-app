@@ -55,7 +55,7 @@ export default function BookTrial() {
     const held = done.status === 'HELD';
     const when = c ? `${dayLabel(istDate(c))} · ${istTimeLabel(c)}` : '';
     return (
-      <Screen footer={<><Button flex variant="secondary" title={t('trial.back')} onPress={() => router.replace(`/coaches/${coachId}`)} />{!held ? <Button flex title={t('trial.calendar')} onPress={() => void Linking.openURL(calendarUrl(`${t('trial.title')}: ${coach.data?.displayName ?? ''}`, c, pick?.endsAt, pick?.venue))} /> : <Button flex variant="accent" title={t('common.continue')} onPress={() => router.push(`/pay/${done.id}`)} />}</>}>
+      <Screen footer={<><Button flex variant="secondary" title={t('trial.back')} onPress={() => router.replace(`/coaches/${coachId}`)} />{!held ? <Button flex title={t('trial.calendar')} onPress={() => void Linking.openURL(calendarUrl(`${t('trial.title')}: ${coach.data?.displayName ?? ''}`, c, pick?.endsAt, pick?.venue))} /> : <Button flex variant="accent" title={t('common.continue')} onPress={() => router.push(`/pay/${done.id}?kind=booking&go=1`)} />}</>}>
         <View style={{ alignItems: 'center', gap: 10, paddingTop: 40 }}>
           <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: held ? colors.warningSoft : colors.successSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={held ? 'clock' : 'check'} size={36} color={held ? colors.warning : colors.success} /></View>
           <Text variant="h1" testID="trial-done">{held ? t('trial.held') : t('trial.done')}</Text>
