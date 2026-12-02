@@ -29,7 +29,7 @@ export default function Profile() {
 
   const finish = (r: NonNullable<typeof role>) => {
     useOnboarding.getState().clear();
-    router.replace(r === 'STUDENT' ? '/onboarding/sports' : r === 'COACH' ? '/(coach)/dashboard' : '/(student)/home');
+    router.replace(r === 'STUDENT' ? '/onboarding/sports' : r === 'COACH' ? '/coach-onboarding/1' : '/(student)/home');
   };
   const apply = async (selfPlayer?: Schemas['PlayerCreate']) => {
     if (!role) return;
@@ -38,6 +38,8 @@ export default function Profile() {
   };
   useEffect(() => {
     if (!role) { router.replace('/onboarding/role'); return; }
+    // Coach role is created by POST /coach/profile in the wizard (step 1), not /me/roles.
+    if (role === 'COACH') { finish('COACH'); return; }
     if (role !== 'STUDENT' && !started.current) { started.current = true; void apply(); }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role]);
