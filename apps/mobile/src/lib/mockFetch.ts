@@ -18,6 +18,7 @@ export const mockFetch: typeof fetch = async (input, init) => {
   }
   if (path === '/auth/refresh') return json({ accessToken: 'mock-access', refreshToken: 'mock-refresh', expiresIn: 900, isNewUser: false });
   if (path === '/auth/logout') return json(null, 204);
+  if (path === '/cities') return json([city]);
   if (path === '/sports') return json(sportsFixture);
   if (path === '/me/roles' && m === 'POST') { const b = (await req.json()) as { role: string }; roles.push(b.role); return json(meBody(), 201); }
   if (path === '/me/sports') return json(null, 204);

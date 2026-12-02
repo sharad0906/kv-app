@@ -2,7 +2,7 @@
 import { create } from 'zustand';
 import { createApi, unwrap, type Schemas } from '@kv/api-client';
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/v1';
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3200/v1';
 const KEY = 'kv.admin.tokens';
 type Tokens = { accessToken: string; refreshToken: string };
 

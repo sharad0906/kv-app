@@ -56,7 +56,7 @@ export default function Sports() {
                 <View style={{ width: 34, height: 34, borderRadius: radius.md, backgroundColor: s.color, alignItems: 'center', justifyContent: 'center' }}><Text weight={800} size={14} color={colors.onBrand}>{s.abbr}</Text></View>
                 <View style={{ flex: 1 }}>
                   <Text weight={700} numberOfLines={1}>{s.name}</Text>
-                  <Text variant="label" weight={500} color={colors.muted} numberOfLines={2}>{sub}</Text>
+                  <Text variant="label" weight={400} color={colors.muted} numberOfLines={2}>{sub}</Text>
                 </View>
                 {on ? <View style={{ position: 'absolute', right: 10, top: '50%', marginTop: -10, width: 20, height: 20, borderRadius: 6, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={14} color={colors.onBrand} /></View> : null}
               </Pressable>
