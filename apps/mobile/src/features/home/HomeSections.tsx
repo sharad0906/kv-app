@@ -59,18 +59,19 @@ export function SectionHead({ title, action, onAction }: { title: string; action
 
 export function NextCard({ s, now, onDirections, onCheckIn, onOpen }: { s: Schemas['StudentSession']; now: number; onDirections?: () => void; onCheckIn?: () => void; onOpen: () => void }) {
   const { t } = useTranslation(); const c = countdown(s.session?.startsAt, now);
+  // No Pressable inside another (invalid <button> nesting on web): body is the press target, actions are siblings.
   return (
-    <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={s.session?.title} testID="next-session">
-      <GradientBox radius={20} style={{ padding: 16, gap: 8 }}>
+    <GradientBox radius={20} style={{ padding: 16, gap: 8 }}>
+      <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={s.session?.title} testID="next-session" style={{ gap: 8 }}>
         {c ? <View style={{ alignSelf: 'flex-start', backgroundColor: colors.accent, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 }}><Text variant="xs" weight={800} color="#fff" testID="countdown">{t(countdownKey(c), { m: c.m, h: c.h, d: c.d })}</Text></View> : null}
         <Text weight={800} color="#fff" size={19}>{s.session?.title}</Text>
         <Text variant="xs" color="#DCE6F8">{[s.session?.venue?.name, s.coach?.displayName, s.player?.displayName].filter(Boolean).join(' · ')}</Text>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          {onDirections ? <Button compact variant="secondary" title={t('sess.directions')} onPress={onDirections} /> : null}
-          {onCheckIn ? <Button compact variant="accent" title={t('sess.checkIn')} onPress={onCheckIn} /> : null}
-        </View>
-      </GradientBox>
-    </Pressable>
+      </Pressable>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {onDirections ? <Button compact variant="secondary" title={t('sess.directions')} onPress={onDirections} /> : null}
+        {onCheckIn ? <Button compact variant="accent" title={t('sess.checkIn')} onPress={onCheckIn} /> : null}
+      </View>
+    </GradientBox>
   );
 }
 

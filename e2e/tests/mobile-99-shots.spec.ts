@@ -1,4 +1,4 @@
-import { test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { signIn } from './helpers';
 
 const OUT = process.env.SHOTS_DIR ?? 'shots/before';
@@ -17,11 +17,13 @@ const roles: [string, string, string[]][] = [
 ];
 for (const [role, phone, tabs] of roles) {
   test(`shots ${role}`, async ({ page }) => {
+    const warns: string[] = []; page.on('console', (m) => { if (/cannot be a descendant|validateDOMNesting/.test(m.text())) warns.push(m.text()); });
     await login(page, phone);
     await page.screenshot({ path: `${OUT}/${role}-landing.png`, fullPage: true });
     for (const t of tabs) {
       const tab = page.getByRole('tab', { name: t, exact: true });
-      if (await tab.count()) { await tab.last().click(); await page.waitForTimeout(1800); await page.screenshot({ path: `${OUT}/${role}-${t.toLowerCase()}.png`, fullPage: true }); }
+      if (await tab.count()) { await tab.last().click(); await page.waitForTimeout(1800); await page.screenshot({ path: `${OUT}/${role}-${t.toLowerCase()}.png`, fullPage: true }); expect(await page.locator('[role=button] [role=button], button button').count(), `nested buttons on ${role}/${t}`).toBe(0); }
     }
+    expect(warns).toEqual([]);
   });
 }
