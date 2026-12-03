@@ -42,6 +42,8 @@ export function Settings() {
     <View style={{ gap: 12 }}>
       <Button variant="secondary" title={t('chat.title')} onPress={() => router.push('/chat' as never)} />
       {roles.length > 1 ? (<><H>{t('set.role')}</H><View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>{roles.map((r) => <Chip key={r} label={t(`set.roles.${r}`)} active={(me.data?.lastActiveRole ?? roles[0]) === r} onPress={() => upd.mutate({ lastActiveRole: r }, { onSuccess: () => router.replace('/') })} />)}</View></>) : null}
+      <H>{t('set.city')}</H>
+      <Button variant="secondary" title={`${me.data?.city?.name ?? t('set.cityNone')} · ${t('set.cityChange')}`} onPress={() => router.push({ pathname: '/onboarding/location', params: { mode: 'change' } } as never)} />
       <H>{t('set.language')}</H>
       <SegmentedControl value={lang} onChange={(l) => upd.mutate({ language: l }, { onSuccess: () => { initI18n(l); }, onError: (e) => toast(errorMessage(errorCode(e), t), 'error') })} options={[{ value: 'en', label: 'English' }, { value: 'hi', label: 'हिन्दी' }]} />
       {kids.length ? (<><H>{t('set.family')}</H>{kids.map((k) => <ConsentRow key={k.id} p={k} />)}</>) : null}

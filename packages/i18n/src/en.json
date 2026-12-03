@@ -965,7 +965,10 @@
   "deleteTitle": "Delete your account?",
   "deleteBody": "Your account and your children's data will be deleted within 30 days. This cannot be undone.",
   "deleteConfirm": "Yes, delete my account",
-  "verified": "Verified"
+  "verified": "Verified",
+  "city": "City",
+  "cityNone": "Not set",
+  "cityChange": "Change"
  },
  "cstart": {
   "track": "Your verification",
@@ -996,5 +999,25 @@
   "tip1": "Add a clear photo and a short bio in plain language.",
   "tip2": "Offer a free trial slot so families can meet you first.",
   "tip3": "Reply to messages within a few hours."
+ },
+ "loc": {
+  "title": "Where do you play?",
+  "benefit": "We use your location to show coaches, batches and rankings near you. We only save your city.",
+  "use": "Use my location",
+  "manual": "Choose city manually",
+  "privacy": "Your exact position is never stored or shared.",
+  "denied": "Location is off. Pick your city instead.",
+  "failed": "We could not get your location. Pick your city instead.",
+  "unsupported": "We are not in your area yet. Pick the closest city or ask us to come.",
+  "found": "We found you in {{city}}",
+  "confirm": "Yes, continue",
+  "change": "Change",
+  "search": "Search city",
+  "other": "Other city / notify me",
+  "otherTitle": "Tell us your city",
+  "otherBody": "We will let you know when Whistle-Up launches there. Meanwhile we will show Kochi.",
+  "otherLabel": "Your city",
+  "notify": "Notify me",
+  "noted": "Thanks, we will notify you"
  }
 }

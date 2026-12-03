@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signIn, uniquePhone } from './helpers';
+import { signIn, uniquePhone, chooseCityIfAsked } from './helpers';
 
 // AGENTS-FE flow 1 (part available in M1): OTP -> role -> sports -> student home. Discover/enrol/pay join in M2.
 test('new student: welcome -> DOB -> OTP -> profile -> sports -> home', async ({ page }) => {
@@ -16,6 +16,7 @@ test('new student: welcome -> DOB -> OTP -> profile -> sports -> home', async ({
   await page.getByLabel('First name').fill('Ananya');
   await page.getByLabel('Last name').fill('S');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await chooseCityIfAsked(page);
   await expect(page.getByText('What do you play?')).toBeVisible();
   await page.getByRole('checkbox', { name: /^Volleyball/ }).click();
   await page.getByRole('checkbox', { name: /^Badminton/ }).click();

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ADMIN, MOBILE, attach, loginAdminVia, pdf, png, signIn, uniquePhone } from './helpers';
+import { ADMIN, MOBILE, attach, loginAdminVia, pdf, png, signIn, uniquePhone, chooseCityIfAsked } from './helpers';
 
 // AGENTS-FE flow 3: new coach OTP -> 5-step onboarding -> submit -> admin approves in web -> create batch -> schedule
 test('new coach: onboarding, admin approval, batch creation', async ({ browser, request }) => {
@@ -10,6 +10,7 @@ test('new coach: onboarding, admin approval, batch creation', async ({ browser, 
   await coach.getByRole('button', { name: /^Coach\./ }).click();
   await coach.getByRole('button', { name: 'Continue with mobile number' }).click();
   await signIn(coach, uniquePhone('8'));
+  await chooseCityIfAsked(coach);
 
   // step 1
   await expect(coach.getByText('Step 1 of 5')).toBeVisible();
@@ -58,7 +59,8 @@ test('new coach: onboarding, admin approval, batch creation', async ({ browser, 
   await admin.goto(`${ADMIN}/verification`);
   await expect(admin.getByRole('heading', { name: /Verification queue/ })).toBeVisible();
   // the queue is oldest-first and paginated; leftovers from earlier runs can push this coach past page 1
-  for (let i = 0; i < 10 && !(await admin.getByRole('button', { name: name }).count()); i++) { await admin.getByRole('button', { name: 'Load more' }).click(); await admin.waitForTimeout(800); }
+  await admin.waitForTimeout(2000);
+  for (let i = 0; i < 10 && !(await admin.getByRole('button', { name: name }).count()) && (await admin.getByRole('button', { name: 'Load more' }).count()); i++) { await admin.getByRole('button', { name: 'Load more' }).click(); await admin.waitForTimeout(1000); }
   await admin.getByRole('button', { name: name }).click();
   await expect(admin.getByRole('tab', { name: 'NIS' })).toBeVisible();
   await admin.getByLabel('Police verification confirmed (allows coaching minors)').check();

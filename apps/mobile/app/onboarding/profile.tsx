@@ -30,7 +30,8 @@ export default function Profile() {
   const finish = (r: NonNullable<typeof role>) => {
     finished.current = true; // clear() resets role; don't bounce back to S01
     useOnboarding.getState().clear();
-    router.replace(r === 'STUDENT' ? '/onboarding/sports' : r === 'COACH' ? '/coach-onboarding/1' : '/(student)/home');
+    const nextRoute = r === 'STUDENT' ? '/onboarding/sports' : r === 'COACH' ? '/coach-onboarding/1' : '/(student)/home';
+    router.replace({ pathname: '/onboarding/location', params: { next: nextRoute } } as never);
   };
   const apply = async (selfPlayer?: Schemas['PlayerCreate']) => {
     if (!role) return;

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { signIn, uniquePhone } from './helpers';
+import { signIn, uniquePhone, chooseCityIfAsked } from './helpers';
 
 async function newStudent(page: Page) {
   await page.goto('/');
@@ -10,6 +10,7 @@ async function newStudent(page: Page) {
   await page.getByLabel('First name').fill('Meera');
   await page.getByLabel('Last name').fill('K');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await chooseCityIfAsked(page);
   await page.getByRole('checkbox', { name: /^Volleyball/ }).click();
   await page.getByRole('button', { name: /^Continue · 1 sport/ }).click();
   await expect(page.getByRole('tab', { name: 'Home' })).toBeVisible();

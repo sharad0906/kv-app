@@ -48,3 +48,11 @@ export async function loginAdminVia(page: Page) {
   const t = await adminTokens();
   await page.addInitScript((tk) => localStorage.setItem('kv.admin.tokens', JSON.stringify({ accessToken: tk.accessToken, refreshToken: tk.refreshToken })), t);
 }
+
+/** Onboarding "Where do you play?" step: choose Kochi manually if it is shown (new users only). */
+export async function chooseCityIfAsked(page: Page) {
+  const title = page.getByTestId('loc-title');
+  if (!(await title.waitFor({ timeout: 8000 }).then(() => true, () => false))) return;
+  await page.getByRole('button', { name: 'Choose city manually' }).click();
+  await page.getByRole('button', { name: /^Kochi/ }).first().click();
+}

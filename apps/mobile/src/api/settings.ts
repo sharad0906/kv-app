@@ -13,6 +13,6 @@ export function useSavePrefs() {
 export const usePlayerConsents = (playerId?: string) => useQuery({ queryKey: ['consents', playerId], enabled: !!playerId, queryFn: async () => unwrap(await api.GET('/players/{playerId}/consents', { params: { path: { playerId: playerId! } } })) });
 export function useUpdateMe() {
   const qc = useQueryClient();
-  return useMutation({ mutationFn: async (b: { language?: 'en' | 'hi'; lastActiveRole?: Schemas['Role'] }) => unwrap(await api.PATCH('/me', { body: b })), onSuccess: () => { void qc.invalidateQueries({ queryKey: ['me'] }); } });
+  return useMutation({ mutationFn: async (b: { language?: 'en' | 'hi'; lastActiveRole?: Schemas['Role']; cityId?: string }) => unwrap(await api.PATCH('/me', { body: b })), onSuccess: () => { void qc.invalidateQueries({ queryKey: ['me'] }); } });
 }
 export const useDeleteAccount = () => useMutation({ mutationFn: async () => unwrap(await api.DELETE('/me')) });
