@@ -56,3 +56,16 @@ export async function chooseCityIfAsked(page: Page) {
   await page.getByRole('button', { name: 'Choose city manually' }).click();
   await page.getByRole('button', { name: /^Kochi/ }).first().click();
 }
+
+/** Fresh coach (own phone) created through the API: returns phone and access token. */
+export async function freshCoach(): Promise<{ phone: string; token: string }> {
+  const phone = uniquePhone('9'); const token = await apiToken(phone);
+  const r = await fetch(`${API}/coach/profile`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ displayName: `Acad Coach ${phone.slice(-4)}`, bio: 'A coach who joins academies for end to end testing of the invite, accept and remove flows only.', languages: ['English'] }) });
+  expect(r.ok).toBe(true);
+  return { phone, token };
+}
+export async function tokensFor(phone: string): Promise<{ accessToken: string; refreshToken: string }> {
+  await fetch(`${API}/auth/otp`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ phone }) });
+  const r = await fetch(`${API}/auth/verify`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ phone, otp: '123456' }) });
+  return r.json();
+}

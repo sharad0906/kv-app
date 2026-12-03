@@ -11,6 +11,9 @@ export const STUDENT_TABS: TabDef[] = [
   { name: 'home', label: 'nav.home', icon: 'home' }, { name: 'discover', label: 'nav.discover', icon: 'search' }, { name: 'sessions', label: 'nav.sessions', icon: 'calendar' },
   { name: 'rankings', label: 'nav.rankings', icon: 'trophy' }, { name: 'profile', label: 'nav.profile', icon: 'user' },
 ];
+export const ACADEMY_TABS: TabDef[] = [
+  { name: 'home', label: 'nav.overview', icon: 'dashboard' }, { name: 'coaches', label: 'acad.coaches', icon: 'users' }, { name: 'profile', label: 'nav.profile', icon: 'user' },
+];
 export const COACH_TABS: TabDef[] = [
   { name: 'dashboard', label: 'nav.dashboard', icon: 'dashboard' }, { name: 'schedule', label: 'nav.schedule', icon: 'calendar' }, { name: 'students', label: 'nav.students', icon: 'users' },
   { name: 'rankings', label: 'nav.rankings', icon: 'trophy' }, { name: 'profile', label: 'nav.profile', icon: 'user' },

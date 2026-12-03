@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
 import { Avatar, Button, Card, Chip, ErrorState, formatINR, GradientBox, Icon, LogoMark, Pill, Skeleton, Text } from '@kv/ui';
+import { InvitesCard } from '../../src/features/academy/InvitesCard';
 import { CoachStart } from '../../src/features/home/CoachStart';
 import { useCoachVenues } from '../../src/api/coach';
 import { useCoachBatches } from '../../src/api/schedule';
@@ -38,6 +39,7 @@ export default function Dashboard() {
         <View><Text variant="xs" weight={600} color="#DCE6F8">{t(`dash.${greetingPart()}`)}</Text><Text size={28} weight={800} color="#fff" testID="dash-greeting">{d?.greetingName ?? me.data?.name?.split(' ')[0] ?? ''}</Text></View>
       </GradientBox>
       {sports.length > 1 ? <View style={{ flexDirection: 'row', gap: 8 }}>{sports.map((s) => <Chip key={s.sportCode} label={s.sportCode ?? ''} active={(sport ?? d?.sportCode) === s.sportCode} onPress={() => setSport(s.sportCode)} />)}</View> : null}
+      <InvitesCard />
       {q.isLoading ? <><Skeleton height={120} round={20} /><Skeleton height={64} round={16} /><Skeleton height={140} round={16} /></> : unverified ? <>{statusCard}{start}</> : q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : (
         <>
           <Pressable onPress={() => router.push('/earnings')} accessibilityRole="button" accessibilityLabel={`${t('dash.collected')} ${formatINR(d?.collectedThisMonthPaise ?? 0)}. ${t('dash.earnings')}`}>

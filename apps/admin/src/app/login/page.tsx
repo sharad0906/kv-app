@@ -23,7 +23,7 @@ export default function Login() {
     e.preventDefault(); setBusy(true); setErr(undefined);
     const r = await signIn(phone, otp);
     setBusy(false);
-    if (r.ok) router.replace('/verification');
+    if (r.ok) router.replace(r.landing);
     else setErr(r.code === 'FORBIDDEN' ? t.notAdmin : friendly(r.code));
   }
   return (

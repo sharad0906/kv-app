@@ -21,7 +21,8 @@
   "profile": "Profile",
   "dashboard": "Dashboard",
   "schedule": "Schedule",
-  "students": "Students"
+  "students": "Students",
+  "overview": "Overview"
  },
  "auth": {
   "phoneTitle": "Enter your mobile number",
@@ -1018,5 +1019,32 @@
   "browse": "Browse {{city}}",
   "pickSupported": "Pick a supported city",
   "continueNoCity": "Continue without a city"
+ },
+ "acad": {
+  "title": "Your academy",
+  "coaches": "Coaches",
+  "gross": "Collected",
+  "thisMonth": "This month",
+  "grossLine": "Gross {{gross}} · fees {{fee}}",
+  "netThisMonth": "Net {{n}} this month",
+  "noCoaches": "No coaches yet. Invite your first coach by phone.",
+  "invite": "Invite a coach",
+  "sendInvite": "Send invite",
+  "invited": "Invite sent",
+  "remove": "Remove",
+  "removeTitle": "Remove {{name}}?",
+  "removeBody": "They leave your academy and their batches stay with them. This cannot be undone.",
+  "removeConfirm": "Remove coach",
+  "manage": "Manage coaches",
+  "createTitle": "Create your academy",
+  "createBody": "Set up your academy to invite coaches and see earnings in one place.",
+  "name": "Academy name",
+  "create": "Create academy",
+  "inviteFrom": "{{name}} invited you",
+  "anAcademy": "An academy",
+  "inviteBody": "Join to share centres and get paid through the academy.",
+  "accept": "Accept",
+  "decline": "Decline",
+  "joined": "You joined the academy"
  }
 }

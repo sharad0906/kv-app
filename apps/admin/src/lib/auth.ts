@@ -32,14 +32,19 @@ export function isPlatformAdmin(me: Pick<Schemas['Me'], 'roles'> | null | undefi
   return !!me?.roles?.includes('PLATFORM_ADMIN');
 }
 
-export async function signIn(phone: string, otp: string): Promise<{ ok: true } | { ok: false; code: string }> {
+/** Console access: platform admins (everything) and academy admins (A07 only). */
+export const isAcademyOnly = (me: Pick<Schemas['Me'], 'roles'> | null | undefined) => !!me?.roles?.includes('ACADEMY_ADMIN') && !isPlatformAdmin(me);
+export const canUseConsole = (me: Pick<Schemas['Me'], 'roles'> | null | undefined) => isPlatformAdmin(me) || isAcademyOnly(me);
+export const landingFor = (me: Pick<Schemas['Me'], 'roles'> | null | undefined) => (isAcademyOnly(me) ? '/academies' : '/verification');
+
+export async function signIn(phone: string, otp: string): Promise<{ ok: true; landing: string } | { ok: false; code: string }> {
   try {
     const t = unwrap(await api.POST('/auth/verify', { body: { phone, otp } }));
     useSession.getState().set({ accessToken: t.accessToken, refreshToken: t.refreshToken });
     const me = unwrap(await api.GET('/me'));
-    if (!isPlatformAdmin(me)) { useSession.getState().set(null); return { ok: false, code: 'FORBIDDEN' }; }
+    if (!canUseConsole(me)) { useSession.getState().set(null); return { ok: false, code: 'FORBIDDEN' }; }
     useSession.getState().setMe(me);
-    return { ok: true };
+    return { ok: true, landing: landingFor(me) };
   } catch (e) {
     return { ok: false, code: (e as { code?: string }).code ?? 'UNKNOWN' };
   }
