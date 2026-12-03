@@ -13,6 +13,8 @@ export function useSavePrefs() {
 export const usePlayerConsents = (playerId?: string) => useQuery({ queryKey: ['consents', playerId], enabled: !!playerId, queryFn: async () => unwrap(await api.GET('/players/{playerId}/consents', { params: { path: { playerId: playerId! } } })) });
 export function useUpdateMe() {
   const qc = useQueryClient();
-  return useMutation({ mutationFn: async (b: { language?: 'en' | 'hi'; lastActiveRole?: Schemas['Role']; cityId?: string }) => unwrap(await api.PATCH('/me', { body: b })), onSuccess: () => { void qc.invalidateQueries({ queryKey: ['me'] }); } });
+  return useMutation({ mutationFn: async (b: { language?: 'en' | 'hi'; lastActiveRole?: Schemas['Role']; cityId?: string; lat?: number; lng?: number }) => unwrap(await api.PATCH('/me', { body: b })), onSuccess: () => { void qc.invalidateQueries({ queryKey: ['me'] }); } });
 }
 export const useDeleteAccount = () => useMutation({ mutationFn: async () => unwrap(await api.DELETE('/me')) });
+export type GeoResolve = { cityId?: string | null; cityName?: string | null; distanceKm?: number | null; supported?: boolean };
+export const resolveGeo = async (lat: number, lng: number): Promise<GeoResolve> => unwrap(await api.GET('/geo/resolve', { params: { query: { lat, lng } } }));

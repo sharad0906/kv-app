@@ -242,6 +242,9 @@ export interface paths {
                         language?: "en" | "hi";
                         /** Format: uuid */
                         cityId?: string;
+                        /** @description Optional; stored rounded to 2 decimals (~1 km). Send with lng. Without cityId, a position within 60 km of a supported city sets the city (CC-09). */
+                        lat?: number;
+                        lng?: number;
                         avatarKey?: string;
                         whatsappOptIn?: boolean;
                         lastActiveRole?: components["schemas"]["Role"];
@@ -730,6 +733,52 @@ export interface paths {
                         "application/json": components["schemas"]["City"][];
                     };
                 };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/geo/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Nearest active city to a position; supported=true when within 60 km (CC-09) */
+        get: {
+            parameters: {
+                query: {
+                    lat: number;
+                    lng: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            cityId: string | null;
+                            cityName: string | null;
+                            distanceKm: number | null;
+                            supported: boolean;
+                        };
+                    };
+                };
+                400: components["responses"]["Problem"];
             };
         };
         put?: never;
@@ -5245,6 +5294,9 @@ export interface components {
             /** @enum {string} */
             language?: "en" | "hi";
             city?: components["schemas"]["City"];
+            /** @description Coarse (2 decimals), present only when the user shared a location */
+            lat?: number;
+            lng?: number;
             /** Format: uri */
             avatarUrl?: string;
             roles?: components["schemas"]["Role"][];

@@ -8,27 +8,33 @@ import type { Schemas } from '@kv/api-client';
 import { Button, Card, Field, Icon, LogoMark, Skeleton, Text, toast } from '@kv/ui';
 import { Screen } from '../../src/components/Screen';
 import { useCities } from '../../src/api/hooks';
-import { useUpdateMe } from '../../src/api/settings';
+import { resolveGeo, useUpdateMe, type GeoResolve } from '../../src/api/settings';
 import { useLocationStore } from '../../src/store/location';
-import { filterCities, nearestCity } from '../../src/features/location/nearest';
+import { filterCities, round2 } from '../../src/features/location/nearest';
 import { getPosition } from '../../src/lib/geo';
 import { track } from '../../src/lib/analytics';
 import { errorCode } from '../../src/lib/api';
 
-type Step = 'ask' | 'locating' | 'found' | 'picker' | 'other';
+type Step = 'ask' | 'locating' | 'found' | 'picker' | 'soon';
+type Pos = { lat: number; lng: number };
 /** "Where do you play?" (after OTP + role, and from Settings > Change city). Falls back to a searchable picker. */
 export default function WhereDoYouPlay() {
   const { t } = useTranslation(); const { next, mode } = useLocalSearchParams<{ next?: string; mode?: string }>();
   const cities = useCities(); const upd = useUpdateMe(); const setCity = useLocationStore((s) => s.setCity);
-  const [step, setStep] = useState<Step>('ask'); const [found, setFound] = useState<Schemas['City']>(); const [q, setQ] = useState(''); const [note, setNote] = useState<string>(); const [other, setOther] = useState('');
+  const [step, setStep] = useState<Step>('ask'); const [found, setFound] = useState<GeoResolve>(); const [pos, setPos] = useState<Pos>(); const [q, setQ] = useState(''); const [note, setNote] = useState<string>();
   const leave = () => { if (mode === 'change') (router.canGoBack() ? router.back() : router.replace('/')); else router.replace((next || '/') as never); };
-  const save = (c: Schemas['City']) => upd.mutate({ cityId: c.id }, { onSuccess: () => { setCity(c.id!); track('city_selected'); leave(); }, onError: (e) => toast(errorMessage(errorCode(e), t), 'error') });
+  const coords = pos ? { lat: round2(pos.lat), lng: round2(pos.lng) } : {};
+  const save = (cityId?: string, afterSave: () => void = leave) => upd.mutate({ ...(cityId ? { cityId } : {}), ...coords }, { onSuccess: () => { if (cityId) setCity(cityId); track('city_selected'); afterSave(); }, onError: (e) => toast(errorMessage(errorCode(e), t), 'error') });
   const locate = async () => {
     setStep('locating'); setNote(undefined);
     const r = await getPosition();
     if (typeof r === 'string') { setNote(t(r === 'denied' ? 'loc.denied' : 'loc.failed')); setStep('picker'); return; }
-    const c = nearestCity(r, cities.data ?? []);
-    if (c) { setFound(c as Schemas['City']); setStep('found'); } else { setNote(t('loc.unsupported')); setStep('picker'); }
+    setPos(r);
+    try {
+      const g = await resolveGeo(round2(r.lat), round2(r.lng)); setFound(g);
+      if (g.supported && g.cityId) setStep('found');
+      else { setStep('soon'); track('city_requested'); upd.mutate({ lat: round2(r.lat), lng: round2(r.lng) }); } // keep the position even without a supported city
+    } catch (e) { setNote(errorMessage(errorCode(e), t)); setStep('picker'); }
   };
   const list = filterCities(cities.data ?? [], q);
   return (
@@ -47,8 +53,8 @@ export default function WhereDoYouPlay() {
       ) : null}
       {step === 'found' && found ? (
         <Card style={{ gap: 12, alignItems: 'center' }}>
-          <Text weight={800} size={20} testID="loc-found">{t('loc.found', { city: found.name })}</Text>
-          <Button title={t('loc.confirm')} loading={upd.isPending} onPress={() => save(found)} />
+          <Text weight={800} size={20} testID="loc-found">{t('loc.found', { city: found.cityName })}</Text>
+          <Button title={t('loc.confirm')} loading={upd.isPending} onPress={() => save(found.cityId!)} />
           <Button variant="secondary" title={t('loc.change')} onPress={() => setStep('picker')} />
         </Card>
       ) : null}
@@ -57,22 +63,22 @@ export default function WhereDoYouPlay() {
           {note ? <Text variant="sm" color={colors.warning} weight={600} testID="loc-note">{note}</Text> : null}
           <Field label={t('loc.search')} value={q} onChangeText={setQ} autoCapitalize="none" />
           {cities.isLoading ? <Skeleton height={120} round={16} /> : list.map((c) => (
-            <Pressable key={c.id} onPress={() => save(c)} accessibilityRole="button" accessibilityLabel={`${c.name}, ${c.state}`} style={{ minHeight: 52, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+            <Pressable key={c.id} onPress={() => save(c.id)} accessibilityRole="button" accessibilityLabel={`${c.name}, ${c.state}`} style={{ minHeight: 52, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
               <Text weight={700}>{c.name}</Text><Text variant="xs" color={colors.muted}>{c.state}</Text>
             </Pressable>
           ))}
-          <Pressable onPress={() => setStep('other')} accessibilityRole="button" style={{ minHeight: 52, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 14, backgroundColor: colors.accentSoft }}><Text weight={700}>{t('loc.other')}</Text></Pressable>
+          <Pressable onPress={() => { track('city_requested'); setStep('soon'); }} accessibilityRole="button" style={{ minHeight: 52, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 14, backgroundColor: colors.accentSoft }}><Text weight={700}>{t('loc.other')}</Text></Pressable>
         </View>
       ) : null}
-      {step === 'other' ? (
-        <Card style={{ gap: 10 }}>
-          <Text weight={700}>{t('loc.otherTitle')}</Text><Text variant="sm" color={colors.muted}>{t('loc.otherBody')}</Text>
-          <Field label={t('loc.otherLabel')} value={other} onChangeText={setOther} />
-          <Button title={t('loc.notify')} disabled={!other.trim() || !cities.data?.length} loading={upd.isPending} onPress={() => { track('city_requested', { city: other.trim().slice(0, 40) }); toast(t('loc.noted'), 'success'); save(cities.data![0] as Schemas['City']); }} />
-          <Button variant="secondary" title={t('common.back')} onPress={() => setStep('picker')} />
+      {step === 'soon' ? (
+        <Card style={{ gap: 10, alignItems: 'center' }} testID="loc-soon">
+          <Text weight={800} size={20} style={{ textAlign: 'center' }}>{t('loc.soonTitle')}</Text>
+          <Text variant="sm" color={colors.muted} style={{ textAlign: 'center' }}>{t('loc.soonBody')}</Text>
+          {found?.cityId ? <Button variant="secondary" title={t('loc.browse', { city: found.cityName })} loading={upd.isPending} onPress={() => save(found.cityId ?? undefined)} /> : null}
+          <Button variant="secondary" title={t('loc.pickSupported')} onPress={() => setStep('picker')} />
+          <Button variant="secondary" title={t('loc.continueNoCity')} onPress={leave} />
         </Card>
       ) : null}
-      {mode === 'change' ? null : null}
     </Screen>
   );
 }

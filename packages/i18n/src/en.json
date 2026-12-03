@@ -1008,16 +1008,15 @@
   "privacy": "Your exact position is never stored or shared.",
   "denied": "Location is off. Pick your city instead.",
   "failed": "We could not get your location. Pick your city instead.",
-  "unsupported": "We are not in your area yet. Pick the closest city or ask us to come.",
   "found": "We found you in {{city}}",
   "confirm": "Yes, continue",
   "change": "Change",
   "search": "Search city",
   "other": "Other city / notify me",
-  "otherTitle": "Tell us your city",
-  "otherBody": "We will let you know when Whistle-Up launches there. Meanwhile we will show Kochi.",
-  "otherLabel": "Your city",
-  "notify": "Notify me",
-  "noted": "Thanks, we will notify you"
+  "soonTitle": "Coming soon to your city",
+  "soonBody": "Whistle-Up is not live where you are yet. We saved your area and will notify you when we launch. You can browse a supported city meanwhile.",
+  "browse": "Browse {{city}}",
+  "pickSupported": "Pick a supported city",
+  "continueNoCity": "Continue without a city"
  }
 }
