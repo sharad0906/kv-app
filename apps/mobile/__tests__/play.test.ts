@@ -140,3 +140,13 @@ it('session members as chips, waiting names, blocked start, userId picks', () =>
   const r = buildCreate({ sportCode: 'BADMINTON', category: 'SINGLES', format: 'SINGLE_GAME', pointsPerGame: 11, deuce: true, fun: true, picks: [{ sideNo: 2, userId: 'u1', playerId: 'p1', label: 'X' }], scorerMode: 'SELF', inSession: true });
   expect((r.body as { players: object[] }).players).toEqual([{ sideNo: 2, userId: 'u1' }]);
 });
+
+import { liveMeta, liveRows, liveContext } from '../src/features/play/util';
+it('live card: context, meta line and leading row', () => {
+  expect(liveContext({})).toBe('Friendly'); expect(liveContext({ competitionName: 'Kochi Open', roundName: 'QF' })).toBe('Kochi Open · QF'); expect(liveContext({ sessionName: 'Sunday' })).toBe('Sunday');
+  const now = new Date('2026-12-12T20:00:00');
+  expect(liveMeta({ startedAt: '2026-12-12T15:41:00', format: 'BEST_OF_3', pointsPerGame: 21, venueName: 'Indoor Hall', cityName: 'Kochi' }, now)).toBe('Today 3:41 PM | Best of 3 · 21 | Indoor Hall, Kochi');
+  expect(liveMeta({ startedAt: '2026-12-10T15:41:00', format: 'SINGLE_GAME', pointsPerGame: 11 }, now)).toBe('Thu 10 Dec · 3:41 PM | 1 game · 11');
+  const r = liveRows({ slots: [{ sideNo: 1, displayName: 'A B', playerId: 'a' }, { sideNo: 2, displayName: 'C D', playerId: 'c' }], games: [{ side1: 21, side2: 15 }, { side1: 7, side2: 9 }], gamesWon: { side1: 1, side2: 0 } } as never);
+  expect(r.map((x) => [x.gamesWon, x.current, x.lead])).toEqual([[1, 7, false], [0, 9, true]]);
+});

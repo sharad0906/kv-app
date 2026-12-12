@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap, type Schemas } from '@kv/api-client';
 import { api } from '../lib/api';
+import { liveToWatch } from '../features/play/util';
 
 const id = (matchId: string) => ({ params: { path: { id: matchId } } });
 const SPORT = (s?: string) => s as never;
@@ -65,4 +66,11 @@ export async function lookupUserByPhone(phone: string) { return unwrap(await api
 export function useFollowUser(userId?: string) {
   const qc = useQueryClient();
   return useMutation({ mutationFn: async (on: boolean) => (on ? unwrap(await api.POST('/users/{id}/follow', { params: { path: { id: userId! } } })) : unwrap(await api.DELETE('/users/{id}/follow', { params: { path: { id: userId! } } }))), onSuccess: () => { void qc.invalidateQueries({ queryKey: ['follows'] }); } });
+}
+
+/** Live matches to watch: my own (playing, scoring, created) are left out. */
+export function useLiveToWatch(limit = 10) {
+  const live = useLiveMatches(limit); const mine = useMyMatches('LIVE');
+  const mineIds = (mine.data?.pages ?? []).flatMap((p) => p.items ?? []).map((m) => m.id!);
+  return { items: liveToWatch(live.data?.items, mineIds), isLoading: live.isLoading };
 }

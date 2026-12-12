@@ -1294,7 +1294,10 @@
     "pending": "Pending",
     "addNew": "Add someone new",
     "noMembers": "No session members yet. Add someone new below.",
-    "needsAccount": "That player has no account to invite."
+    "needsAccount": "That player has no account to invite.",
+    "livePill": "▶ LIVE",
+    "friendly": "Friendly",
+    "today": "Today"
   },
   "tour": {
     "f_ALL": "All",

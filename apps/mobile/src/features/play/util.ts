@@ -209,3 +209,24 @@ export const waitingFor = (m: { slots?: { status?: string; displayName?: string 
   (m.slots ?? []).filter((x) => x.status === 'INVITED').map((x) => x.displayName || x.invitePhoneMasked || '').filter(Boolean);
 /** A disabled Start is worth showing to someone who could start once everyone has accepted. */
 export const startBlocked = (m: Match): boolean => m.status === 'SCHEDULED' && !m.ready && !!m.me && (!!m.me.isCreator || !!m.me.isScorer || m.me.sideNo != null) && !m.me.needsMyAction;
+
+// ---- scorecard-style live card ----
+export type LiveCardRow = { name: string; gamesWon: number; current: number; lead: boolean };
+export type LiveCardModel = { context: string; meta: string; rows: [LiveCardRow, LiveCardRow] };
+const FORMAT_WORDS: Record<string, string> = { SINGLE_GAME: '1 game', BEST_OF_3: 'Best of 3', BEST_OF_5: 'Best of 5' };
+/** Header context: 'Kochi Open \u00b7 QF', the session name, or 'Friendly'. */
+export const liveContext = (m: { competitionName?: string | null; roundName?: string | null; sessionName?: string | null }, friendly = 'Friendly'): string => matchContext(m) || friendly;
+/** 'Today 3:41 PM | Best of 3 \u00b7 21 | Venue, Kochi' (missing parts are left out). */
+export function liveMeta(m: When & { format?: string; pointsPerGame?: number | null; court?: string | null; venueName?: string | null; cityName?: string | null }, now = new Date(), today = 'Today', fmt?: string): string {
+  const iso = m.startedAt ?? m.scheduledAt ?? m.createdAt; let when = '';
+  if (iso) { const d = new Date(iso); const same = d.toDateString() === now.toDateString(); when = same ? `${today} ${hm(d)}` : dayTime(d); }
+  const f = [fmt ?? (m.format ? FORMAT_WORDS[m.format] : ''), m.pointsPerGame ? `${m.pointsPerGame}` : ''].filter(Boolean).join(' \u00b7 ');
+  const where = [m.venueName ?? m.court, m.cityName].filter(Boolean).join(', ');
+  return [when, f, where].filter(Boolean).join(' | ');
+}
+/** One row per side; the side ahead in the current game (ties: games won) is the leader and shown bold. */
+export function liveRows(m: Pick<Match, 'slots' | 'games' | 'gamesWon'>): [LiveCardRow, LiveCardRow] {
+  const last = (m.games ?? [])[(m.games ?? []).length - 1]; const c1 = last?.side1 ?? 0; const c2 = last?.side2 ?? 0; const g1 = m.gamesWon?.side1 ?? 0; const g2 = m.gamesWon?.side2 ?? 0;
+  const lead1 = c1 !== c2 ? c1 > c2 : g1 > g2; const lead2 = c1 !== c2 ? c2 > c1 : g2 > g1;
+  return [{ name: sideName(m.slots, 1), gamesWon: g1, current: c1, lead: lead1 }, { name: sideName(m.slots, 2), gamesWon: g2, current: c2, lead: lead2 }];
+}

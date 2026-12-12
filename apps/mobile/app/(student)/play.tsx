@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { Card, Icon, Text, type IconName } from '@kv/ui';
 import { Screen } from '../../src/components/Screen';
-import { useLiveMatches } from '../../src/api/matches';
+import { useLiveToWatch } from '../../src/api/matches';
+import { LiveNowStrip } from '../../src/features/home/PlayHome';
 import { useMyPlaySessions } from '../../src/api/playSessions';
 import { useMyContactRequests } from '../../src/api/selector';
 
 /** Play tab: Start a match, Tournaments, Live now, My matches (Phase 2 section 11) */
 export default function Play() {
-  const { t } = useTranslation(); const live = useLiveMatches(1); const n = live.data?.items?.length ?? 0; const sess = useMyPlaySessions().data ?? []; const pend = useMyContactRequests('PENDING').data?.length ?? 0;
+  const { t } = useTranslation(); const live = useLiveToWatch(10); const n = live.items.length; const sess = useMyPlaySessions().data ?? []; const pend = useMyContactRequests('PENDING').data?.length ?? 0;
   const rows: { key: string; icon: IconName; title: string; sub: string; href: string; badge?: string; primary?: boolean }[] = [
     { key: 'start', icon: 'plus', title: t('play.startMatch'), sub: t('play.startSub'), href: '/match/new', primary: true },
     { key: 'session', icon: 'users', title: t('ps.start'), sub: t('ps.startSub'), href: '/play-session/new' },
@@ -22,6 +23,7 @@ export default function Play() {
   return (
     <Screen>
       <Text variant="h1">{t('play.title')}</Text>
+      <LiveNowStrip items={live.items} />
       {rows.map((r) => (
         <Card key={r.key} onPress={() => router.push(r.href as never)} accessibilityLabel={r.title} testID={`play-${r.key}`}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 14, ...(r.primary ? { backgroundColor: colors.primary, borderColor: colors.primary } : {}) }}>

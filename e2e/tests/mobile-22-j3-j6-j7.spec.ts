@@ -80,8 +80,13 @@ test('J7 Sneha: Live now leaves out my matches, resume card, Play hints', async 
   const strip = p.getByTestId('live-strip'); if (await strip.count()) expect(await strip.first().innerText()).not.toContain('Sneha');
   // my live matches sit at the top of My matches with the Live badge
   const cards = p.getByTestId('match-card'); if (live.length) await expect(cards.first()).toContainText('Live');
+  const lc = p.getByTestId('live-card'); if (await lc.count()) {
+    await expect(lc.first().getByTestId('live-pill')).toContainText('LIVE'); await expect(lc.first().getByTestId('live-context')).not.toBeEmpty(); expect(await lc.first().getByTestId('live-row').count()).toBe(2);
+    const bw = (await lc.first().boundingBox())!.width; expect(bw).toBeGreaterThan(390 * 0.78); expect(bw).toBeLessThan(390 * 0.9); // ~85% wide, the next card peeks
+  }
   await p.screenshot({ path: 'shots/after/p2-home-live.png' });
   await p.goto('/play'); await p.waitForTimeout(1500);
   await expect(p.getByText('Casual matches with friends, no fixtures')).toBeVisible(); await expect(p.getByText('Brackets and a champion')).toBeVisible();
+  if (await p.getByTestId('live-strip').count()) await expect(p.getByTestId('live-card').first()).toBeVisible();
   await p.screenshot({ path: 'shots/after/p2-play.png' });
 });
