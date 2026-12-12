@@ -119,3 +119,20 @@ export const pctText = (n?: number | null) => (n == null ? '–' : `${Math.round
 export const perMatch = (n?: number) => (n == null ? '–' : (Math.round(n * 10) / 10).toString());
 /** H2H headline: "2-1" with points. */
 export const h2hRecord = (h?: { wins?: number; losses?: number }) => `${h?.wins ?? 0}-${h?.losses ?? 0}`;
+
+// ---- play sessions (section 12) ----
+type PS = Schemas['PlaySession'];
+export type Eligible = { userId: string; displayName: string; kind: 'MEMBER' | 'FOLLOWER' };
+/** Scorer candidates: accepted members (incl. promoted scorers) and followers, minus anyone playing in that match, minus the caller when they play. */
+export function eligibleScorers(s: Pick<PS, 'members' | 'followers'> | undefined, playingUserIds: (string | undefined | null)[]): Eligible[] {
+  const out = new Map<string, Eligible>(); const skip = new Set(playingUserIds.filter(Boolean) as string[]);
+  for (const m of s?.members ?? []) if (m.status === 'ACCEPTED' && m.userId && !skip.has(m.userId)) out.set(m.userId, { userId: m.userId, displayName: m.displayName ?? '', kind: 'MEMBER' });
+  for (const f of s?.followers ?? []) if (f.userId && !skip.has(f.userId) && !out.has(f.userId)) out.set(f.userId, { userId: f.userId, displayName: f.displayName ?? '', kind: 'FOLLOWER' });
+  return [...out.values()];
+}
+/** Followers the creator can promote: not already invited or a member. */
+export const promotable = (s: Pick<PS, 'members' | 'followers'> | undefined) => (s?.followers ?? []).filter((f) => !(s?.members ?? []).some((m) => m.userId === f.userId));
+/** Move one queued match up or down (unfinished matches only reorder among themselves). */
+export function moveInQueue(ids: string[], id: string, dir: -1 | 1): string[] { const i = ids.indexOf(id); const j = i + dir; if (i < 0 || j < 0 || j >= ids.length) return ids; const a = [...ids]; [a[i], a[j]] = [a[j], a[i]]; return a; }
+export const queueable = (m: Match) => m.status === 'SCHEDULED' || m.status === 'LIVE';
+export const myInvite = (s: PS | undefined) => (s?.me?.memberStatus === 'INVITED' ? (s.me.memberRole === 'SCORER' ? 'SCORER' : 'MEMBER') : null);

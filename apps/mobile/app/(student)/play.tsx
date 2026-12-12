@@ -5,13 +5,15 @@ import { colors } from '@kv/theme';
 import { Card, Icon, Text, type IconName } from '@kv/ui';
 import { Screen } from '../../src/components/Screen';
 import { useLiveMatches } from '../../src/api/matches';
+import { useMyPlaySessions } from '../../src/api/playSessions';
 import { useMyContactRequests } from '../../src/api/selector';
 
 /** Play tab: Start a match, Tournaments, Live now, My matches (Phase 2 section 11) */
 export default function Play() {
-  const { t } = useTranslation(); const live = useLiveMatches(1); const n = live.data?.items?.length ?? 0; const pend = useMyContactRequests('PENDING').data?.length ?? 0;
+  const { t } = useTranslation(); const live = useLiveMatches(1); const n = live.data?.items?.length ?? 0; const sess = useMyPlaySessions().data ?? []; const pend = useMyContactRequests('PENDING').data?.length ?? 0;
   const rows: { key: string; icon: IconName; title: string; sub: string; href: string; badge?: string; primary?: boolean }[] = [
     { key: 'start', icon: 'plus', title: t('play.startMatch'), sub: t('play.startSub'), href: '/match/new', primary: true },
+    { key: 'session', icon: 'users', title: t('ps.start'), sub: t('ps.startSub'), href: '/play-session/new' },
     { key: 'tournaments', icon: 'trophy', title: t('play.tournaments'), sub: t('play.tournamentsSub'), href: '/match/tournaments' },
     { key: 'live', icon: 'ball', title: t('play.liveNow'), sub: t('play.liveSub'), href: '/match/live-now', badge: n ? t('play.status.LIVE') : undefined },
     ...(pend ? [{ key: 'contact', icon: 'users' as IconName, title: t('sel.title'), sub: t('sel.pending', { n: pend }), href: '/match/contact-requests', badge: `${pend}` }] : []),
@@ -31,6 +33,11 @@ export default function Play() {
           {r.badge ? <View style={{ backgroundColor: colors.accent, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 }}><Text variant="xs" weight={800} color="#fff">{r.badge}</Text></View> : null}
         </Card>
       ))}
+      {sess.length ? <Text variant="h2">{t('ps.mine')}</Text> : null}
+      {sess.slice(0, 5).map((x) => (
+        <Card key={x.id} onPress={() => router.push(`/play-session/${x.id}` as never)} accessibilityLabel={x.name} testID="session-card" style={{ gap: 2 }}>
+          <Text weight={800}>{x.name}</Text><Text variant="sm" color={colors.muted}>{[x.venue, t(`ps.s_${x.status}`), t('ps.by', { name: x.creatorName ?? '' })].filter(Boolean).join(' · ')}</Text>
+        </Card>))}
     </Screen>
   );
 }

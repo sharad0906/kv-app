@@ -11,12 +11,13 @@ import { PlayHeader } from '../../../src/features/play/Header';
 import { CommentaryList, LangSwitch, ScoreHeader } from '../../../src/features/play/PlayParts';
 import { inviteShareText, mergeFeed, primaryAction, sideName, statusTone } from '../../../src/features/play/util';
 import { useCommentary, useMatch, useMatchAction } from '../../../src/api/matches';
+import { useScorerActions } from '../../../src/api/playSessions';
 import { useActivePlayer } from '../../../src/store/player';
 import { errorCode } from '../../../src/lib/api';
 
 /** Match hub + summary: setup status, accept/start/score/confirm actions, then the final summary with commentary */
 export default function MatchHub() {
-  const { t, i18n } = useTranslation(); const { id } = useLocalSearchParams<{ id: string }>(); const q = useMatch(id, true); const m = q.data; const act = useMatchAction(id);
+  const { t, i18n } = useTranslation(); const { id } = useLocalSearchParams<{ id: string }>(); const q = useMatch(id, true); const m = q.data; const act = useMatchAction(id); const sc = useScorerActions(id);
   const { playerId } = useActivePlayer(); const err = (e: unknown) => toast(errorMessage(errorCode(e), t), 'error');
   const [locale, setLocale] = useState<'en' | 'hi'>(i18n.language === 'hi' ? 'hi' : 'en'); const [lines, setLines] = useState<Schemas['CommentaryLine'][]>([]);
   const started = !!m && m.status !== 'SCHEDULED'; const feed = useCommentary(id, 0, locale, started);
@@ -38,6 +39,14 @@ export default function MatchHub() {
       <Text variant="sm" color={colors.muted}>{m.sportCode} · {t(`play.${m.category}`)} · {t(`play.${m.format}`)} · {m.pointsPerGame}{m.deuce ? ' · deuce' : ''}{m.court ? ` · ${t('play.court')} ${m.court}` : ''}</Text>
       {m.status === 'LIVE' ? <Button variant="secondary" title={t('play.watchLive')} onPress={() => router.push(`/match/${id}/live` as never)} testID="watch-live" /> : null}
       {mineInvited ? <Button variant="secondary" title={t('play.decline')} loading={act.decline.isPending} onPress={() => act.decline.mutate({ playerId: mineInvited.playerId ?? playerId ?? undefined }, { onError: err })} /> : null}
+      {m.me?.isPendingScorer ? (
+        <Card style={{ gap: 8, backgroundColor: colors.accentSoft, borderColor: colors.accent }} testID="scorer-invite">
+          <Text weight={800}>{t(m.status === 'LIVE' ? 'ps.handoverAsk' : 'ps.scorerAsk')}</Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Button flex compact variant="secondary" title={t('play.decline')} loading={sc.decline.isPending} onPress={() => sc.decline.mutate(undefined, { onError: err })} />
+            <Button flex compact title={t('play.accept')} loading={sc.accept.isPending} testID="scorer-accept" onPress={() => sc.accept.mutate(undefined, { onSuccess: () => { if (m.status === 'LIVE') router.push(`/match/${id}/score` as never); }, onError: err })} />
+          </View>
+        </Card>) : m.pendingScorer ? <Text variant="sm" color={colors.accent} testID="scorer-pending">{t('ps.pendingScorer', { name: m.pendingScorer.displayName ?? '' })}</Text> : null}
       <Text weight={800}>{t('play.players')}</Text>
       {(m.slots ?? []).map((s) => (
         <Card key={`${s.sideNo}-${s.slotNo}`} style={{ gap: 6 }} testID="slot-row">

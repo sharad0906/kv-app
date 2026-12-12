@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Share, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
@@ -9,15 +9,16 @@ import type { Schemas } from '@kv/api-client';
 import { Screen } from '../../src/components/Screen';
 import { PlayHeader } from '../../src/features/play/Header';
 import { PlayerPicker } from '../../src/features/play/PlayParts';
-import { buildCreate, inviteShareText, otherSlots, type Category, type Pick1 } from '../../src/features/play/util';
+import { buildCreate, eligibleScorers, inviteShareText, otherSlots, type Category, type Pick1 } from '../../src/features/play/util';
 import { useCreateMatch } from '../../src/api/matches';
+import { usePlaySession, usePlaySessionActions } from '../../src/api/playSessions';
 import { useMe, useSports } from '../../src/api/hooks';
 import { useActivePlayer } from '../../src/store/player';
 import { errorCode } from '../../src/lib/api';
 
 /** Match setup: sport, type, format, players (search / phone / QR / recent), scorer, then an invite link for non-users */
 export default function NewMatch() {
-  const { t, i18n } = useTranslation(); const me = useMe(); const sports = useSports(me.data?.city?.id); const { playerId } = useActivePlayer(); const create = useCreateMatch();
+  const { t, i18n } = useTranslation(); const me = useMe(); const sports = useSports(me.data?.city?.id); const { playerId } = useActivePlayer(); const { sessionId } = useLocalSearchParams<{ sessionId?: string }>(); const sess = usePlaySession(sessionId); const queue = usePlaySessionActions(sessionId ?? ''); const direct = useCreateMatch(); const create = sessionId ? queue.queueMatch : direct;
   const mine = me.data?.sportCodes ?? []; const all = sports.data ?? [];
   const [sport, setSport] = useState<string | undefined>(); const sportCode = sport ?? mine[0] ?? all[0]?.code ?? 'BADMINTON';
   const [category, setCategory] = useState<Category>('SINGLES'); const [format, setFormat] = useState<Schemas['MatchFormat']>('BEST_OF_3'); const [pts, setPts] = useState<11 | 15 | 21>(21);
@@ -28,6 +29,7 @@ export default function NewMatch() {
   const slots = otherSlots(category); const labels = category === 'SINGLES' ? [t('play.opponent')] : [t('play.partner'), t('play.opponent'), t('play.opponent2')];
   const chosen = slots.map((_, i) => picks[i]).filter(Boolean) as Pick1[];
   const exclude = chosen.map((p) => p.playerId).filter(Boolean) as string[];
+  const eligible = eligibleScorers(sess.data, [me.data?.id, ...chosen.map((p) => p.userId)]);
   const submit = () => {
     const r = buildCreate({ sportCode, category, format, pointsPerGame: pts, deuce, fun, locale: i18n.language === 'hi' ? 'hi' : 'en', myPlayerId: playerId ?? undefined, picks: chosen, scorerMode, scorer });
     if (!r.body) { setErr(t(r.error === 'scorer' ? 'play.errScorer' : 'play.errPlayers')); return; } setErr(null);
@@ -70,8 +72,9 @@ export default function NewMatch() {
         </Card>))}
       <Text weight={800}>{t('play.scorer')}</Text>
       <Radio selected={scorerMode === 'SELF'} onPress={() => setScorerMode('SELF')} label={`${t('play.scoreSelf')} · ${t('play.scoreSelfSub')}`} />
-      <Radio selected={scorerMode === 'USER'} onPress={() => { setScorerMode('USER'); setPickScorer(true); }} label={`${t('play.scoreFriend')} · ${t('play.scoreFriendSub')}`} />
-      {scorerMode === 'USER' ? <Card onPress={() => setPickScorer(true)} style={{ flexDirection: 'row', gap: 10 }}><Text weight={700} style={{ flex: 1 }}>{scorer?.label ?? t('play.pickScorer')}</Text><Text variant="sm" weight={700} color={colors.primary}>{t('play.change')}</Text></Card> : null}
+      <Radio selected={scorerMode === 'USER'} onPress={() => { setScorerMode('USER'); if (!sessionId) setPickScorer(true); }} label={`${t('play.scoreFriend')} · ${t('play.scoreFriendSub')}`} />
+      {scorerMode === 'USER' && sessionId ? (<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} testID="session-scorers">{eligible.length ? eligible.map((e) => <Chip key={e.userId} label={`${e.displayName}${e.kind === 'FOLLOWER' ? ' · ' + t('ps.follower') : ''}`} active={scorer?.userId === e.userId} onPress={() => setScorer({ sideNo: 1, label: e.displayName, userId: e.userId })} />) : <Text variant="sm" color={colors.muted}>{t('ps.noScorers')}</Text>}</View>) : null}
+      {scorerMode === 'USER' && !sessionId ? <Card onPress={() => setPickScorer(true)} style={{ flexDirection: 'row', gap: 10 }}><Text weight={700} style={{ flex: 1 }}>{scorer?.label ?? t('play.pickScorer')}</Text><Text variant="sm" weight={700} color={colors.primary}>{t('play.change')}</Text></Card> : null}
       {err ? <Text variant="sm" color={colors.danger} accessibilityRole="alert">{err}</Text> : null}
       <PlayerPicker visible={slot !== null} onClose={() => setSlot(null)} sideNo={slot !== null ? (slots[slot].sideNo as 1 | 2) : 2} sportCode={sportCode} exclude={exclude}
         onPick={(p) => setPicks((x) => ({ ...x, [slot ?? 0]: p }))} />

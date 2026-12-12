@@ -11,14 +11,19 @@ import { PlayHeader } from '../../../src/features/play/Header';
 import { CourtGrid, MomentBanner, ScoreHeader } from '../../../src/features/play/PlayParts';
 import { bareBody, momentBanner, rallyBody, RESULTS, SHOTS, sideName, type RallyResult } from '../../../src/features/play/util';
 import { useMatch, useMatchAction, useMatchLive } from '../../../src/api/matches';
+import { PlayerPicker } from '../../../src/features/play/PlayParts';
+import { eligibleScorers } from '../../../src/features/play/util';
+import { usePlaySession, useScorerActions } from '../../../src/api/playSessions';
+import { useMe } from '../../../src/api/hooks';
 import { errorCode } from '../../../src/lib/api';
 
 /** Scorer pad: score header, last hitter then result (2 taps), optional shot + 3x3 landing zone, multi-undo, submit */
 export default function ScorerPad() {
   const { t } = useTranslation(); const { id } = useLocalSearchParams<{ id: string }>();
   const mq = useMatch(id); const lq = useMatchLive(id); const act = useMatchAction(id);
+  const meId = useMe().data?.id; const sc = useScorerActions(id); const [handOpen, setHandOpen] = useState(false);
   const [hitter, setHitter] = useState<string | undefined>(); const [detail, setDetail] = useState<string | null>(null); const [submitOpen, setSubmitOpen] = useState(false);
-  const m = mq.data; const live = lq.data; const err = (e: unknown) => toast(errorMessage(errorCode(e), t), 'error');
+  const m = mq.data; const live = lq.data; const sess = usePlaySession(m?.sessionId ?? undefined); const err = (e: unknown) => toast(errorMessage(errorCode(e), t), 'error');
   const players = (m?.slots ?? []).filter((s) => s.playerId);
   const busy = act.rally.isPending || act.undo.isPending;
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -34,6 +39,8 @@ export default function ScorerPad() {
       {!m.ready ? <Text variant="sm" color={colors.muted}>{t('play.waiting')}</Text> : null}
     </Screen>);
 
+  if (m.status === 'LIVE' && m.me && m.me.canScore === false) return (
+    <Screen><PlayHeader title={t('play.padTitle')} /><Card style={{ gap: 8 }} testID="not-scorer"><Text weight={800}>{t('ps.notScorer')}</Text><Button variant="secondary" title={t('play.watchLive')} onPress={() => router.replace(`/match/${id}/live` as never)} /></Card></Screen>);
   const record = (result: RallyResult) => {
     const b = rallyBody(m.slots, hitter, result, live?.serving ? { serverPlayerId: live.serving.serverPlayerId } : undefined); if (!b) return;
     act.rally.mutate(b, { onSuccess: (l) => { setHitter(undefined); setDetail(l.lastRally?.id ?? null); }, onError: err });
@@ -55,6 +62,8 @@ export default function ScorerPad() {
       <PlayHeader title={t('play.padTitle')} right={<Text variant="xs" color={colors.muted}>{t('play.pointsRecorded', { n: live?.rallyCount ?? 0 })}</Text>} />
       <ScoreHeader slots={m.slots} score={live?.score} gamesWon={live?.gamesWon} games={live?.games} serving={live?.serving} gameNo={live?.gameNo} testID="score-header" />
       <MomentBanner kind={banner} />
+      {m.pendingScorer ? <Text variant="sm" weight={700} color={colors.accent} testID="handover-pending">{t('ps.pendingScorer', { name: m.pendingScorer.displayName ?? '' })}</Text> : null}
+      {m.status === 'LIVE' && (m.me?.canNominateScorer ?? true) ? <Button compact variant="secondary" title={t('ps.handover')} onPress={() => setHandOpen(true)} testID="handover" /> : null}
       {live?.changeEnds ? <View accessibilityRole="alert" style={{ backgroundColor: colors.primarySoft, borderRadius: 12, padding: 10, alignItems: 'center' }}><Text weight={700} color={colors.primary}>{live.changeEnds === 'MID_DECIDER' ? t('play.changeMid') : t('play.changeEnds')}</Text></View> : null}
       {over ? <Card style={{ gap: 6 }}><Text weight={800}>{t('play.matchOver')}</Text><Text variant="sm" color={colors.muted}>{sideName(m.slots, (live?.winnerSide as 1 | 2) ?? 1)}</Text></Card> : (
         <>
@@ -87,6 +96,8 @@ export default function ScorerPad() {
           <CourtGrid value={{ row: last.zoneRow, col: last.zoneCol }} onPick={(zoneRow, zoneCol) => patch({ zoneRow, zoneCol })} />
         </Card>
       ) : null}
+      <HandoverSheet open={handOpen} onClose={() => setHandOpen(false)} items={m.sessionId ? eligibleScorers(sess.data, [meId]) : null} busy={sc.handover.isPending}
+        onPick={(userId) => sc.handover.mutate(userId, { onSuccess: () => { setHandOpen(false); toast(t('ps.handoverSent'), 'success'); }, onError: err })} />
       <SubmitSheet open={submitOpen} onClose={() => setSubmitOpen(false)} match={m} busy={act.submit.isPending}
         onSubmit={(b) => act.submit.mutate(b, { onSuccess: () => { setSubmitOpen(false); toast(t('play.submitted'), 'success'); router.replace(`/match/${id}` as never); }, onError: err })} />
     </Screen>
@@ -104,6 +115,17 @@ function SubmitSheet({ open, onClose, match, busy, onSubmit }: { open: boolean; 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{(match.slots ?? []).filter((s) => s.playerId).map((s) => <Chip key={s.playerId!} label={s.displayName || s.initials || '?'} active={pom === s.playerId} onPress={() => setPom(pom === s.playerId ? undefined : s.playerId!)} />)}</View>
       <Field label={t('play.note')} value={note} onChangeText={setNote} maxLength={200} />
       <Button title={t('play.submit')} loading={busy} testID="submit-result" onPress={() => onSubmit({ resultReason: reason, ...(played ? {} : { winnerSide: win }), ...(pom ? { playerOfMatchId: pom } : {}), ...(note.trim() ? { note: note.trim() } : {}) })} />
+    </BottomSheet>
+  );
+}
+
+function HandoverSheet({ open, onClose, items, busy, onPick }: { open: boolean; onClose: () => void; items: ReturnType<typeof eligibleScorers> | null; busy: boolean; onPick: (userId: string) => void }) {
+  const { t } = useTranslation();
+  if (items === null) return <PlayerPicker visible={open} onClose={onClose} sideNo={1} scorer onPick={(p) => { if (p.userId) onPick(p.userId); else toast(t('play.scorerNeedsAccount'), 'error'); }} />;
+  return (
+    <BottomSheet visible={open} onClose={onClose} title={t('ps.handover')} closeLabel={t('common.close')}>
+      <Text variant="sm" color={colors.muted}>{t('ps.handoverBody')}</Text>
+      {items.length ? items.map((e) => <Button key={e.userId} variant="secondary" disabled={busy} title={`${e.displayName}${e.kind === 'FOLLOWER' ? ' · ' + t('ps.follower') : ''}`} onPress={() => onPick(e.userId)} testID="handover-pick" />) : <Text variant="sm">{t('ps.noScorers')}</Text>}
     </BottomSheet>
   );
 }

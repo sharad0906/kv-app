@@ -10,6 +10,7 @@ import { Screen } from '../../../src/components/Screen';
 import { PlayHeader } from '../../../src/features/play/Header';
 import { PlayerPicker } from '../../../src/features/play/PlayParts';
 import { canAcceptEntry, entriesOpen, entryLabel, isDoubles, myEntry, type Category, type Pick1 } from '../../../src/features/play/util';
+import { useFollowCompetition, useFollows } from '../../../src/api/playSessions';
 import { useCompetition, useEntries, useEntryActions } from '../../../src/api/competitions';
 import { useMe } from '../../../src/api/hooks';
 import { useActivePlayer } from '../../../src/store/player';
@@ -22,7 +23,7 @@ export default function TournamentDetail() {
   const me = useMe(); const { playerId } = useActivePlayer(); const mine = (me.data?.players ?? []).map((p) => p.id!).filter(Boolean);
   const joinAs = playerId ?? me.data?.players?.find((p) => p.isSelf)?.id; const [joining, setJoining] = useState<Category | null>(null); const [partner, setPartner] = useState<Pick1 | null>(null); const [pick, setPick] = useState(false);
   const err = (e: unknown) => toast(errorMessage(errorCode(e), t), 'error');
-  const c = q.data;
+  const c = q.data; const follows = useFollows(); const follow = useFollowCompetition(id); const following = !!follows.data?.some((f) => f.targetType === 'TOURNAMENT' && f.targetId === id);
   if (q.isLoading) return <Screen><PlayHeader title={t('play.tournaments')} /><Skeleton height={120} round={16} /><Skeleton height={160} round={16} /></Screen>;
   if (q.isError || !c) return <Screen><PlayHeader title={t('play.tournaments')} /><ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /></Screen>;
   const entries = eq.data ?? []; const open = entriesOpen(c);
@@ -32,6 +33,7 @@ export default function TournamentDetail() {
       <PlayHeader title={c.name} right={<Pill label={t(`tour.s_${c.status}`)} tone={compTone(c.status)} />} />
       <Text variant="sm" color={colors.muted}>{[c.sportCode, c.venueName, c.startsOn && c.endsOn ? `${c.startsOn} – ${c.endsOn}` : c.startsOn].filter(Boolean).join(' · ')}</Text>
       <Text variant="xs" color={colors.muted}>{t('tour.by', { name: c.organiserName })} · {t('tour.free')}</Text>
+      <Button compact variant={following ? 'secondary' : 'primary'} title={following ? t('ps.following') : t('ps.follow')} loading={follow.isPending} onPress={() => follow.mutate(!following, { onError: err })} testID="follow-tournament" />
       {c.description ? <Text variant="sm">{c.description}</Text> : null}
       {c.categories.map((cat) => {
         const ce = entries.filter((e) => e.category === cat.category && e.status !== 'WITHDRAWN'); const mineE = myEntry(entries, cat.category as Category, mine);
