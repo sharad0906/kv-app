@@ -4,6 +4,7 @@ import { PH, accept, call, finish, mkMatch, mobilePage, playPoints, selfPlayerId
 test('J2 scored friendly with a nominated scorer and handover', async ({ browser }) => {
   const sneha = await tk(PH.sneha); const anjali = await tk(PH.anjali); const arjun = await tk(PH.arjun); const rohit = await tk(PH.rohit);
   const ap = await selfPlayerId(anjali);
+  const setup = await mobilePage(browser, sneha, '/match/new'); await expect(setup.getByText("We'll score it ourselves")).toBeVisible({ timeout: 15000 }); await setup.getByText('Someone else scores').click(); await expect(setup.getByText('A person who is not playing keeps the score')).toBeVisible();
   const m = await mkMatch(sneha, ap, { scorerMode: 'USER', scorerUserId: await uid(arjun), scoringMode: 'DETAILED' });
   await accept(anjali, m.id);
   // scorer sees the nomination and accepts in the UI

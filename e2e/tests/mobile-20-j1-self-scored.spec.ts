@@ -8,6 +8,9 @@ for (const mode of ['Quick score', 'Detailed'] as const) test(`J1 self-scored fr
 
   // Sneha creates the match in the UI
   const s = await mobilePage(browser, sneha, '/match/new');
+  await expect(s.getByText("We'll score it ourselves")).toBeVisible(); await expect(s.getByText('Someone else scores')).toBeVisible(); await expect(s.getByText('One of you records the points')).toBeVisible();
+  await s.getByText("We'll score it ourselves").click();
+  await s.screenshot({ path: 'shots/after/p2-match-setup.png', fullPage: true });
   await s.getByRole('radio', { name: mode }).or(s.getByText(mode, { exact: true })).first().click();
   await s.getByRole('radio', { name: '1 game' }).or(s.getByText('1 game', { exact: true })).first().click();
   await s.getByText('11', { exact: true }).first().click();

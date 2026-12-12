@@ -19,7 +19,7 @@ test('J9 match visibility: set, badge, private to outsiders, edit, follow', asyn
   await o.reload(); await expect(o.getByText('This match is private')).toHaveCount(0); await expect(o.getByTestId('hub-score')).toBeVisible({ timeout: 15000 });
   // follow Anjali from her profile
   const au = await uid(anjali); await call(arjun, 'DELETE', `/users/${au}/follow`).catch(() => null);
-  const p = await mobilePage(browser, arjun, `/player/${await selfPlayerId(anjali)}?name=Anjali&sportCode=BADMINTON&uid=${au}`);
+  const p = await mobilePage(browser, arjun, `/player/${await selfPlayerId(anjali)}?name=Anjali&sportCode=BADMINTON`); // no uid: Follow comes from the career payload (CC-27)
   await p.getByTestId('follow-player').click(); await expect(p.getByTestId('follow-player')).toContainText('Following', { timeout: 10000 });
   // setup shows the choice
   const n = await mobilePage(browser, sneha, '/match/new'); await expect(n.getByTestId('visibility-hint')).toBeVisible(); await n.getByText('Private', { exact: true }).first().click(); await expect(n.getByTestId('visibility-hint')).toContainText('Only the players');

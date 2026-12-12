@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Share, View } from 'react-native';
+import { Pressable, Share, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
@@ -71,8 +71,12 @@ export default function NewMatch() {
           {picks[i] ? <Text variant="sm" weight={700} color={colors.primary}>{t('play.change')}</Text> : null}
         </Card>))}
       <Text weight={800}>{t('play.scorer')}</Text>
-      <Radio selected={scorerMode === 'SELF'} onPress={() => setScorerMode('SELF')} label={`${t('play.scoreSelf')} · ${t('play.scoreSelfSub')}`} />
-      <Radio selected={scorerMode === 'USER'} onPress={() => { setScorerMode('USER'); if (!sessionId) setPickScorer(true); }} label={`${t('play.scoreFriend')} · ${t('play.scoreFriendSub')}`} />
+      {([['SELF', 'play.scoreSelf', 'play.scoreSelfSub'], ['USER', 'play.scoreFriend', 'play.scoreFriendSub']] as const).map(([mode, title, hint]) => (
+        <Pressable key={mode} onPress={() => { setScorerMode(mode); if (mode === 'USER' && !sessionId) setPickScorer(true); }} accessibilityRole="radio" accessibilityState={{ selected: scorerMode === mode }} accessibilityLabel={t(title)} testID={`scorer-${mode}`}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8 }}>
+          <Radio selected={scorerMode === mode} label={t(title)} />
+          <View style={{ flex: 1 }}><Text weight={700}>{t(title)}</Text><Text variant="xs" color={colors.muted}>{t(hint)}</Text></View>
+        </Pressable>))}
       {scorerMode === 'USER' && sessionId ? (<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} testID="session-scorers">{eligible.length ? eligible.map((e) => <Chip key={e.userId} label={`${e.displayName}${e.kind === 'FOLLOWER' ? ' · ' + t('ps.follower') : ''}`} active={scorer?.userId === e.userId} onPress={() => setScorer({ sideNo: 1, label: e.displayName, userId: e.userId })} />) : <Text variant="sm" color={colors.muted}>{t('ps.noScorers')}</Text>}</View>) : null}
       {scorerMode === 'USER' && !sessionId ? <Card onPress={() => setPickScorer(true)} style={{ flexDirection: 'row', gap: 10 }}><Text weight={700} style={{ flex: 1 }}>{scorer?.label ?? t('play.pickScorer')}</Text><Text variant="sm" weight={700} color={colors.primary}>{t('play.change')}</Text></Card> : null}
       <Text weight={800}>{t('play.visibility')}</Text>

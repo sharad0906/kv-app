@@ -9674,6 +9674,11 @@ export interface components {
         PlayerCareer: {
             /** Format: uuid */
             playerId: string;
+            /**
+             * Format: uuid
+             * @description the adult own-profile owner account (use with POST /users/{id}/follow); null for minors and managed players
+             */
+            userId?: string | null;
             sportCode: components["schemas"]["SportCode"];
             displayName?: string;
             /** @description null before the first rated match */
