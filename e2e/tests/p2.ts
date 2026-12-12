@@ -42,3 +42,12 @@ export const PH = { sneha: '9000000001', coach: '9000000003', scorer: '900000000
 /** Record points via API: sides in order. */
 export async function playPoints(t: Tk, id: string, sides: (1 | 2)[]) { let last: any; for (const s of sides) last = await call(t, 'POST', `/matches/${id}/rallies`, { pointWinnerSide: s }); return last; }
 export const rating = async (t: Tk, pid: string) => (await call(t, 'GET', `/players/${pid}/career?sportCode=BADMINTON`)).rating as number | null;
+
+export const uid = async (t: Tk) => (await meOf(t)).id as string;
+/** Friendly via API. `opp` = opponent player id; extra = scorerMode etc. */
+export async function mkMatch(t: Tk, opp: string, extra: Record<string, unknown> = {}) {
+  return call(t, 'POST', '/matches', { sportCode: 'BADMINTON', category: 'SINGLES', format: 'SINGLE_GAME', pointsPerGame: 11, deuce: true, players: [{ playerId: opp }], ...extra });
+}
+export const accept = (t: Tk, id: string, playerId?: string) => call(t, 'POST', `/matches/${id}/invites/accept`, playerId ? { playerId } : {});
+/** Score side-1 to 11 (single game) then submit. */
+export async function finish(t: Tk, id: string) { await call(t, 'POST', `/matches/${id}/start`).catch(() => null); await playPoints(t, id, Array(11).fill(1)); return call(t, 'POST', `/matches/${id}/submit`, {}); }

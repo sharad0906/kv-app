@@ -24,8 +24,8 @@ import { errorCode } from '../../../src/lib/api';
 export default function ScorerPad() {
   const { t } = useTranslation(); const { id } = useLocalSearchParams<{ id: string }>();
   const mq = useMatch(id); const lq = useMatchLive(id); const act = useMatchAction(id);
-  const meId = useMe().data?.id; const sc = useScorerActions(id); const [handOpen, setHandOpen] = useState(false); const [detailedLocal, setDetailedLocal] = useState(false); const patchMode = useMutation({ mutationFn: async () => unwrap(await api.PATCH('/matches/{id}', { params: { path: { id } }, body: { scoringMode: 'DETAILED' } as never })) });
-  const [hitter, setHitter] = useState<string | undefined>(); const [detail, setDetail] = useState<string | null>(null); const [submitOpen, setSubmitOpen] = useState(false);
+  const meId = useMe().data?.id; const sc = useScorerActions(id); const [handOpen, setHandOpen] = useState(false); const [detailedLocal, setDetailedLocal] = useState(false); const patchMode = useMutation({ mutationFn: async () => unwrap(await api.PATCH('/matches/{id}', { params: { path: { id } }, body: { scoringMode: 'DETAILED' } })) });
+  const [hitter, setHitter] = useState<string | undefined>(); const [shot, setShot] = useState<Schemas['ShotType'] | undefined>(); const [zone, setZone] = useState<{ row: Schemas['ZoneRow']; col: Schemas['ZoneCol'] } | null>(null); const [landing, setLanding] = useState<Schemas['Landing'] | null>(null); const clearPick = () => { setShot(undefined); setZone(null); setLanding(null); }; const [detail, setDetail] = useState<string | null>(null); const [submitOpen, setSubmitOpen] = useState(false);
   const m = mq.data; const live = lq.data; const sess = usePlaySession(m?.sessionId ?? undefined); const quickMode = scoringModeOf(m) === 'QUICK' && !detailedLocal; const err = (e: unknown) => toast(errorMessage(errorCode(e), t), 'error');
   const players = (m?.slots ?? []).filter((s) => s.playerId);
   const busy = act.rally.isPending || act.undo.isPending;
@@ -45,16 +45,18 @@ export default function ScorerPad() {
   if (m.status === 'LIVE' && m.me && !canScoreMatch(m)) return (
     <Screen><PlayHeader title={t('play.padTitle')} /><Card style={{ gap: 8 }} testID="not-scorer"><Text weight={800}>{t('ps.notScorer')}</Text><Button variant="secondary" title={t('play.watchLive')} onPress={() => router.replace(`/match/${id}/live` as never)} /></Card></Screen>);
   const record = (result: RallyResult) => {
-    const b = rallyBody(m.slots, hitter, result, live?.serving ? { serverPlayerId: live.serving.serverPlayerId } : undefined); if (!b) return;
-    act.rally.mutate(b, { onSuccess: (l) => { setHitter(undefined); setDetail(l.lastRally?.id ?? null); }, onError: err });
+    const base = rallyBody(m.slots, hitter, result, live?.serving ? { serverPlayerId: live.serving.serverPlayerId } : undefined); if (!base) return;
+    const b: Schemas['RallyCreate'] = { ...base, ...(shot ? { shotType: shot } : {}), ...(landing ? { landing } : zone ? { zoneRow: zone.row, zoneCol: zone.col } : {}) };
+    act.rally.mutate(b, { onSuccess: () => { setHitter(undefined); clearPick(); }, onError: err });
   };
   const quick1 = (side: 1 | 2) => act.rally.mutate(bareBody(side), { onSuccess: (l) => { setHitter(undefined); setDetail(quickMode ? null : (l.lastRally?.id ?? null)); }, onError: err });
   const undo = () => act.undo.mutate(1, { onSuccess: () => setDetail(null), onError: err });
   const startRepeat = () => { stop(); timer.current = setInterval(() => { if (!act.undo.isPending) act.undo.mutate(1, { onError: err }); }, 450); };
-  const quick = quickMode;
+  const quick = quickMode; const autoResult: RallyResult | null = landing === 'SHORT_SERVE' ? 'SERVICE_FAULT' : landing ? 'UNFORCED_ERROR' : null;
+  const pickLanding = (l: Schemas['Landing']) => { setLanding(landing === l ? null : l); setZone(null); };
   const switchDetailed = () => { setDetailedLocal(true); patchMode.mutate(undefined, { onSuccess: () => { void mq.refetch(); } }); };
   const last = live?.lastRally; const banner = momentBanner(live); const over = !!live?.matchOver;
-  const patch = (b: Schemas['RallyPatch']) => { if (last?.id) act.editRally.mutate({ rallyId: last.id, body: b }, { onError: err }); };
+  
 
   return (
     <Screen footer={<>
@@ -82,6 +84,22 @@ export default function ScorerPad() {
               <Button variant="secondary" compact title={t('play.switchDetailed')} onPress={switchDetailed} testID="switch-detailed" />
             </View>
           ) : (<>
+          <Text variant="xs" weight={700} color={colors.muted}>{t('play.quick')}</Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {([1, 2] as const).map((s) => <Button key={s} flex compact variant="secondary" disabled={busy} title={t('play.pointFor', { name: sideName(m.slots, s) })} onPress={() => quick1(s)} testID={`quick-${s}`} />)}
+          </View>
+          <Text weight={800}>{t('play.shot')}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} testID="shots">{SHOTS.map((x) => <Chip key={x} label={t(`play.${x}`)} active={shot === x} onPress={() => setShot(shot === x ? undefined : x)} />)}</View>
+          <Text weight={800}>{t('play.landed')}</Text>
+          <View testID="landing" style={{ gap: 6 }}>
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              {(['OUT_LEFT', 'OUT_LONG', 'OUT_RIGHT'] as const).map((l) => <LandChip key={l} l={l} on={landing === l} onPress={() => pickLanding(l)} />)}
+            </View>
+            <CourtGrid value={{ row: zone?.row, col: zone?.col }} onPick={(row, col) => { setZone({ row, col }); setLanding(null); }} />
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              {(['NET', 'SHORT_SERVE'] as const).map((l) => <LandChip key={l} l={l} on={landing === l} onPress={() => pickLanding(l)} />)}
+            </View>
+          </View>
           <Text weight={800}>{t('play.lastHitter')}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} testID="hitters">
             {players.map((s) => <Chip key={s.playerId!} label={s.displayName || s.initials || '?'} active={hitter === s.playerId} onPress={() => setHitter(s.playerId!)} />)}
@@ -89,29 +107,15 @@ export default function ScorerPad() {
           <Text weight={800}>{t('play.result')}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {RESULTS.map((r) => {
-              const needs = r !== 'SERVICE_FAULT' && !hitter; const ok = !busy && !needs;
-              return <Pressable key={r} onPress={() => record(r)} disabled={!ok} accessibilityRole="button" accessibilityState={{ disabled: !ok }} testID={`result-${r}`}
-                style={{ width: '48%', minHeight: 56, borderRadius: 14, backgroundColor: r === 'WINNER' ? colors.success : colors.primarySoft, alignItems: 'center', justifyContent: 'center', opacity: ok ? 1 : 0.45 }}>
+              const needs = r !== 'SERVICE_FAULT' && !hitter; const blocked = !!landing && (r === 'WINNER' || (autoResult !== r && landing === 'SHORT_SERVE')); const ok = !busy && !needs && !blocked; const auto = autoResult === r;
+              return <Pressable key={r} onPress={() => record(r)} disabled={!ok} accessibilityRole="button" accessibilityState={{ disabled: !ok, selected: auto }} testID={`result-${r}`}
+                style={{ width: '48%', minHeight: 56, borderRadius: 14, borderWidth: auto ? 3 : 0, borderColor: colors.primary, backgroundColor: r === 'WINNER' ? colors.success : colors.primarySoft, alignItems: 'center', justifyContent: 'center', opacity: ok ? 1 : 0.45 }}>
                 <Text weight={800} color={r === 'WINNER' ? '#fff' : colors.primary}>{t(`play.${r}`)}</Text></Pressable>;
             })}
-          </View>
-          <Text variant="xs" weight={700} color={colors.muted}>{t('play.quick')}</Text>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            {([1, 2] as const).map((s) => <Button key={s} flex compact variant="secondary" disabled={busy} title={t('play.pointFor', { name: sideName(m.slots, s) })} onPress={() => quick1(s)} testID={`quick-${s}`} />)}
           </View>
         </>)}
         </>
       )}
-      {detail && last?.id === detail ? (
-        <Card style={{ gap: 10 }} testID="details">
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Text weight={800}>{t('play.details')}</Text>
-            <Pressable onPress={() => setDetail(null)} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }} testID="skip-details"><Text variant="sm" weight={700} color={colors.primary}>{t('play.skipDetails')}</Text></Pressable></View>
-          <Text variant="sm" color={colors.muted}>{t('play.shot')}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{SHOTS.map((s) => <Chip key={s} label={t(`play.${s}`)} active={last.shotType === s} onPress={() => patch({ shotType: s })} />)}</View>
-          <Text variant="sm" color={colors.muted}>{t('play.zone')}</Text>
-          <CourtGrid value={{ row: last.zoneRow, col: last.zoneCol }} onPick={(zoneRow, zoneCol) => patch({ zoneRow, zoneCol })} />
-        </Card>
-      ) : null}
       <HandoverSheet open={handOpen} onClose={() => setHandOpen(false)} items={m.sessionId ? eligibleScorers(sess.data, [meId, ...(m.slots ?? []).map((x) => x.userId)]) : null} busy={sc.handover.isPending}
         onPick={(userId) => sc.handover.mutate(userId, { onSuccess: () => { setHandOpen(false); toast(t('ps.handoverSent'), 'success'); }, onError: err })} />
       <SubmitSheet open={submitOpen} onClose={() => setSubmitOpen(false)} match={m} busy={act.submit.isPending}
@@ -145,3 +149,9 @@ function HandoverSheet({ open, onClose, items, busy, onPick }: { open: boolean; 
     </BottomSheet>
   );
 }
+
+const LandChip = ({ l, on, onPress }: { l: Schemas['Landing']; on: boolean; onPress: () => void }) => {
+  const { t } = useTranslation();
+  return <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} testID={`land-${l}`} style={{ flex: 1, minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: on ? colors.danger : colors.border, backgroundColor: on ? colors.danger : '#fff', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}>
+    <Text variant="xs" weight={700} color={on ? '#fff' : colors.danger} style={{ textAlign: 'center' }}>{t(`play.land_${l}`)}</Text></Pressable>;
+};

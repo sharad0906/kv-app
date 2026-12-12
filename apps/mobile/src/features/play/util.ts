@@ -93,7 +93,7 @@ export function buildCreate(f: { sportCode: string; category: Category; format: 
     sportCode: f.sportCode as never, category: f.category, format: f.format, pointsPerGame: f.pointsPerGame, deuce: f.deuce, funCommentary: f.fun, locale: f.locale, myPlayerId: f.myPlayerId,
     players: f.picks.map((p) => ({ sideNo: p.sideNo, ...(p.playerId ? { playerId: p.playerId } : { invitePhone: p.invitePhone, inviteName: p.inviteName }) })),
     scorerMode: f.scorerMode, scoringMode: f.scoringMode ?? defaultScoringMode(f.scorerMode), ...(f.scorerMode === 'USER' ? { scorerUserId: f.scorer!.userId! } : {}),
-  } as Schemas['MatchCreate']) };
+  }) };
 }
 
 export const inviteShareText = (url: string, who: string) => `${who} invited you to a match on Whistle-Up. Join and accept: ${url}`;

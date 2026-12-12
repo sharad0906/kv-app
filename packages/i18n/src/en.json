@@ -1266,7 +1266,13 @@
     "modeDetailed": "Detailed",
     "modeQuickHint": "Two big buttons, one tap per point. No shots or commentary.",
     "modeDetailedHint": "Last hitter, result, shot and landing zone. Live commentary.",
-    "switchDetailed": "Switch to detailed"
+    "switchDetailed": "Switch to detailed",
+    "landed": "Where it landed",
+    "land_NET": "Into net",
+    "land_OUT_LEFT": "Out wide left",
+    "land_OUT_RIGHT": "Out wide right",
+    "land_OUT_LONG": "Out long",
+    "land_SHORT_SERVE": "Short serve"
   },
   "tour": {
     "f_ALL": "All",

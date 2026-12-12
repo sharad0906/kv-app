@@ -9134,6 +9134,11 @@ export interface components {
         ZoneRow: "FRONT" | "MID" | "BACK";
         /** @enum {string} */
         ZoneCol: "LEFT" | "CENTRE" | "RIGHT";
+        /**
+         * @description D-94 landing outside the 3x3 grid. Always an error: with result WINNER it is 400; with no result UNFORCED_ERROR is implied (SHORT_SERVE implies SERVICE_FAULT); cannot be combined with zoneRow/zoneCol
+         * @enum {string}
+         */
+        Landing: "NET" | "OUT_LEFT" | "OUT_RIGHT" | "OUT_LONG" | "SHORT_SERVE";
         /** @enum {string} */
         CommentaryKind: "RALLY" | "GAME_POINT" | "MATCH_POINT" | "DEUCE" | "STREAK" | "COMEBACK" | "GAME_END" | "MATCH_END";
         /** @enum {string} */
@@ -9200,6 +9205,11 @@ export interface components {
             deuce: boolean;
             /** @description the toggle as set */
             funCommentary: boolean;
+            /**
+             * @description QUICK = score only, no commentary (D-93)
+             * @enum {string}
+             */
+            scoringMode?: "QUICK" | "DETAILED";
             commentaryTone?: components["schemas"]["CommentaryTone"];
             locale?: components["schemas"]["Locale"];
             court?: string | null;
@@ -9288,6 +9298,11 @@ export interface components {
             deuce?: boolean;
             /** @description default true for friendlies */
             funCommentary?: boolean;
+            /**
+             * @description default QUICK when self-scored, else DETAILED
+             * @enum {string}
+             */
+            scoringMode?: "QUICK" | "DETAILED";
             locale?: components["schemas"]["Locale"];
             /**
              * Format: uuid
@@ -9316,6 +9331,11 @@ export interface components {
             pointsPerGame?: 11 | 15 | 21;
             deuce?: boolean;
             funCommentary?: boolean;
+            /**
+             * @description QUICK to DETAILED allowed while SCHEDULED or LIVE; never back
+             * @enum {string}
+             */
+            scoringMode?: "QUICK" | "DETAILED";
             locale?: components["schemas"]["Locale"];
             /** @enum {string} */
             scorerMode?: "SELF" | "USER";
@@ -9358,6 +9378,7 @@ export interface components {
             shotType?: components["schemas"]["ShotType"];
             zoneRow?: components["schemas"]["ZoneRow"];
             zoneCol?: components["schemas"]["ZoneCol"];
+            landing?: components["schemas"]["Landing"];
         };
         RallyPatch: {
             /** Format: uuid */
@@ -9366,6 +9387,7 @@ export interface components {
             shotType?: components["schemas"]["ShotType"] | null;
             zoneRow?: components["schemas"]["ZoneRow"] | null;
             zoneCol?: components["schemas"]["ZoneCol"] | null;
+            landing?: components["schemas"]["Landing"] | null;
         };
         Rally: {
             /** Format: uuid */
@@ -9379,6 +9401,7 @@ export interface components {
             shotType?: components["schemas"]["ShotType"] | null;
             zoneRow?: components["schemas"]["ZoneRow"] | null;
             zoneCol?: components["schemas"]["ZoneCol"] | null;
+            landing?: components["schemas"]["Landing"] | null;
             result?: components["schemas"]["RallyResult"] | null;
             /** @enum {integer} */
             pointWinnerSide: 1 | 2;
