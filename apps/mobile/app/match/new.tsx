@@ -75,7 +75,7 @@ export default function NewMatch() {
       {err ? <Text variant="sm" color={colors.danger} accessibilityRole="alert">{err}</Text> : null}
       <PlayerPicker visible={slot !== null} onClose={() => setSlot(null)} sideNo={slot !== null ? (slots[slot].sideNo as 1 | 2) : 2} sportCode={sportCode} exclude={exclude}
         onPick={(p) => setPicks((x) => ({ ...x, [slot ?? 0]: p }))} />
-      <PlayerPicker visible={pickScorer} onClose={() => setPickScorer(false)} sideNo={1} sportCode={sportCode} exclude={exclude}
+      <PlayerPicker visible={pickScorer} onClose={() => setPickScorer(false)} sideNo={1} sportCode={sportCode} exclude={exclude} scorer
         onPick={(p) => { if (!p.userId) toast(t('play.scorerNeedsAccount'), 'error'); else setScorer(p); }} />
     </Screen>
   );

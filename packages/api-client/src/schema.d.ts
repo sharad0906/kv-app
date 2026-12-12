@@ -7337,6 +7337,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/users/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find a person by 10 digit phone to pick them as scorer (minimal card, 404 if none; never the caller) */
+        get: {
+            parameters: {
+                query: {
+                    phone: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UserCard"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -8995,6 +9033,12 @@ export interface components {
             };
             /** @description only to the selector and only when ACCEPTED */
             contactPhone?: string | null;
+        };
+        UserCard: {
+            /** Format: uuid */
+            userId: string;
+            displayName: string;
+            initials: string;
         };
     };
     responses: {

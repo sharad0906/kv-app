@@ -1250,7 +1250,10 @@
     "gamesPts": "Games {{gf}}-{{ga}} · Points {{pf}}-{{pa}}",
     "perMatch": "Per match: {{s}} smashes · {{u}} unforced errors · {{f}} service faults",
     "h2h": "Head to head vs you",
-    "h2hPts": "Points {{a}}-{{b}}"
+    "h2hPts": "Points {{a}}-{{b}}",
+    "lookupHint": "Enter the scorer's mobile number. They must have a Whistle-Up account.",
+    "lookupFind": "Find person",
+    "lookupNone": "No account found for this number."
   },
   "tour": {
     "f_ALL": "All",

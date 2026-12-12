@@ -3,8 +3,9 @@ import { useState } from 'react';
 import type { Schemas } from '@kv/api-client';
 import { friendly } from '@/lib/messages';
 import { Button, Card, Field } from '@/components/ui';
+import { useAdminUsers } from '@/lib/queries';
 import { useCompEntries, useCompetition, useCompetitionAdmin, useCompetitions, useCompFixture } from '@/lib/queries2';
-import { CATEGORIES, NEXT, buildCompetition, canCancel, canGenerate, catLabel, confirmedCount, emptyForm, parseIds, scoreLine, sideNames, type CompForm } from '@/lib/phase2';
+import { CATEGORIES, NEXT, buildCompetition, canCancel, addScorer, canGenerate, catLabel, confirmedCount, emptyForm, scoreLine, sideNames, type CompForm } from '@/lib/phase2';
 
 const code = (e: unknown) => (e as { code?: string }).code;
 
@@ -55,7 +56,7 @@ function Fixture({ id, category }: { id: string; category: Schemas['MatchCategor
 }
 
 function Detail({ id }: { id: string }) {
-  const q = useCompetition(id); const eq = useCompEntries(id); const { patch, generate } = useCompetitionAdmin(); const [err, setErr] = useState<string>(); const [scorers, setScorers] = useState(''); const [open, setOpen] = useState<string>();
+  const q = useCompetition(id); const eq = useCompEntries(id); const { patch, generate } = useCompetitionAdmin(); const [err, setErr] = useState<string>(); const [scorers, setScorers] = useState<{ id: string; name: string }[] | null>(null); const [find, setFind] = useState(''); const found = useAdminUsers(find); const [open, setOpen] = useState<string>();
   const c = q.data; if (!c) return <p className="text-muted">{q.isLoading ? 'Loading…' : friendly(code(q.error))}</p>;
   const nx = NEXT[c.status]; const entries = eq.data ?? [];
   const run = async (fn: () => Promise<unknown>) => { setErr(undefined); try { await fn(); } catch (e) { setErr(friendly(code(e))); } };
@@ -70,8 +71,11 @@ function Detail({ id }: { id: string }) {
       <div className="space-y-2">
         <h3 className="font-bold">Scorers</h3>
         <p className="text-sm text-muted">Assigned: {c.scorerUserIds?.length ?? 0}. A scorer is auto-assigned to each match from this list; scorers must not play in the match.</p>
-        <Field label="Scorer user ids (paste, one per line or comma separated)" value={scorers} onChange={(e) => setScorers(e.target.value)} />
-        <Button variant="secondary" disabled={!parseIds(scorers).length || patch.isPending} onClick={() => void run(() => patch.mutateAsync({ id, body: { scorerUserIds: parseIds(scorers) } }))}>Save scorers ({parseIds(scorers).length})</Button>
+        <Field label="Find a person by name or phone" value={find} onChange={(e) => setFind(e.target.value)} />
+        {find.trim().length >= 2 ? <ul className="space-y-1 text-sm" aria-label="Matching users">{found.isLoading ? <li className="text-muted">Searching…</li> : !(found.data?.items ?? []).length ? <li className="text-muted">No users found.</li> : (found.data?.items ?? []).map((u) => (
+          <li key={u.id} className="flex items-center justify-between"><span>{u.name} <span className="text-muted">{u.phone}</span></span><Button variant="secondary" className="h-9" onClick={() => setScorers((x) => addScorer(x ?? c.scorerUserIds.map((i) => ({ id: i, name: i.slice(0, 8) })), { id: u.id!, name: u.name ?? u.phone ?? '' }))}>Add</Button></li>))}</ul> : null}
+        {scorers ? <ul className="text-sm" aria-label="Scorers to save">{scorers.map((x) => <li key={x.id} className="flex justify-between"><span>{x.name}</span><button className="text-danger underline" onClick={() => setScorers(scorers.filter((y) => y.id !== x.id))}>Remove</button></li>)}</ul> : null}
+        <Button variant="secondary" disabled={!scorers || patch.isPending} onClick={() => void run(() => patch.mutateAsync({ id, body: { scorerUserIds: scorers!.map((x) => x.id) } }))}>Save scorers{scorers ? ` (${scorers.length})` : ''}</Button>
       </div>
       {c.categories.map((cat) => { const n = confirmedCount(entries, cat.category!); const ce = entries.filter((e) => e.category === cat.category); return (
         <div key={cat.category} className="space-y-2 rounded-md border border-line p-3">

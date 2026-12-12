@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canRequestContact, contactLabel, NEXT, buildCompetition, canGenerate, confirmedCount, emptyFilters, emptyForm, parseIds, resolveBody, selectorQuery } from '../lib/phase2';
+import { addScorer, canRequestContact, contactLabel, NEXT, buildCompetition, canGenerate, confirmedCount, emptyFilters, emptyForm, parseIds, resolveBody, selectorQuery } from '../lib/phase2';
 import { allowedHrefs, canUseConsole, landingFor } from '../lib/auth';
 
 const hrefs = ['/verification', '/academies', '/tournaments', '/disputes', '/selector-approvals', '/selector'];
@@ -43,3 +43,5 @@ describe('contact requests', () => {
   it('requests only when none is open', () => { expect(canRequestContact('NONE')).toBe(true); expect(canRequestContact(undefined)).toBe(true); expect(canRequestContact('REQUESTED')).toBe(false); expect(canRequestContact('ACCEPTED')).toBe(false); });
   it('labels', () => { expect(contactLabel('REQUESTED')).toBe('Requested'); expect(contactLabel()).toBe('Not requested'); });
 });
+
+it('adds a scorer only once', () => { const a = addScorer([], { id: 'u1', name: 'A' }); expect(addScorer(a, { id: 'u1', name: 'A' })).toHaveLength(1); expect(addScorer(a, { id: 'u2', name: 'B' })).toHaveLength(2); });

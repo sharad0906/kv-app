@@ -53,3 +53,6 @@ export const formDots = (f?: string[]) => (f ?? []).join(' ');
 export const contactLabel = (s?: string) => ({ NONE: 'Not requested', REQUESTED: 'Requested', ACCEPTED: 'Accepted', DECLINED: 'Declined' } as Record<string, string>)[s ?? 'NONE'] ?? 'Not requested';
 /** A request can be sent when none is open or accepted (declined may be retried later by the server rules). */
 export const canRequestContact = (s?: string) => !s || s === 'NONE';
+
+/** Add a scorer once (by user id). */
+export const addScorer = (list: { id: string; name: string }[], u: { id: string; name: string }) => (list.some((x) => x.id === u.id) ? list : [...list, u]);

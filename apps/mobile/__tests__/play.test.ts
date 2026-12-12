@@ -89,3 +89,8 @@ describe('tournaments', () => {
   });
   it('formats stats', () => { expect(pctText(0.667)).toBe('67%'); expect(pctText(null)).toBe('–'); expect(h2hRecord({ wins: 2, losses: 1 })).toBe('2-1'); });
 });
+
+it('friend scorer needs the userId from the lookup', () => {
+  const b = { sportCode: 'BADMINTON', category: 'SINGLES' as const, format: 'BEST_OF_3' as const, pointsPerGame: 21 as const, deuce: true, fun: true, scorerMode: 'USER' as const, picks: [{ sideNo: 2 as const, playerId: 'p', label: 'P' }] };
+  expect(buildCreate({ ...b, scorer: { sideNo: 1, label: 'S', userId: 'u9' } }).body?.scorerUserId).toBe('u9'); expect(buildCreate(b).error).toBe('scorer');
+});

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import type { Schemas } from '@kv/api-client';
 import { Avatar, BottomSheet, Button, Card, Chip, Field, Icon, Pill, SegmentedControl, Skeleton, Text } from '@kv/ui';
-import { useMatchPlayerSearch, useRecentOpponents } from '../../api/matches';
+import { lookupUserByPhone, useMatchPlayerSearch, useRecentOpponents } from '../../api/matches';
 import { classifyQuery, COLS, gamesLabel, isMoment, phone10, playerIdFromQr, ROWS, sideName, statusTone, validPhone, type Match, type Pick1 } from './util';
 
 /** Big two-sided score with server marker and per-game history. */
@@ -88,8 +88,9 @@ export function MatchCard({ m, onPress }: { m: Match; onPress: () => void }) {
 
 type Tab = 'SEARCH' | 'PHONE' | 'QR' | 'RECENT';
 /** Add-a-player sheet: search by name, invite by phone, QR/player code, or recent opponents. */
-export function PlayerPicker({ visible, onClose, sideNo, sportCode, onPick, exclude = [] }: { visible: boolean; onClose: () => void; sideNo: 1 | 2; sportCode?: string; onPick: (p: Pick1) => void; exclude?: string[] }) {
-  const { t } = useTranslation(); const [tab, setTab] = useState<Tab>('SEARCH'); const [q, setQ] = useState(''); const [ph, setPh] = useState(''); const [nm, setNm] = useState(''); const [code, setCode] = useState('');
+export function PlayerPicker({ visible, onClose, sideNo, sportCode, onPick, exclude = [], scorer }: { visible: boolean; onClose: () => void; sideNo: 1 | 2; sportCode?: string; onPick: (p: Pick1) => void; exclude?: string[]; scorer?: boolean }) {
+  const { t } = useTranslation(); const [tab, setTab] = useState<Tab>('SEARCH'); const [q, setQ] = useState(''); const [ph, setPh] = useState(''); const [nm, setNm] = useState(''); const [code, setCode] = useState(''); const [lookErr, setLookErr] = useState(false); const [busy, setBusy] = useState(false);
+  const find = async () => { setBusy(true); setLookErr(false); try { const u = await lookupUserByPhone(phone10(ph)); onPick({ sideNo, userId: u.userId, label: u.displayName }); setPh(''); onClose(); } catch { setLookErr(true); } finally { setBusy(false); } };
   const kind = classifyQuery(q); const search = useMatchPlayerSearch(tab === 'SEARCH' ? (kind === 'PHONE' ? phone10(q) : q) : '', sportCode); const recent = useRecentOpponents(sportCode);
   const choose = (c: Schemas['PlayerCard'] & { userId?: string | null }) => { onPick({ sideNo, playerId: c.playerId, label: c.displayName, userId: c.userId }); setQ(''); onClose(); };
   const list = (items?: Schemas['PlayerCard'][], loading?: boolean, empty?: string) => (
@@ -104,9 +105,10 @@ export function PlayerPicker({ visible, onClose, sideNo, sportCode, onPick, excl
       {tab === 'SEARCH' ? (<><Field label={t('play.tabSearch')} placeholder={t('play.searchPh')} value={q} onChangeText={setQ} autoCapitalize="none" testID="picker-search" />{kind === 'TOO_SHORT' ? null : list(search.data, search.isFetching, t('play.noResults'))}</>) : null}
       {tab === 'PHONE' ? (<>
         <Field label={t('play.phonePh')} value={ph} onChangeText={setPh} keyboardType="phone-pad" prefix="+91" maxLength={14} testID="picker-phone" />
-        <Field label={t('play.phoneName')} value={nm} onChangeText={setNm} maxLength={60} />
-        <Text variant="sm" color={colors.muted}>{t('play.phoneHint')}</Text>
-        <Button title={t('play.phoneAdd')} disabled={!validPhone(ph)} onPress={() => { onPick({ sideNo, invitePhone: phone10(ph), inviteName: nm.trim() || undefined, label: nm.trim() || `+91 ${phone10(ph)}` }); setPh(''); setNm(''); onClose(); }} />
+        {scorer ? null : <Field label={t('play.phoneName')} value={nm} onChangeText={setNm} maxLength={60} />}
+        <Text variant="sm" color={colors.muted}>{scorer ? t('play.lookupHint') : t('play.phoneHint')}</Text>
+        {lookErr ? <Text variant="sm" color={colors.danger} accessibilityRole="alert">{t('play.lookupNone')}</Text> : null}
+        {scorer ? <Button title={t('play.lookupFind')} disabled={!validPhone(ph)} loading={busy} onPress={() => { void find(); }} testID="lookup-find" /> : <Button title={t('play.phoneAdd')} disabled={!validPhone(ph)} onPress={() => { onPick({ sideNo, invitePhone: phone10(ph), inviteName: nm.trim() || undefined, label: nm.trim() || `+91 ${phone10(ph)}` }); setPh(''); setNm(''); onClose(); }} />}
       </>) : null}
       {tab === 'QR' ? (<>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icon name="qr" size={20} color={colors.primary} /><Text variant="sm" color={colors.muted} style={{ flex: 1 }}>{t('play.qrHint')}</Text></View>

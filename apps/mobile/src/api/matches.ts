@@ -56,3 +56,6 @@ export const useCareer = (playerId?: string, sportCode?: string) => useQuery({ q
 export const useForm = (playerId?: string, sportCode?: string) => useQuery({ queryKey: ['form', playerId, sportCode], enabled: !!playerId && !!sportCode, queryFn: async () => unwrap(await api.GET('/players/{id}/form', { params: { path: { id: playerId! }, query: { sportCode: SPORT(sportCode) } } })) });
 export const useH2H = (playerId?: string, sportCode?: string, vsPlayerId?: string, enabled = true) => useQuery({ queryKey: ['h2h', playerId, sportCode, vsPlayerId], enabled: !!playerId && !!sportCode && enabled, retry: false,
   queryFn: async () => unwrap(await api.GET('/players/{id}/h2h', { params: { path: { id: playerId! }, query: { sportCode: SPORT(sportCode), vsPlayerId } } })) });
+
+/** Scorer by phone (CC-18): 404 means no such user. */
+export async function lookupUserByPhone(phone: string) { return unwrap(await api.GET('/users/lookup', { params: { query: { phone } } })); }
