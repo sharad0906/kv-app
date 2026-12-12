@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { NEXT, buildCompetition, canGenerate, confirmedCount, emptyFilters, emptyForm, parseIds, resolveBody, selectorQuery } from '../lib/phase2';
+import { allowedHrefs, canUseConsole, landingFor } from '../lib/auth';
+
+const hrefs = ['/verification', '/academies', '/tournaments', '/disputes', '/selector-approvals', '/selector'];
+describe('tournament builder', () => {
+  it('needs a name and a category', () => {
+    expect(buildCompetition({ ...emptyForm(), name: 'ab' }).error).toMatch(/Name/);
+    const f = emptyForm(); f.name = 'City Open'; f.cats.SINGLES.on = false; expect(buildCompetition(f).error).toMatch(/category/);
+  });
+  it('builds a body with only chosen categories and filled fields', () => {
+    const f = emptyForm(); f.name = ' City Open '; f.cats.DOUBLES.on = true; f.cats.DOUBLES.fixtureType = 'ROUND_ROBIN'; f.cats.DOUBLES.maxEntries = '8';
+    const b = buildCompetition(f).body!; expect(b.name).toBe('City Open'); expect(b.categories.map((c) => c.category)).toEqual(['SINGLES', 'DOUBLES']);
+    expect(b.categories[1]).toMatchObject({ fixtureType: 'ROUND_ROBIN', maxEntries: 8 }); expect(b.categories[0]).not.toHaveProperty('maxEntries'); expect(b).not.toHaveProperty('venueName');
+  });
+  it('rejects bad dates and max entries', () => {
+    const f = emptyForm(); f.name = 'City Open'; f.startsOn = '2026-12-10'; f.endsOn = '2026-12-01'; expect(buildCompetition(f).error).toMatch(/End date/);
+    f.endsOn = ''; f.cats.SINGLES.maxEntries = '1'; expect(buildCompetition(f).error).toMatch(/max entries/);
+  });
+});
+describe('status flow and fixture', () => {
+  it('walks DRAFT to COMPLETED', () => { expect(NEXT.DRAFT?.to).toBe('ENTRIES_OPEN'); expect(NEXT.ENTRIES_CLOSED?.to).toBe('LIVE'); expect(NEXT.COMPLETED).toBeUndefined(); });
+  it('draws a fixture only when closed, undrawn and with 2+ confirmed entries', () => {
+    expect(canGenerate('ENTRIES_CLOSED', {}, 2)).toBe(true); expect(canGenerate('ENTRIES_OPEN', {}, 8)).toBe(false); expect(canGenerate('ENTRIES_CLOSED', { fixtureGenerated: true }, 8)).toBe(false); expect(canGenerate('ENTRIES_CLOSED', {}, 1)).toBe(false);
+  });
+  it('counts confirmed entries per category', () => { expect(confirmedCount([{ category: 'SINGLES', status: 'CONFIRMED' }, { category: 'SINGLES', status: 'PENDING_PARTNER' }, { category: 'DOUBLES', status: 'CONFIRMED' }] as never, 'SINGLES')).toBe(1); });
+  it('parses scorer ids', () => { expect(parseIds('3F2504E0-4F89-41D3-9A0C-0305E82C3301, x, 3f2504e0-4f89-41d3-9a0c-0305e82c3301')).toEqual(['3f2504e0-4f89-41d3-9a0c-0305e82c3301']); });
+  it('resolve body', () => { expect(resolveBody('VOID', ' ')).toEqual({ action: 'VOID' }); expect(resolveBody('CONFIRM', 'ok')).toEqual({ action: 'CONFIRM', note: 'ok' }); });
+});
+describe('selector search and access', () => {
+  it('sends only filled filters; win rate in percent', () => {
+    expect(selectorQuery(emptyFilters())).toEqual({ sportCode: 'BADMINTON', limit: 25 });
+    expect(selectorQuery({ ...emptyFilters(), state: 'Kerala', minRating: '1100', minWinRate: '60', ageBand: 'U16' })).toMatchObject({ state: 'Kerala', minRating: 1100, minWinRate: 0.6, ageBand: 'U16' });
+  });
+  it('selector sees only the workspace, admin never sees it, academy admin sees tournaments', () => {
+    expect(allowedHrefs({ roles: ['SELECTOR'] }, hrefs)).toEqual(['/selector']); expect(allowedHrefs({ roles: ['PLATFORM_ADMIN'] }, hrefs)).not.toContain('/selector');
+    expect(allowedHrefs({ roles: ['ACADEMY_ADMIN'] }, hrefs)).toEqual(['/academies', '/tournaments']); expect(canUseConsole({ roles: ['SELECTOR'] })).toBe(true); expect(canUseConsole({ roles: ['STUDENT'] })).toBe(false); expect(landingFor({ roles: ['SELECTOR'] })).toBe('/selector');
+  });
+});
