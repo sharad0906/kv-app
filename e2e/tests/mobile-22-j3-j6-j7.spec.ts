@@ -92,7 +92,8 @@ test('J7 Sneha: Live now leaves out my matches, resume card, Play hints', async 
   const hs = new Set<number>(); for (const c of await p.getByTestId('match-card').all()) hs.add(Math.round((await c.boundingBox())!.height)); for (const c of await p.getByTestId('live-card').all()) hs.add(Math.round((await c.boundingBox())!.height)); expect([...hs]).toEqual([176]); // same height everywhere
   const lc = p.getByTestId('live-card'); if (await lc.count()) {
     await expect(lc.first().getByTestId('live-pill')).toContainText('LIVE'); await expect(lc.first().getByTestId('match-context')).not.toBeEmpty(); expect(await lc.first().getByTestId('match-row').count()).toBe(2);
-    const bw = (await lc.first().boundingBox())!.width; expect(bw).toBeGreaterThan(390 * 0.78); expect(bw).toBeLessThan(390 * 0.9); // ~85% wide, the next card peeks
+    const lw = Math.round((await lc.first().boundingBox())!.width); const mc = p.getByTestId('match-card'); if (await mc.count()) expect(lw).toBe(Math.round((await mc.first().boundingBox())!.width)); // Live now is as wide as My matches
+    if ((await lc.count()) > 1) await expect(p.getByTestId('live-dots')).toBeVisible(); // several live matches: paged with dots
   }
   await p.screenshot({ path: 'shots/after/p2-home-live.png' });
   await p.goto('/play'); await p.waitForTimeout(1500);
