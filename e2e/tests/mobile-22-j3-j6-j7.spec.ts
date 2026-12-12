@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { adminPage, call, fresh, freshSelector, mobilePage, playPoints, ratedPair } from './p2';
+import { cleanupAll, trackSession, track, adminPage, call, fresh, freshSelector, mobilePage, playPoints, ratedPair } from './p2';
 import { adminTokens, freshCoach, tokensFor } from './helpers';
 import { PH, tk } from './p2';
+
+test.afterAll(cleanupAll);
 
 test('J3 tournament: create, enter, fixture, score, advance', async ({ browser }) => {
   const org = await freshCoach(); const coach = await tokensFor(org.phone); const fr = await Promise.all(['Jta', 'Jtb', 'Jtc', 'Jtd'].map((x) => fresh(x))); const ppl = fr.map((f) => f.t);
@@ -16,6 +18,7 @@ test('J3 tournament: create, enter, fixture, score, advance', async ({ browser }
   expect(fx.rounds.length).toBe(2); const r1 = fx.rounds[0].matches; expect(r1.length).toBe(2);
   const ou = await mobilePage(browser, coach, `/tournament/${c.id}/fixture?category=SINGLES`); await expect(ou.getByTestId('fx-match').first()).toBeVisible({ timeout: 15000 });
   // score both semi-finals as the organiser (organiser/assigned scorer)
+  for (const m of r1) track(m.id, coach);
   for (const m of r1) {
     await call(coach, 'POST', `/matches/${m.id}/start`); await playPoints(coach, m.id, Array(11).fill(1)); await call(coach, 'POST', `/matches/${m.id}/submit`, {});
     // the losing side confirms (organiser-scored match)
@@ -29,7 +32,10 @@ test('J3 tournament: create, enter, fixture, score, advance', async ({ browser }
 test('J6 selector: search, shortlist, contact, accept', async ({ browser }) => {
   const [P, Q] = await Promise.all([fresh('Jtp'), fresh('Jtq')]); await ratedPair(P, Q);
   const S = await freshSelector(await adminTokens()); const sel = S.t; const anjali = P.t; const ap = P.playerId;
-  const found = await call(sel, 'GET', `/selector/players?sportCode=BADMINTON&q=${encodeURIComponent(P.last)}`).catch(() => call(sel, 'GET', '/selector/players?sportCode=BADMINTON')); expect(JSON.stringify(found)).toContain(ap);
+  // the search has no name filter: page through the rating-sorted list until the new player shows up
+  let cursor = ''; let found = false;
+  for (let i = 0; i < 12 && !found; i++) { const r = await call(sel, 'GET', `/selector/players?sportCode=BADMINTON&minMatches=1&limit=50${cursor}`); found = JSON.stringify(r.items).includes(ap); cursor = r.nextCursor ? `&cursor=${encodeURIComponent(r.nextCursor)}` : ''; if (!cursor) break; }
+  expect(found).toBe(true);
   const sl = await call(sel, 'POST', '/selector/shortlists', { name: `J6 ${Date.now() % 100000}` });
   await call(sel, 'POST', `/selector/shortlists/${sl.id}/players`, { playerId: ap, note: 'good net play' });
   const cr = await call(sel, 'POST', '/selector/contact-requests', { playerId: ap, message: 'Trial next week?' });

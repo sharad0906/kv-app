@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { accept, call, finish, fresh, mkMatch, mobilePage, playPoints, adminPage } from './p2';
+import { cleanupAll, trackSession, accept, call, finish, fresh, mkMatch, mobilePage, playPoints, adminPage } from './p2';
 import { adminTokens } from './helpers';
+
+test.afterAll(cleanupAll);
 
 test('J2 scored friendly with a nominated scorer and handover', async ({ browser }) => {
   const [SN, AN, AR, RO] = await Promise.all(['Jta', 'Jtb', 'Jtc', 'Jtd'].map((x) => fresh(x))); const sneha = SN.t; const anjali = AN.t; const arjun = AR.t; const rohit = RO.t;
@@ -32,7 +34,7 @@ test('J2 scored friendly with a nominated scorer and handover', async ({ browser
 
 test('J4 play session: members, queue, member scorer', async ({ browser }) => {
   const [SN, AR, RO, AN] = await Promise.all(['Jta', 'Jtc', 'Jtd', 'Jtb'].map((x) => fresh(x))); const sneha = SN.t; const arjun = AR.t; const rohit = RO.t; const anjali = AN.t;
-  const s = await call(sneha, 'POST', '/sessions', { name: `J4 ${Date.now() % 100000}`, sportCode: 'BADMINTON', visibility: 'PRIVATE' });
+  const s = await call(sneha, 'POST', '/sessions', { name: `J4 ${Date.now() % 100000}`, sportCode: 'BADMINTON', visibility: 'PRIVATE' }); trackSession(s.id, sneha);
   await call(sneha, 'POST', `/sessions/${s.id}/members`, { userId: AR.userId }); await call(arjun, 'PATCH', `/sessions/${s.id}/members/${AR.userId}`, { accept: true });
   const q = await call(sneha, 'POST', `/sessions/${s.id}/matches`, { sportCode: 'BADMINTON', category: 'SINGLES', format: 'SINGLE_GAME', pointsPerGame: 11, players: [{ playerId: AN.playerId }], scorerMode: 'USER', scorerUserId: AR.userId });
   await call(sneha, 'PATCH', `/sessions/${s.id}/matches`, { matchIds: [q.id] });

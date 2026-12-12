@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { call, fresh, mkMatch, mobilePage } from './p2';
+import { cleanupAll, call, fresh, mkMatch, mobilePage } from './p2';
+
+test.afterAll(cleanupAll);
 
 /** D-96: visibility choice at setup, badge, creator edit, private state, follow a player. */
 test('J9 match visibility: set, badge, private to outsiders, edit, follow', async ({ browser }) => {

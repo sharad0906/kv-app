@@ -46,7 +46,9 @@ export const rating = async (t: Tk, pid: string) => (await call(t, 'GET', `/play
 export const uid = async (t: Tk) => (await meOf(t)).id as string;
 /** Friendly via API. `opp` = opponent player id; extra = scorerMode etc. */
 export async function mkMatch(t: Tk, opp: string, extra: Record<string, unknown> = {}) {
-  return call(t, 'POST', '/matches', { sportCode: 'BADMINTON', category: 'SINGLES', format: 'SINGLE_GAME', pointsPerGame: 11, deuce: true, players: [{ playerId: opp }], ...extra });
+  // PRIVATE unless a test is about visibility: journeys must never show up in anyone's Live now
+  const m = await call(t, 'POST', '/matches', { sportCode: 'BADMINTON', category: 'SINGLES', format: 'SINGLE_GAME', pointsPerGame: 11, deuce: true, visibility: 'PRIVATE', players: [{ playerId: opp }], ...extra });
+  track(m.id, t); return m;
 }
 export const accept = (t: Tk, id: string, playerId?: string) => call(t, 'POST', `/matches/${id}/invites/accept`, playerId ? { playerId } : {});
 /** Score side-1 to 11 (single game) then submit. */
@@ -58,13 +60,16 @@ const rnd = (n: number) => Array.from({ length: n }, () => LET[Math.floor(Math.r
 let seq = 0;
 export type Fresh = { t: Tk; phone: string; first: string; last: string; name: string; playerId: string; userId: string };
 /** A brand new adult player-only account with a unique, searchable name. */
+const MADE: { id: string; owner: Tk }[] = []; const SESSIONS: { id: string; owner: Tk }[] = []; const USERS: Fresh[] = [];
+export const track = (id: string, owner: Tk) => { MADE.push({ id, owner }); };
+export const trackSession = (id: string, owner: Tk) => { SESSIONS.push({ id, owner }); };
 export async function fresh(tag = 'Jt'): Promise<Fresh> {
-  const phone = `95${String(Date.now()).slice(-7)}${seq++ % 10}`; const first = `${tag}${rnd(4)}`; const last = `Zq${rnd(5)}`;
+  const phone = `97${String(Date.now()).slice(-7)}${seq++ % 10}`; /* 97xxxxxxxx = journey test range for seed:clean-e2e */ const first = `${tag}${rnd(4)}`; const last = `Zq${rnd(5)}`;
   await post('/auth/otp', { phone }); const r = await post('/auth/verify', { phone, otp: '123456' }); expect(r.ok, `verify ${phone}`).toBe(true);
   const t = (await r.json()) as Tk;
   await call(t, 'POST', '/me/roles', { role: 'STUDENT', playerOnly: true, selfPlayer: { firstName: first, lastName: last, dob: '1995-05-05', gender: 'MALE', sports: [{ sportCode: 'BADMINTON' }] } });
   const me = await meOf(t); const pid = (me.players as { id: string; isSelf: boolean }[]).find((p) => p.isSelf)!.id;
-  return { t, phone, first, last, name: `${first} ${last}`, playerId: pid, userId: me.id };
+  const f = { t, phone, first, last, name: `${first} ${last}`, playerId: pid, userId: me.id }; USERS.push(f); return f;
 }
 /** A fresh selector (applies, then the admin verifies). */
 export async function freshSelector(admin: Tk): Promise<Fresh> {
@@ -77,3 +82,28 @@ export async function freshSelector(admin: Tk): Promise<Fresh> {
 export async function ratedPair(a: Fresh, b: Fresh) {
   const m = await mkMatch(a.t, b.playerId); await accept(b.t, m.id); await finish(a.t, m.id); await call(b.t, 'POST', `/matches/${m.id}/confirm`); return m;
 }
+
+/**
+ * Call from afterAll: finish (or void) every match and close every session a journey started, so nothing stays
+ * SCHEDULED/LIVE in anyone's Home. Best effort, never throws.
+ */
+export async function cleanupAll() {
+  const byUser = new Map(USERS.map((u) => [u.userId, u.t]));
+  for (const { id, owner } of MADE.splice(0)) {
+    try {
+      let m = await call(owner, 'GET', `/matches/${id}`);
+      if (['CONFIRMED', 'CANCELLED', 'VOID', 'DISPUTED'].includes(m.status)) continue;
+      const scorer = (m.scorer?.userId && byUser.get(m.scorer.userId)) || owner;
+      for (const sl of m.slots ?? []) if (sl.status === 'INVITED' && sl.userId) { const t = byUser.get(sl.userId); if (t) await call(t, 'POST', `/matches/${id}/invites/accept`, {}).catch(() => null); }
+      m = await call(owner, 'GET', `/matches/${id}`);
+      if (m.status === 'SCHEDULED') await call(scorer, 'POST', `/matches/${id}/start`).catch(() => call(owner, 'POST', `/matches/${id}/start`));
+      m = await call(owner, 'GET', `/matches/${id}`);
+      if (m.status === 'LIVE') { for (let i = 0; i < 25 && m.status === 'LIVE'; i++) { const live = await call(scorer, 'POST', `/matches/${id}/rallies`, { pointWinnerSide: 1 }).catch(() => null); if (live?.matchOver) break; } await call(scorer, 'POST', `/matches/${id}/submit`, {}).catch(() => null); }
+      m = await call(owner, 'GET', `/matches/${id}`);
+      if (m.status === 'SUBMITTED') for (const sl of m.slots ?? []) { const t = sl.userId && byUser.get(sl.userId); if (t) await call(t, 'POST', `/matches/${id}/confirm`).catch(() => null); }
+    } catch { /* already gone or not ours */ }
+  }
+  for (const { id, owner } of SESSIONS.splice(0)) await call(owner, 'POST', `/sessions/${id}/close`).catch(() => null);
+}
+
+export const adopt = (u: { userId: string; t: Tk }) => { USERS.push(u as Fresh); };

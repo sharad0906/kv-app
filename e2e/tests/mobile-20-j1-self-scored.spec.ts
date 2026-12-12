@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { call, fresh, mobilePage, rating } from './p2';
+import { call, cleanupAll, fresh, mobilePage, rating, track } from './p2';
+
+test.afterAll(cleanupAll);
 
 /** Journey 1 (D-92): self-scored friendly. Create, invite, accept, start, score a full match, submit, other side confirms, ratings change. */
 for (const mode of ['Quick score', 'Detailed'] as const) test(`J1 self-scored friendly end to end (${mode})`, async ({ browser }) => {
@@ -15,9 +17,10 @@ for (const mode of ['Quick score', 'Detailed'] as const) test(`J1 self-scored fr
   await s.getByRole('radio', { name: '1 game' }).or(s.getByText('1 game', { exact: true })).first().click();
   await s.getByText('11', { exact: true }).first().click();
   await s.getByTestId('slot-0').click(); await s.getByTestId('picker-search').fill(AN.last); await s.getByTestId('player-result').first().click();
+  await s.getByText('Private', { exact: true }).first().click(); // journeys stay out of Live now
   await s.getByTestId('create-match').click();
   await expect(s.getByTestId('hub-score')).toBeVisible({ timeout: 20000 });
-  const id = s.url().split('/match/')[1].split(/[/?]/)[0]; expect(id).toMatch(/^[0-9a-f-]{36}$/);
+  const id = s.url().split('/match/')[1].split(/[/?]/)[0]; expect(id).toMatch(/^[0-9a-f-]{36}$/); track(id, sneha);
   await expect(s.getByTestId('hub-primary')).toHaveCount(0); // not ready yet
 
   // Anjali accepts in the UI

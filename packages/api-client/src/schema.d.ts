@@ -7543,6 +7543,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sessions/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen a CLOSED session (creator). Members and history are kept; 409 if already open */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlaySession"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/{id}/clone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start again with the same group (creator): a new OPEN session; members (not declined) are re-invited */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        /** Format: date-time */
+                        startsAt?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlaySession"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sessions/{id}/members": {
         parameters: {
             query?: never;
@@ -7669,7 +7757,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Queue a match in the session (creator). Same body as POST /matches; a USER scorer must be an accepted member not playing */
+        /** Queue a match in the session (creator). Same body as POST /matches. Every player must be a session member (invited or accepted); players[].userId adds someone new in one call; a USER scorer must be an accepted member not playing */
         post: {
             parameters: {
                 query?: never;
@@ -8180,7 +8268,7 @@ export interface components {
             }[];
         };
         /** @enum {string} */
-        ErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "RATE_LIMITED" | "OTP_INVALID" | "OTP_EXPIRED" | "AGE_UNDER_18" | "KYC_REQUIRED" | "CONSENT_REQUIRED" | "COACH_NOT_VERIFIED" | "POLICE_VERIFICATION_REQUIRED" | "MAX_SPORTS_REACHED" | "MAX_CHILDREN_REACHED" | "SEAT_UNAVAILABLE" | "NOT_ELIGIBLE_AGE" | "NOT_ELIGIBLE_GENDER" | "TRIAL_ALREADY_USED" | "SLOT_UNAVAILABLE" | "SLOT_OVERLAP" | "HOLD_EXPIRED" | "ALREADY_ENROLLED" | "ATTENDANCE_WINDOW_CLOSED" | "QR_EXPIRED" | "ASSESSMENT_INCOMPLETE" | "REVIEW_NOT_ELIGIBLE" | "REVIEW_EDIT_WINDOW_CLOSED" | "PAYMENT_FAILED" | "REFUND_NOT_ALLOWED" | "ACTIVE_BATCHES_EXIST" | "SPORT_IN_USE" | "CONFLICT" | "INTERNAL";
+        ErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "RATE_LIMITED" | "OTP_INVALID" | "OTP_EXPIRED" | "AGE_UNDER_18" | "KYC_REQUIRED" | "CONSENT_REQUIRED" | "COACH_NOT_VERIFIED" | "POLICE_VERIFICATION_REQUIRED" | "MAX_SPORTS_REACHED" | "MAX_CHILDREN_REACHED" | "SEAT_UNAVAILABLE" | "NOT_ELIGIBLE_AGE" | "NOT_ELIGIBLE_GENDER" | "TRIAL_ALREADY_USED" | "SLOT_UNAVAILABLE" | "SLOT_OVERLAP" | "HOLD_EXPIRED" | "ALREADY_ENROLLED" | "ATTENDANCE_WINDOW_CLOSED" | "QR_EXPIRED" | "ASSESSMENT_INCOMPLETE" | "REVIEW_NOT_ELIGIBLE" | "REVIEW_EDIT_WINDOW_CLOSED" | "PAYMENT_FAILED" | "REFUND_NOT_ALLOWED" | "ACTIVE_BATCHES_EXIST" | "SPORT_IN_USE" | "CONFLICT" | "PLAYERS_PENDING" | "INTERNAL";
         /**
          * @description Code from seed/sports.json (extensible; validate against /sports, not this example list)
          * @example CRICKET
@@ -9403,8 +9491,13 @@ export interface components {
             sideNo?: 1 | 2;
             /** Format: uuid */
             playerId?: string;
-            /** @description 10 digit mobile of a person who may not be a user yet */
+            /** @description 10 digit mobile of a person who may not be a user yet. Not allowed in a session match */
             invitePhone?: string;
+            /**
+             * Format: uuid
+             * @description Session match only (CC-28): add this person (self player) to the match and invite them to the session in one call
+             */
+            userId?: string;
             inviteName?: string;
         };
         MatchCreate: {
