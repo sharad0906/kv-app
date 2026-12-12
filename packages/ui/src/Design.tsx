@@ -108,6 +108,19 @@ export function LeaderHeader({ player, rating, change, vsWeek }: { player: strin
   );
 }
 
+/** Page title (h1) with an optional orange count badge and a right-hand slot (e.g. a + button). */
+export function PageTitle({ title, count, right, testID }: { title: string; count?: number; right?: React.ReactNode; testID?: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }} testID={testID}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 }}>
+        <Text variant="h1" accessibilityRole="header">{title}</Text>
+        {count ? <View style={{ minWidth: 24, height: 24, borderRadius: 12, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 7 }} testID="count-badge"><Text variant="xs" weight={800} color="#fff">{count}</Text></View> : null}
+      </View>
+      {right}
+    </View>
+  );
+}
+
 /**
  * Part divider: a full-width tinted band with an icon chip and a heavy title. Sits one level above SectionTitle
  * and splits a screen into big parts (Profile: Training | Playing). Hairline + space above unless `first`.
