@@ -4,26 +4,35 @@ import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import type { Schemas } from '@kv/api-client';
 import { MatchScoreCard } from './MatchScoreCard';
-import { Avatar, BottomSheet, Button, Card, Chip, Field, Icon, Pill, SegmentedControl, Skeleton, Text } from '@kv/ui';
+import { Avatar, BottomSheet, Button, Card, Chip, Field, HeroCard, Icon, Pill, SegmentedControl, Skeleton, Text } from '@kv/ui';
 import { lookupUserByPhone, useMatchPlayerSearch, useRecentOpponents } from '../../api/matches';
 import { visibilityIcon, visibilityOf, classifyQuery, COLS, gamesLabel, isMoment, phone10, playerIdFromQr, ROWS, sideName, statusTone, validPhone, type Match, type Pick1 } from './util';
 
 /** Big two-sided score with server marker and per-game history. */
 export function ScoreHeader({ slots, score, gamesWon, games, serving, gameNo, testID }: { slots?: Match['slots']; score?: { side1?: number; side2?: number }; gamesWon?: { side1?: number; side2?: number }; games?: Schemas['MatchGameScore'][]; serving?: Schemas['MatchLive']['serving']; gameNo?: number; testID?: string }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation(); const mute = colors.heroOnMuted; const lab = { color: mute, letterSpacing: 0.6 } as const;
   return (
-    <Card style={{ gap: 10, backgroundColor: colors.primary, borderColor: colors.primary }} testID={testID}>
-      {gameNo ? <Text variant="sm" color="#DCE6F8" weight={700}>{t('play.gameNo', { n: gameNo })}</Text> : null}
-      {([1, 2] as const).map((side) => (
-        <View key={side} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <View style={{ width: 14 }}>{serving?.sideNo === side ? <View accessibilityLabel={t('play.server')} style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: colors.accent }} /> : null}</View>
-          <Text weight={700} color="#fff" style={{ flex: 1 }} numberOfLines={1}>{sideName(slots, side)}</Text>
-          <Text variant="sm" color="#DCE6F8">{gamesWon?.[`side${side}`] ?? 0}</Text>
-          <Text size={36} weight={800} color="#fff" style={{ minWidth: 56, textAlign: 'right' }} testID={`score-${side}`}>{score?.[`side${side}`] ?? 0}</Text>
+    <HeroCard style={{ gap: 10 }} testID={testID}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        {gameNo ? <Text variant="xs" weight={700} color={mute}>{t('play.gameNo', { n: gameNo })}</Text> : <View />}
+        {games?.length ? <Text variant="xs" color={mute}>{gamesLabel(games)}</Text> : null}
+      </View>
+      <View style={{ backgroundColor: colors.heroNavyRaised, borderRadius: 16, padding: 14, gap: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Text variant="label" weight={700} style={{ flex: 1, ...lab }}>{t('play.colPlayer').toUpperCase()}</Text>
+          <Text variant="label" weight={700} style={{ minWidth: 56, textAlign: 'right', ...lab }}>{t('play.colGames').toUpperCase()}</Text>
+          <Text variant="label" weight={700} style={{ minWidth: 72, textAlign: 'right', ...lab }}>{t('play.colPoints').toUpperCase()}</Text>
         </View>
-      ))}
-      {games?.length ? <Text variant="sm" color="#DCE6F8">{gamesLabel(games)}</Text> : null}
-    </Card>
+        {([1, 2] as const).map((side) => (
+          <View key={side} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <View style={{ width: 12 }}>{serving?.sideNo === side ? <View accessibilityLabel={t('play.server')} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent }} /> : null}</View>
+            <Text weight={700} color="#fff" style={{ flex: 1 }} numberOfLines={1}>{sideName(slots, side)}</Text>
+            <Text weight={600} color={mute} style={{ minWidth: 56, textAlign: 'right' }}>{gamesWon?.[`side${side}`] ?? 0}</Text>
+            <Text size={34} weight={800} color="#fff" style={{ minWidth: 72, textAlign: 'right' }} testID={`score-${side}`}>{score?.[`side${side}`] ?? 0}</Text>
+          </View>
+        ))}
+      </View>
+    </HeroCard>
   );
 }
 

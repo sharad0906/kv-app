@@ -4,8 +4,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
-import { BottomSheet, Button, Card, Chip, ErrorState, Pill, Skeleton, Text, toast } from '@kv/ui';
+import { BottomSheet, Button, Card, Chip, ErrorState, Pill, Skeleton, Text, toast, Avatar } from '@kv/ui';
 import type { Schemas } from '@kv/api-client';
+import { sportLabel } from '../../../src/lib/sport';
 import { Screen } from '../../../src/components/Screen';
 import { PlayHeader } from '../../../src/features/play/Header';
 import { PlayerPicker } from '../../../src/features/play/PlayParts';
@@ -31,7 +32,7 @@ export default function TournamentDetail() {
   return (
     <Screen onRefresh={() => { void q.refetch(); void eq.refetch(); }} refreshing={q.isRefetching}>
       <PlayHeader title={c.name} right={<Pill label={t(`tour.s_${c.status}`)} tone={compTone(c.status)} />} />
-      <Text variant="sm" color={colors.muted}>{[c.sportCode, c.venueName, c.startsOn && c.endsOn ? `${c.startsOn} – ${c.endsOn}` : c.startsOn].filter(Boolean).join(' · ')}</Text>
+      <Text variant="sm" color={colors.muted}>{[sportLabel(c.sportCode, t), c.venueName, c.startsOn && c.endsOn ? `${c.startsOn} – ${c.endsOn}` : c.startsOn].filter(Boolean).join(' · ')}</Text>
       <Text variant="xs" color={colors.muted}>{t('tour.by', { name: c.organiserName })} · {t('tour.free')}</Text>
       <Button compact variant={following ? 'secondary' : 'primary'} title={following ? t('ps.following') : t('ps.follow')} loading={follow.isPending} onPress={() => follow.mutate(!following, { onError: err })} testID="follow-tournament" />
       {c.description ? <Text variant="sm">{c.description}</Text> : null}
@@ -49,7 +50,7 @@ export default function TournamentDetail() {
             ) : open ? <Button compact title={t('tour.join')} onPress={() => setJoining(cat.category as Category)} testID={`join-${cat.category}`} /> : null}
             {ce.slice(0, 8).map((e) => (
               <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Text variant="sm" style={{ flex: 1 }}>{e.seed ? `#${e.seed} ` : ''}{entryLabel(e)}</Text>
+                <Avatar name={entryLabel(e)} size={28} /><Text variant="sm" style={{ flex: 1 }}>{e.seed ? `#${e.seed} ` : ''}{entryLabel(e)}</Text>
                 {canAcceptEntry(e, mine) ? <Button compact variant="accent" title={t('play.accept')} onPress={() => act.accept.mutate(e.id!, { onError: err })} testID="accept-entry" /> : <Text variant="xs" color={colors.muted}>{t(`tour.e_${e.status}`)}</Text>}
               </View>))}
             {cat.fixtureGenerated ? <Button compact variant="secondary" title={t('tour.fixture')} onPress={() => router.push({ pathname: '/tournament/[id]/fixture', params: { id, category: cat.category! } } as never)} testID={`fixture-${cat.category}`} /> : null}

@@ -1,11 +1,11 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
 
 export function Button({ variant = 'primary', className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'accent' | 'secondary' }) {
-  const v = { primary: 'bg-primary text-white', accent: 'bg-accent text-white', secondary: 'bg-card text-ink border border-line' }[variant];
-  return <button {...p} className={`h-12 min-w-11 rounded-md px-4 text-[15px] font-bold disabled:opacity-50 ${v} ${className}`} />;
+  const v = { primary: 'bg-primary text-white', accent: 'bg-accent text-white', secondary: 'bg-card text-primary border border-line' }[variant];
+  return <button {...p} className={`h-12 min-w-11 rounded-xl px-4 text-[15px] font-bold disabled:opacity-50 ${v} ${className}`} />;
 }
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-lg border border-line bg-card p-3.5 ${className}`}>{children}</div>;
+  return <div className={`rounded-xl border border-hairline bg-card p-4 shadow-[0_3px_10px_rgba(15,23,42,0.05)] ${className}`}>{children}</div>;
 }
 export function Field({ label, error, ...p }: InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string }) {
   return (

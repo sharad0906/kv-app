@@ -4,7 +4,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
-import { Button, Card, ErrorState, Pill, Skeleton, Text, toast } from '@kv/ui';
+import { Avatar, SectionTitle, Button, Card, ErrorState, Pill, Skeleton, Text, toast } from '@kv/ui';
+import { sportLabel } from '../../src/lib/sport';
 import { Screen } from '../../src/components/Screen';
 import { PlayHeader } from '../../src/features/play/Header';
 import { MatchCard, PlayerPicker } from '../../src/features/play/PlayParts';
@@ -24,7 +25,7 @@ export default function PlaySessionScreen() {
     <Screen onRefresh={() => { void q.refetch(); }} refreshing={q.isRefetching}
       footer={creator && open ? <Button flex title={t('ps.addMatch')} onPress={() => router.push({ pathname: '/match/new', params: { sessionId: id } } as never)} testID="add-match" /> : undefined}>
       <PlayHeader title={s.name} right={<Pill label={t(`ps.s_${s.status}`)} tone={open ? 'green' : 'yellow'} />} />
-      <Text variant="sm" color={colors.muted}>{[s.sportCode, s.venue, t(`ps.${s.visibility === 'PUBLIC' ? 'public' : 'private'}`), t('ps.by', { name: s.creatorName ?? '' })].filter(Boolean).join(' · ')}</Text>
+      <Text variant="sm" color={colors.muted}>{[sportLabel(s.sportCode, t), s.venue, t(`ps.${s.visibility === 'PUBLIC' ? 'public' : 'private'}`), t('ps.by', { name: s.creatorName ?? '' })].filter(Boolean).join(' · ')}</Text>
       {!creator && !s.me?.memberStatus ? <Button variant={s.isFollowing ? 'secondary' : 'primary'} compact title={s.isFollowing ? t('ps.following') : t('ps.follow')} loading={act.follow.isPending} onPress={() => act.follow.mutate(!s.isFollowing, { onError: err })} testID="follow-session" /> : null}
       {s.followerCount ? <Text variant="xs" color={colors.muted}>{t('ps.followers', { n: s.followerCount })}</Text> : null}
       {inv ? (
@@ -35,10 +36,10 @@ export default function PlaySessionScreen() {
             <Button flex compact title={t('play.accept')} testID="session-accept" onPress={() => act.respond.mutate({ userId: meId, accept: true }, { onError: err })} />
           </View>
         </Card>) : null}
-      <Text variant="h2">{t('ps.members')}</Text>
+      <SectionTitle title={t('ps.members')} />
       {(s.members ?? []).map((m) => (
         <Card key={`${m.userId}-${m.role}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} testID="member-row">
-          <Text weight={700} style={{ flex: 1 }}>{m.displayName}</Text>
+          <Avatar name={m.displayName ?? ''} size={32} /><Text weight={700} style={{ flex: 1 }}>{m.displayName}</Text>
           {m.role === 'SCORER' ? <Pill label={t('ps.scorerOnly')} tone="blue" /> : null}
           <Pill label={t(m.status === 'ACCEPTED' ? 'play.slotAccepted' : m.status === 'DECLINED' ? 'play.slotDeclined' : 'play.slotInvited')} tone={m.status === 'ACCEPTED' ? 'green' : 'yellow'} />
           {creator && open ? <Button compact variant="secondary" title={t('ps.remove')} onPress={() => act.remove.mutate(m.userId!, { onError: err })} /> : null}

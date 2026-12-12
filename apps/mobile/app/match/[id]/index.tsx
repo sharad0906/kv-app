@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
 import type { Schemas } from '@kv/api-client';
-import { Button, Card, ErrorState, Icon, Pill, SegmentedControl, Skeleton, Text, toast } from '@kv/ui';
+import { Button, Card, ErrorState, Icon, Pill, SegmentedControl, Skeleton, Text, toast, Avatar, SectionTitle } from '@kv/ui';
 import { Screen } from '../../../src/components/Screen';
 import { PlayHeader } from '../../../src/features/play/Header';
 import { CommentaryList, LangSwitch, ScoreHeader } from '../../../src/features/play/PlayParts';
@@ -58,11 +58,11 @@ export default function MatchHub() {
             <Button flex compact title={t('play.accept')} loading={sc.accept.isPending} testID="scorer-accept" onPress={() => sc.accept.mutate(undefined, { onSuccess: () => { if (m.status === 'LIVE') router.push(`/match/${id}/score` as never); }, onError: err })} />
           </View>
         </Card>) : m.pendingScorer ? <Text variant="sm" color={colors.accent} testID="scorer-pending">{t('ps.pendingScorer', { name: m.pendingScorer.displayName ?? '' })}</Text> : null}
-      <Text weight={800}>{t('play.players')}</Text>
+      <SectionTitle title={t('play.players')} />
       {(m.slots ?? []).map((s) => (
         <Card key={`${s.sideNo}-${s.slotNo}`} style={{ gap: 6 }} testID="slot-row" onPress={s.playerId && !s.isMine ? () => router.push({ pathname: '/player/[id]', params: { id: s.playerId!, name: s.displayName ?? '', sportCode: m.sportCode, uid: s.userId ?? '' } } as never) : undefined}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text weight={700} style={{ flex: 1 }}>{s.displayName || s.invitePhoneMasked || '?'}{s.isMine ? ` (${t('play.you')})` : ''}{s.rating ? ` · ${s.rating}` : ''}</Text>
+            <Avatar name={s.displayName || '?'} size={32} /><Text weight={700} style={{ flex: 1 }}>{s.displayName || s.invitePhoneMasked || '?'}{s.isMine ? ` (${t('play.you')})` : ''}{s.rating ? ` · ${s.rating}` : ''}</Text>
             <Pill label={t(s.status === 'ACCEPTED' ? 'play.slotAccepted' : s.status === 'DECLINED' ? 'play.slotDeclined' : 'play.slotInvited')} tone={s.status === 'ACCEPTED' ? 'green' : s.status === 'DECLINED' ? 'orange' : 'yellow'} />
           </View>
           {s.parentApproval === 'PENDING' ? <Text variant="xs" color={colors.accent}>{t('play.parentPending')}</Text> : null}
@@ -79,7 +79,7 @@ export default function MatchHub() {
             <View key={d.playerId} style={{ flexDirection: 'row', justifyContent: 'space-between' }} testID="rating-delta"><Text>{s?.displayName ?? ''}</Text><Text weight={800} color={(d.delta ?? 0) >= 0 ? colors.success : colors.danger}>{d.before} → {d.after} ({(d.delta ?? 0) >= 0 ? '+' : ''}{d.delta ?? 0})</Text></View>); })}</>) : null}
         </>
       ) : null}
-      {started ? (<><Text weight={800}>{t('play.commentary')}</Text><LangSwitch value={locale} onChange={setLocale} /><Card><CommentaryList lines={lines} empty={t('play.noCommentary')} /></Card></>) : null}
+      {started ? (<><SectionTitle title={t('play.commentary')} /><LangSwitch value={locale} onChange={setLocale} /><Card><CommentaryList lines={lines} empty={t('play.noCommentary')} /></Card></>) : null}
     </Screen>
   );
 }

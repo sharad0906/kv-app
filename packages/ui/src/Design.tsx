@@ -1,6 +1,6 @@
 import { Pressable, View, type ViewStyle } from 'react-native';
 import { colors, radius } from '@kv/theme';
-import Svg, { Circle, Ellipse } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { Text } from './Text';
 import { Icon, type IconName } from './Icon';
 
@@ -66,15 +66,21 @@ export function ChangeChip({ value, testID }: { value?: number | null; testID?: 
 }
 
 const MEDAL: [string, string][] = [['#D99A00', '#F7C948'], ['#8794AB', '#CDD3DD'], ['#A8622B', '#E8AA70']];
-/** Filled gold / silver / bronze disc with the rank, wrapped by laurel branches on both sides (SVG). */
+/** Filled gold / silver / bronze disc with the rank, wrapped by two leafy laurel branches (SVG, 6 leaves per side). */
+const LEAF = 'M0 0 C2 -2.6 6 -2.6 8 0 C6 2.6 2 2.6 0 0Z';
 function Laurel({ rank, tone }: { rank: number; tone: [string, string] }) {
-  const deg = [128, 148, 168, 188, 208, 228]; const pts = deg.map((d) => { const r = (d * Math.PI) / 180; return { x: 20 + 16 * Math.cos(r), y: 20 + 16 * Math.sin(r), rot: d }; });
+  const R = 14.5; const angles = [100, 122, 144, 166, 188, 210];
+  const pt = (deg: number) => { const r = (deg * Math.PI) / 180; return [20 + R * Math.cos(r), 20 + R * Math.sin(r)]; };
+  const leaves = angles.flatMap((d, i) => { const [x, y] = pt(d); const tan = d + 90; const out = i % 2 === 0 ? -38 : 38; return [{ x, y, rot: tan + out }, ...(i % 2 === 0 ? [] : [{ x, y, rot: tan - 38 }])]; });
+  const [sx, sy] = pt(98); const [ex, ey] = pt(214);
   return (
-    <View style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }} testID="rank-badge" accessibilityLabel={`#${rank}`}>
-      <Svg width={40} height={40} viewBox="0 0 40 40" style={{ position: 'absolute' }}>
-        {pts.map((l, i) => <Ellipse key={`l${i}`} cx={l.x} cy={l.y} rx={2} ry={3.8} fill={tone[0]} transform={`rotate(${l.rot} ${l.x} ${l.y})`} />)}
-        {pts.map((l, i) => { const mx = 40 - l.x; return <Ellipse key={`r${i}`} cx={mx} cy={l.y} rx={2} ry={3.8} fill={tone[0]} transform={`rotate(${-l.rot} ${mx} ${l.y})`} />; })}
-        <Circle cx={20} cy={20} r={11} fill={tone[1]} />
+    <View style={{ width: 44, height: 40, alignItems: 'center', justifyContent: 'center' }} testID="rank-badge" accessibilityLabel={`#${rank}`}>
+      <Svg width={44} height={40} viewBox="-2 0 44 40" style={{ position: 'absolute' }}>
+        <Path d={`M${sx} ${sy} A${R} ${R} 0 0 1 ${ex} ${ey}`} stroke={tone[0]} strokeWidth={1.2} fill="none" />
+        <Path d={`M${40 - sx} ${sy} A${R} ${R} 0 0 0 ${40 - ex} ${ey}`} stroke={tone[0]} strokeWidth={1.2} fill="none" />
+        {leaves.map((l, i) => <Path key={`l${i}`} d={LEAF} fill={tone[0]} transform={`translate(${l.x} ${l.y}) rotate(${l.rot})`} />)}
+        {leaves.map((l, i) => <Path key={`r${i}`} d={LEAF} fill={tone[0]} transform={`translate(${40 - l.x} ${l.y}) rotate(${180 - l.rot})`} />)}
+        <Circle cx={20} cy={20} r={10} fill={tone[1]} />
       </Svg>
       <Text variant="xs" weight={800} color="#2A2A2A">{rank}</Text>
     </View>

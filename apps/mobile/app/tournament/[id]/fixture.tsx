@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
-import { Card, EmptyState, ErrorState, Pill, Skeleton, Text } from '@kv/ui';
+import { Card, EmptyState, ErrorState, Pill, Skeleton, Text, RankBadge } from '@kv/ui';
 import { Screen } from '../../../src/components/Screen';
 import { PlayHeader } from '../../../src/features/play/Header';
 import { gamesLabel, sideLabel, statusTone, type Category, type Match } from '../../../src/features/play/util';
@@ -32,19 +32,19 @@ export default function Fixture() {
       {!f.rounds?.length ? <EmptyState icon="trophy" title={t('tour.noFixture')} /> : null}
       {rr && f.table?.length ? (
         <Card style={{ gap: 6 }} testID="rr-table">
-          <View style={{ flexDirection: 'row' }}><Text variant="xs" weight={700} color={colors.muted} style={{ width: 24 }}>#</Text><Text variant="xs" weight={700} color={colors.muted} style={{ flex: 1 }}>{t('tour.team')}</Text>
+          <View style={{ flexDirection: 'row' }}><Text variant="xs" weight={700} color={colors.muted} style={{ width: 50 }}>#</Text><Text variant="xs" weight={700} color={colors.muted} style={{ flex: 1 }}>{t('tour.team')}</Text>
             {['P', 'W', 'GD', 'PD'].map((h) => <Text key={h} variant="xs" weight={700} color={colors.muted} style={{ width: 34, textAlign: 'right' }}>{h}</Text>)}</View>
           {f.table.map((r) => (
-            <View key={r.entryId} style={{ flexDirection: 'row', alignItems: 'center' }}><Text weight={800} style={{ width: 24 }}>{r.rank}</Text><Text style={{ flex: 1 }} numberOfLines={1}>{r.label}</Text>
+            <View key={r.entryId} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, borderTopWidth: 1, borderTopColor: colors.hairline }}><View style={{ width: 44 }}><RankBadge rank={r.rank} /></View><Text style={{ flex: 1 }} numberOfLines={1}>{r.label}</Text>
               {[r.played, r.wins, r.gameDiff, r.pointDiff].map((v, i) => <Text key={i} variant="sm" style={{ width: 34, textAlign: 'right' }}>{v}</Text>)}</View>))}
         </Card>
       ) : null}
       {rr ? (f.rounds ?? []).map((r) => (
-        <View key={r.roundNo} style={{ gap: 8 }}><Text weight={800}>{r.name}</Text>{(r.matches ?? []).map((m) => <MatchBox key={m.id} m={m} w="100%" />)}</View>
+        <View key={r.roundNo} style={{ gap: 8 }}><Text size={16} weight={800}>{r.name}</Text>{(r.matches ?? []).map((m) => <MatchBox key={m.id} m={m} w="100%" />)}</View>
       )) : (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} testID="bracket" contentContainerStyle={{ gap: 14, paddingRight: 16 }}>
           {(f.rounds ?? []).map((r) => (
-            <View key={r.roundNo} style={{ gap: 10, justifyContent: 'space-around' }}><Text weight={800}>{r.name}</Text>{(r.matches ?? []).map((m) => <MatchBox key={m.id} m={m} />)}</View>))}
+            <View key={r.roundNo} style={{ gap: 10, justifyContent: 'space-around' }}><Text size={16} weight={800}>{r.name}</Text>{(r.matches ?? []).map((m) => <MatchBox key={m.id} m={m} />)}</View>))}
         </ScrollView>
       )}
     </Screen>
