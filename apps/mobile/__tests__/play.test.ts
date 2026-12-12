@@ -94,3 +94,10 @@ it('friend scorer needs the userId from the lookup', () => {
   const b = { sportCode: 'BADMINTON', category: 'SINGLES' as const, format: 'BEST_OF_3' as const, pointsPerGame: 21 as const, deuce: true, fun: true, scorerMode: 'USER' as const, picks: [{ sideNo: 2 as const, playerId: 'p', label: 'P' }] };
   expect(buildCreate({ ...b, scorer: { sideNo: 1, label: 'S', userId: 'u9' } }).body?.scorerUserId).toBe('u9'); expect(buildCreate(b).error).toBe('scorer');
 });
+
+import { canScoreMatch } from '../src/features/play/util';
+it('either player on a self-scored ready match can start and score', () => {
+  const m = (o: object) => ({ status: 'SCHEDULED', ready: true, scorer: { mode: 'SELF' }, me: { sideNo: 2 }, ...o }) as never;
+  expect(canScoreMatch(m({}))).toBe(true); expect(primaryAction(m({}))).toBe('START'); expect(primaryAction(m({ status: 'LIVE' }))).toBe('SCORE');
+  expect(canScoreMatch(m({ ready: false }))).toBe(false); expect(canScoreMatch(m({ scorer: { mode: 'USER' } }))).toBe(false); expect(canScoreMatch(m({ me: {} }))).toBe(false);
+});

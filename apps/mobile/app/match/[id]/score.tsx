@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useMutation } from '@tanstack/react-query';
+import { unwrap } from '@kv/api-client';
+import { api } from '../../../src/lib/api';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
@@ -9,7 +12,7 @@ import { BottomSheet, Button, Card, Chip, ErrorState, Field, SegmentedControl, S
 import { Screen } from '../../../src/components/Screen';
 import { PlayHeader } from '../../../src/features/play/Header';
 import { CourtGrid, MomentBanner, ScoreHeader } from '../../../src/features/play/PlayParts';
-import { bareBody, momentBanner, rallyBody, RESULTS, SHOTS, sideName, type RallyResult } from '../../../src/features/play/util';
+import { canScoreMatch, scoringModeOf, bareBody, momentBanner, rallyBody, RESULTS, SHOTS, sideName, type RallyResult } from '../../../src/features/play/util';
 import { useMatch, useMatchAction, useMatchLive } from '../../../src/api/matches';
 import { PlayerPicker } from '../../../src/features/play/PlayParts';
 import { eligibleScorers } from '../../../src/features/play/util';
@@ -21,9 +24,9 @@ import { errorCode } from '../../../src/lib/api';
 export default function ScorerPad() {
   const { t } = useTranslation(); const { id } = useLocalSearchParams<{ id: string }>();
   const mq = useMatch(id); const lq = useMatchLive(id); const act = useMatchAction(id);
-  const meId = useMe().data?.id; const sc = useScorerActions(id); const [handOpen, setHandOpen] = useState(false);
+  const meId = useMe().data?.id; const sc = useScorerActions(id); const [handOpen, setHandOpen] = useState(false); const [detailedLocal, setDetailedLocal] = useState(false); const patchMode = useMutation({ mutationFn: async () => unwrap(await api.PATCH('/matches/{id}', { params: { path: { id } }, body: { scoringMode: 'DETAILED' } as never })) });
   const [hitter, setHitter] = useState<string | undefined>(); const [detail, setDetail] = useState<string | null>(null); const [submitOpen, setSubmitOpen] = useState(false);
-  const m = mq.data; const live = lq.data; const sess = usePlaySession(m?.sessionId ?? undefined); const err = (e: unknown) => toast(errorMessage(errorCode(e), t), 'error');
+  const m = mq.data; const live = lq.data; const sess = usePlaySession(m?.sessionId ?? undefined); const quickMode = scoringModeOf(m) === 'QUICK' && !detailedLocal; const err = (e: unknown) => toast(errorMessage(errorCode(e), t), 'error');
   const players = (m?.slots ?? []).filter((s) => s.playerId);
   const busy = act.rally.isPending || act.undo.isPending;
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -39,15 +42,17 @@ export default function ScorerPad() {
       {!m.ready ? <Text variant="sm" color={colors.muted}>{t('play.waiting')}</Text> : null}
     </Screen>);
 
-  if (m.status === 'LIVE' && m.me && m.me.canScore === false) return (
+  if (m.status === 'LIVE' && m.me && !canScoreMatch(m)) return (
     <Screen><PlayHeader title={t('play.padTitle')} /><Card style={{ gap: 8 }} testID="not-scorer"><Text weight={800}>{t('ps.notScorer')}</Text><Button variant="secondary" title={t('play.watchLive')} onPress={() => router.replace(`/match/${id}/live` as never)} /></Card></Screen>);
   const record = (result: RallyResult) => {
     const b = rallyBody(m.slots, hitter, result, live?.serving ? { serverPlayerId: live.serving.serverPlayerId } : undefined); if (!b) return;
     act.rally.mutate(b, { onSuccess: (l) => { setHitter(undefined); setDetail(l.lastRally?.id ?? null); }, onError: err });
   };
-  const quick = (side: 1 | 2) => act.rally.mutate(bareBody(side), { onSuccess: (l) => { setHitter(undefined); setDetail(l.lastRally?.id ?? null); }, onError: err });
+  const quick1 = (side: 1 | 2) => act.rally.mutate(bareBody(side), { onSuccess: (l) => { setHitter(undefined); setDetail(quickMode ? null : (l.lastRally?.id ?? null)); }, onError: err });
   const undo = () => act.undo.mutate(1, { onSuccess: () => setDetail(null), onError: err });
   const startRepeat = () => { stop(); timer.current = setInterval(() => { if (!act.undo.isPending) act.undo.mutate(1, { onError: err }); }, 450); };
+  const quick = quickMode;
+  const switchDetailed = () => { setDetailedLocal(true); patchMode.mutate(undefined, { onSuccess: () => { void mq.refetch(); } }); };
   const last = live?.lastRally; const banner = momentBanner(live); const over = !!live?.matchOver;
   const patch = (b: Schemas['RallyPatch']) => { if (last?.id) act.editRally.mutate({ rallyId: last.id, body: b }, { onError: err }); };
 
@@ -67,6 +72,16 @@ export default function ScorerPad() {
       {live?.changeEnds ? <View accessibilityRole="alert" style={{ backgroundColor: colors.primarySoft, borderRadius: 12, padding: 10, alignItems: 'center' }}><Text weight={700} color={colors.primary}>{live.changeEnds === 'MID_DECIDER' ? t('play.changeMid') : t('play.changeEnds')}</Text></View> : null}
       {over ? <Card style={{ gap: 6 }}><Text weight={800}>{t('play.matchOver')}</Text><Text variant="sm" color={colors.muted}>{sideName(m.slots, (live?.winnerSide as 1 | 2) ?? 1)}</Text></Card> : (
         <>
+          {quick ? (
+            <View style={{ gap: 12 }} testID="quick-pad">
+              {([1, 2] as const).map((side) => (
+                <Pressable key={side} onPress={() => quick1(side)} disabled={busy} accessibilityRole="button" accessibilityLabel={t('play.pointFor', { name: sideName(m.slots, side) })} testID={`quick-${side}`}
+                  style={{ minHeight: 120, borderRadius: 20, backgroundColor: side === 1 ? colors.primary : colors.accent, alignItems: 'center', justifyContent: 'center', padding: 12, opacity: busy ? 0.6 : 1 }}>
+                  <Text size={22} weight={800} color="#fff" style={{ textAlign: 'center' }}>{t('play.pointFor', { name: sideName(m.slots, side) })}</Text>
+                </Pressable>))}
+              <Button variant="secondary" compact title={t('play.switchDetailed')} onPress={switchDetailed} testID="switch-detailed" />
+            </View>
+          ) : (<>
           <Text weight={800}>{t('play.lastHitter')}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} testID="hitters">
             {players.map((s) => <Chip key={s.playerId!} label={s.displayName || s.initials || '?'} active={hitter === s.playerId} onPress={() => setHitter(s.playerId!)} />)}
@@ -82,8 +97,9 @@ export default function ScorerPad() {
           </View>
           <Text variant="xs" weight={700} color={colors.muted}>{t('play.quick')}</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            {([1, 2] as const).map((s) => <Button key={s} flex compact variant="secondary" disabled={busy} title={t('play.pointFor', { name: sideName(m.slots, s) })} onPress={() => quick(s)} testID={`quick-${s}`} />)}
+            {([1, 2] as const).map((s) => <Button key={s} flex compact variant="secondary" disabled={busy} title={t('play.pointFor', { name: sideName(m.slots, s) })} onPress={() => quick1(s)} testID={`quick-${s}`} />)}
           </View>
+        </>)}
         </>
       )}
       {detail && last?.id === detail ? (

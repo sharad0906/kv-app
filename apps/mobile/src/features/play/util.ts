@@ -60,11 +60,13 @@ export function hoursLeft(deadlineAt?: string | null, now = Date.now()): number 
 }
 
 /** Which primary action the match hub shows for me. */
+/** A player on a self-scored match may start and score even when the server flag is missing. */
+export const canScoreMatch = (m: Match): boolean => !!m.me?.canScore || !!(m.me as { canStart?: boolean } | undefined)?.canStart || (m.scorer?.mode === 'SELF' && !!m.me?.sideNo && m.ready && (m.status === 'SCHEDULED' || m.status === 'LIVE'));
 export function primaryAction(m: Match): 'ACCEPT' | 'START' | 'SCORE' | 'SUBMIT' | 'CONFIRM' | 'WATCH' | 'NONE' {
   const me = m.me ?? {};
   if (m.status === 'SUBMITTED' && me.canConfirm) return 'CONFIRM';
-  if (m.status === 'SCHEDULED') { if (!m.ready) return me.needsMyAction ? 'ACCEPT' : 'NONE'; return me.canScore ? 'START' : 'NONE'; }
-  if (m.status === 'LIVE') return me.canScore ? 'SCORE' : 'WATCH';
+  if (m.status === 'SCHEDULED') { if (!m.ready) return me.needsMyAction ? 'ACCEPT' : 'NONE'; return (me as { canStart?: boolean }).canStart || canScoreMatch(m) ? 'START' : 'NONE'; }
+  if (m.status === 'LIVE') return canScoreMatch(m) ? 'SCORE' : 'WATCH';
   return 'NONE';
 }
 
@@ -84,14 +86,14 @@ export function playerIdFromQr(text: string): string | null {
 
 export type Pick1 = { sideNo: 1 | 2; playerId?: string; invitePhone?: string; inviteName?: string; label: string; userId?: string | null };
 /** Create body from the setup form. Returns the first problem key when incomplete. */
-export function buildCreate(f: { sportCode: string; category: Category; format: Schemas['MatchFormat']; pointsPerGame: 11 | 15 | 21; deuce: boolean; fun: boolean; locale?: 'en' | 'hi'; myPlayerId?: string; picks: Pick1[]; scorerMode: 'SELF' | 'USER'; scorer?: Pick1 }): { body?: Schemas['MatchCreate']; error?: 'players' | 'scorer' } {
+export function buildCreate(f: { sportCode: string; category: Category; format: Schemas['MatchFormat']; pointsPerGame: 11 | 15 | 21; deuce: boolean; fun: boolean; locale?: 'en' | 'hi'; myPlayerId?: string; picks: Pick1[]; scorerMode: 'SELF' | 'USER'; scorer?: Pick1; scoringMode?: ScoringMode }): { body?: Schemas['MatchCreate']; error?: 'players' | 'scorer' } {
   if (f.picks.length < otherSlots(f.category).length) return { error: 'players' };
   if (f.scorerMode === 'USER' && !f.scorer?.userId) return { error: 'scorer' };
-  return { body: {
+  return { body: ({
     sportCode: f.sportCode as never, category: f.category, format: f.format, pointsPerGame: f.pointsPerGame, deuce: f.deuce, funCommentary: f.fun, locale: f.locale, myPlayerId: f.myPlayerId,
     players: f.picks.map((p) => ({ sideNo: p.sideNo, ...(p.playerId ? { playerId: p.playerId } : { invitePhone: p.invitePhone, inviteName: p.inviteName }) })),
-    scorerMode: f.scorerMode, ...(f.scorerMode === 'USER' ? { scorerUserId: f.scorer!.userId! } : {}),
-  } };
+    scorerMode: f.scorerMode, scoringMode: f.scoringMode ?? defaultScoringMode(f.scorerMode), ...(f.scorerMode === 'USER' ? { scorerUserId: f.scorer!.userId! } : {}),
+  } as Schemas['MatchCreate']) };
 }
 
 export const inviteShareText = (url: string, who: string) => `${who} invited you to a match on Whistle-Up. Join and accept: ${url}`;
@@ -136,3 +138,10 @@ export const promotable = (s: Pick<PS, 'members' | 'followers'> | undefined) => 
 export function moveInQueue(ids: string[], id: string, dir: -1 | 1): string[] { const i = ids.indexOf(id); const j = i + dir; if (i < 0 || j < 0 || j >= ids.length) return ids; const a = [...ids]; [a[i], a[j]] = [a[j], a[i]]; return a; }
 export const queueable = (m: Match) => m.status === 'SCHEDULED' || m.status === 'LIVE';
 export const myInvite = (s: PS | undefined) => (s?.me?.memberStatus === 'INVITED' ? (s.me.memberRole === 'SCORER' ? 'SCORER' : 'MEMBER') : null);
+
+
+// ---- scoring mode (D-93) ----
+export type ScoringMode = 'QUICK' | 'DETAILED';
+/** Quick is the default for self-scored matches, Detailed when someone else scores. */
+export const defaultScoringMode = (scorerMode: 'SELF' | 'USER'): ScoringMode => (scorerMode === 'SELF' ? 'QUICK' : 'DETAILED');
+export const scoringModeOf = (m?: { scoringMode?: string | null; scorer?: { mode?: string } }): ScoringMode => ((m?.scoringMode as ScoringMode | undefined) ?? defaultScoringMode(m?.scorer?.mode === 'USER' ? 'USER' : 'SELF'));

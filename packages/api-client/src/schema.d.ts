@@ -9254,7 +9254,10 @@ export interface components {
                 sideNo?: number | null;
                 isCreator?: boolean;
                 isScorer?: boolean;
+                /** @description LIVE only: may post rallies */
                 canScore?: boolean;
+                /** @description SCHEDULED, ready, and I may score (self-scored: any participant or the creator; user-scored: the assigned scorer only) */
+                canStart?: boolean;
                 canSubmit?: boolean;
                 canConfirm?: boolean;
                 canNominateScorer?: boolean;

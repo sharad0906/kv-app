@@ -1260,7 +1260,13 @@
     "h2hPts": "Points {{a}}-{{b}}",
     "lookupHint": "Enter the scorer's mobile number. They must have a Whistle-Up account.",
     "lookupFind": "Find person",
-    "lookupNone": "No account found for this number."
+    "lookupNone": "No account found for this number.",
+    "scoringMode": "Scoring style",
+    "modeQuick": "Quick score",
+    "modeDetailed": "Detailed",
+    "modeQuickHint": "Two big buttons, one tap per point. No shots or commentary.",
+    "modeDetailedHint": "Last hitter, result, shot and landing zone. Live commentary.",
+    "switchDetailed": "Switch to detailed"
   },
   "tour": {
     "f_ALL": "All",
