@@ -76,7 +76,7 @@ export function MatchCard({ m, onPress }: { m: Match; onPress: () => void }) {
   return (
     <MatchScoreCard m={m} onPress={onPress} testID="match-card"
       headRight={<View testID="vis-badge" accessibilityLabel={t(`play.vis_${visibilityOf(m)}`)} style={{ justifyContent: 'center' }}><Icon name={visibilityIcon(visibilityOf(m))} size={14} color={colors.muted} /></View>}
-      footer={m.me?.needsMyAction ? <Text variant="sm" weight={700} color={colors.accent}>{m.status === 'SUBMITTED' ? t('play.confirm') : t('play.accept')}</Text> : null} />
+      hint={m.me?.needsMyAction ? (m.status === 'SUBMITTED' ? t('play.confirm') : t('play.accept')) : undefined} />
   );
 }
 

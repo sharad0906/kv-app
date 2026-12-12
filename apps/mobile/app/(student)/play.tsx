@@ -5,7 +5,6 @@ import { colors } from '@kv/theme';
 import { Card, Icon, Text, type IconName } from '@kv/ui';
 import { Screen } from '../../src/components/Screen';
 import { useLiveToWatch } from '../../src/api/matches';
-import { LiveNowStrip } from '../../src/features/home/PlayHome';
 import { useMyPlaySessions } from '../../src/api/playSessions';
 import { useMyContactRequests } from '../../src/api/selector';
 
@@ -16,14 +15,13 @@ export default function Play() {
     { key: 'start', icon: 'plus', title: t('play.startMatch'), sub: t('play.startSub'), href: '/match/new', primary: true },
     { key: 'session', icon: 'users', title: t('ps.start'), sub: t('ps.startSub'), href: '/play-session/new' },
     { key: 'tournaments', icon: 'trophy', title: t('play.tournaments'), sub: t('play.tournamentsSub'), href: '/match/tournaments' },
-    { key: 'live', icon: 'ball', title: t('play.liveNow'), sub: t('play.liveSub'), href: '/match/live-now', badge: n ? t('play.status.LIVE') : undefined },
+    { key: 'live', icon: 'ball', title: t('play.liveNow'), sub: t('play.liveSub'), href: '/match/live-now', badge: n ? `${n}` : undefined },
     ...(pend ? [{ key: 'contact', icon: 'users' as IconName, title: t('sel.title'), sub: t('sel.pending', { n: pend }), href: '/match/contact-requests', badge: `${pend}` }] : []),
     { key: 'mine', icon: 'calendar', title: t('play.myMatches'), sub: t('play.myMatchesSub'), href: '/match/mine' },
   ];
   return (
     <Screen>
       <Text variant="h1">{t('play.title')}</Text>
-      <LiveNowStrip items={live.items} />
       {rows.map((r) => (
         <Card key={r.key} onPress={() => router.push(r.href as never)} accessibilityLabel={r.title} testID={`play-${r.key}`}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 14, ...(r.primary ? { backgroundColor: colors.primary, borderColor: colors.primary } : {}) }}>

@@ -29,7 +29,7 @@ import { skillGain } from '../../src/features/home/sport';
 import { ratingTile } from '../../src/features/player/assessment';
 import { mapsUrl } from '../../src/features/sessions/util';
 import { errorCode } from '../../src/lib/api';
-import { sportLabel } from '../../src/lib/sport';
+import { sportLabel, sportText } from '../../src/lib/sport';
 
 /** S27 Student / parent home (US-HOME-01): hero, next session with countdown, stats, coaches, leaderboard, badges */
 export default function Home() {
@@ -46,7 +46,7 @@ export default function Home() {
   const up = useMySessions('UPCOMING', player?.id); const past = useMySessions('PAST', player?.id);
   const upItems = (up.data?.pages ?? []).flatMap((p) => p.items ?? []);
   // one carousel: next session first, then the rest of the upcoming ones (deduped)
-  const cards = [...(h?.nextSession?.session ? [h.nextSession] : []), ...upItems].filter((x, i, a) => a.findIndex((y) => y.session?.id === x.session?.id && y.player?.id === x.player?.id) === i).slice(0, 6);
+  const cards = [...(h?.nextSession?.session ? [h.nextSession] : []), ...upItems].filter((x, i, a) => a.findIndex((y) => y.session?.id === x.session?.id && y.player?.id === x.player?.id) === i).filter((x) => !own || !x.session?.sportCode || x.session.sportCode === own).slice(0, 6);
   const last = (past.data?.pages?.[0]?.items ?? [])[0]; const lastChip = last?.session?.startsAt && last.attendance === 'PRESENT' ? t('home.lastAttended', { title: last.session.title, day: dayLabel(istDate(last.session.startsAt)) }) : undefined;
   const enr = useMyEnrolments(); const myEnr = (enr.data ?? []).filter((e) => (e.status === 'ACTIVE' || e.status === 'UPCOMING' as never) && (!own || e.batch?.sportCode === own)); const e0 = myEnr[0];
   const firstRun = !q.isLoading && !up.isLoading && !enr.isLoading && cards.length === 0 && enrolled.length === 0 && !e0;
@@ -58,7 +58,7 @@ export default function Home() {
   const myLive = useMyMatches('LIVE'); const names = Object.fromEntries((allSports.data ?? []).map((x) => [x.code, x.name]));
   return (
     <Screen onRefresh={() => { void q.refetch(); void me.refetch(); void ps.refetch(); }} refreshing={q.isRefetching}>
-      <Hero name={me.data?.name?.split(' ')[0] ?? ''} unread={me.data?.unreadNotifications ?? 0} sub={view === 'TRAINING' && (s?.progressRank ?? s?.rank)?.rank ? t('home.heroRank', { n: (s.progressRank ?? s.rank)!.rank, label: (s.progressRank ?? s.rank)!.scopeLabel ?? '' }) : undefined} />
+      <Hero name={me.data?.name?.split(' ')[0] ?? ''} unread={me.data?.unreadNotifications ?? 0} sub={view === 'TRAINING' && (s?.progressRank ?? s?.rank)?.rank ? t('home.heroRank', { n: (s.progressRank ?? s.rank)!.rank, label: sportText((s.progressRank ?? s.rank)!.scopeLabel, t) }) : undefined} />
       <PlayerSwitcher />
       <ResumeScoringCard match={scoringNow([...(myLive.data?.pages ?? []).flatMap((p) => p.items ?? []), ...(me.data?.scorerTasks?.next ? [me.data.scorerTasks.next as never] : [])])} />
       <ScorerTaskCard tasks={me.data?.scorerTasks} />
@@ -74,6 +74,7 @@ export default function Home() {
               <Button compact variant="accent" title={t('home.payNow')} onPress={() => router.push({ pathname: '/pay/[ref]', params: { ref: e.id!, kind: 'enrolment', go: '1' } })} />
             </Card>
           ))}
+          {!cards.length && own && !firstRun && !up.isLoading ? <Text variant="sm" color={colors.muted} testID="no-sport-sessions">{t('home.noUpcomingSport', { sport: sportLabel(own, t) })}</Text> : null}
           {!cards.length && e0 && !firstRun ? <EnrolledNoSession title={e0.batch?.title ?? ''} sport={names[e0.batch?.sportCode ?? '']} schedule={scheduleLine(e0.batch?.schedule)} starts={startsOnLabel(e0.batch?.startDate)} next={nextSlotLabel(e0.batch?.schedule)} /> : null}
           {firstRun ? <FirstCoachHero title={t('home.firstTitle')} body={t('home.firstBody')} cta={t('home.find')} onCta={() => router.push('/discover')} /> : !cards.length ? null : (
             <SessionPager cards={cards} now={now} chip={lastChip} showPlayer={(me.data?.players?.length ?? 0) >= 2} sportName={(c) => allSports.data?.find((x) => x.code === c)?.name}
@@ -85,7 +86,7 @@ export default function Home() {
             <StatRow items={[
               { label: t('home.statAtt'), value: att?.held ? `${Math.round(((att.attended ?? 0) / att.held) * 100)}%` : '–', sub: att?.held ? t('home.statAttOf', { a: att.attended ?? 0, h: att.held }) : t('home.statAttSub'), icon: 'calendar', tone: colors.primary, ...(att?.held ? {} : { locked: unlock }) },
               { label: t('home.statRating'), value: rt.value, sub: skillGain(s?.latestAssessment?.scores) > 0 ? t('home.statRatingUp', { n: skillGain(s?.latestAssessment?.scores) }) : t('home.statRatingSub', { sport: sportLabel(sport, t) }), icon: 'badge', tone: colors.success, ...(rt.value === '–' ? { locked: unlock } : {}) },
-              { label: t('home.statRank', { state: me.data?.city?.state ?? '' }), value: (s?.progressRank ?? s?.rank)?.rank ? `#${(s.progressRank ?? s.rank)!.rank}` : '–', sub: (s?.progressRank ?? s?.rank) ? (s.progressRank ?? s.rank)!.segmentLabel ?? sport : t('home.noStat'), icon: 'trophy', tone: colors.accent, ...((s?.progressRank ?? s?.rank)?.rank ? {} : { locked: unlock }) },
+              { label: t('home.statRank', { state: me.data?.city?.state ?? '' }), value: (s?.progressRank ?? s?.rank)?.rank ? `#${(s.progressRank ?? s.rank)!.rank}` : '–', sub: (s?.progressRank ?? s?.rank) ? sportText((s.progressRank ?? s.rank)!.segmentLabel ?? sportLabel(sport, t), t) : t('home.noStat'), icon: 'trophy', tone: colors.accent, ...((s?.progressRank ?? s?.rank)?.rank ? {} : { locked: unlock }) },
             ]} />
           ) : null}
           {firstRun && h?.recommended?.length ? (<><SectionHead title={t('home.popular')} /><PopularBatches items={h.recommended} /></>) : null}

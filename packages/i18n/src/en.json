@@ -754,7 +754,8 @@
     "startsOn": "Starts on {{date}}",
     "nextSlot": "Next: {{when}}",
     "noUpcoming": "No upcoming sessions scheduled yet",
-    "unlock": "Unlocks after {{n}} sessions"
+    "unlock": "Unlocks after {{n}} sessions",
+    "noUpcomingSport": "No upcoming {{sport}} sessions"
   },
   "dash": {
     "morning": "Good morning",

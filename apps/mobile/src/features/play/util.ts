@@ -254,3 +254,6 @@ export function cardRows(m: Pick<Match, 'slots' | 'games' | 'gamesWon' | 'status
   const lead = (n: 1 | 2): boolean => (done && m.winnerSide ? m.winnerSide === n : n === 1 ? (c1 !== c2 ? c1 > c2 : g1 > g2) : (c1 !== c2 ? c2 > c1 : g2 > g1));
   return [{ name: sideName(m.slots, 1), games: games.map((g) => g.side1), gamesWon: g1, current: c1, lead: lead(1) }, { name: sideName(m.slots, 2), games: games.map((g) => g.side2), gamesWon: g2, current: c2, lead: lead(2) }];
 }
+
+/** 'Venue, City' for a card's own line; falls back to the court. */
+export const cardVenue = (m: { venueName?: string | null; cityName?: string | null; court?: string | null }): string => [m.venueName ?? m.court, m.cityName].filter(Boolean).join(', ');

@@ -13,7 +13,7 @@ import { usePlayerAssessments, usePlayerSport } from '../../api/players';
 import { deltaView, ratingTile, topSkill } from './assessment';
 import { errorCode } from '../../lib/api';
 import { dayLabel } from '../dashboard/util';
-import { sportLabel } from '../../lib/sport';
+import { sportLabel, sportText } from '../../lib/sport';
 
 /** S07 Player profile & skills (US-PLAYER-01). D-83: sport tabs come from enrolledSports (CC-14), never self-added; coach view shows the player's sports. */
 export function PlayerProfile({ player, coach, own, defaultSport }: { player: Pick<Schemas['Player'], 'id' | 'displayName' | 'avatarUrl' | 'sports' | 'city'> & { sports?: { sportCode?: string }[] }; coach?: boolean; own?: { student: boolean; player: boolean; played: string[] }; defaultSport?: string }) {
@@ -30,7 +30,7 @@ export function PlayerProfile({ player, coach, own, defaultSport }: { player: Pi
         <Avatar name={player.displayName ?? ''} uri={player.avatarUrl} size="lg" />
         <View style={{ flex: 1 }}>
           <Text size={18} weight={800} color="#fff" testID="player-name">{player.displayName}</Text>
-          <Text variant="xs" color="#B6C3DA">{[[...sports.map((x) => x.sportCode), ...(own?.played ?? [])].filter((c, i, a) => c && a.indexOf(c) === i).join(' · '), player.city?.name].filter(Boolean).join(' · ')}</Text>
+          <Text variant="xs" color="#B6C3DA">{[[...sports.map((x) => x.sportCode), ...(own?.played ?? [])].filter((c, i, a) => c && a.indexOf(c) === i).map((c) => sportLabel(c, t)).join(' · '), player.city?.name].filter(Boolean).join(' · ')}</Text>
           {s?.currentCoach ? <Text variant="xs" weight={600} color="#fff" style={{ marginTop: 4 }}>{t('player.coach', { name: s.currentCoach.displayName })}</Text> : null}
         </View>
       </Card>
@@ -46,7 +46,7 @@ export function PlayerProfile({ player, coach, own, defaultSport }: { player: Pi
           <Text variant="h2" testID="progress-head">{t('play.progressTitle')}</Text>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <View style={{ flex: 1 }}><StatTile label={t('player.rating', { sport: sportLabel(sport, t) })} value={rt.value} sub={rt.sub === 'prov' ? t('player.provisional') : rt.sub === 'pending' ? t('player.ratingPending') : undefined} /></View>
-            <View style={{ flex: 1 }}><StatTile label={(s?.progressRank ?? s?.rank) ? `${(s.progressRank ?? s.rank)!.scopeLabel} · ${sport}` : t('player.rank')} value={(s?.progressRank ?? s?.rank) ? `#${(s.progressRank ?? s.rank)!.rank}` : '–'} sub={(s?.progressRank ?? s?.rank)?.segmentLabel} /></View>
+            <View style={{ flex: 1 }}><StatTile label={(s?.progressRank ?? s?.rank) ? `${sportText((s.progressRank ?? s.rank)!.scopeLabel, t)} · ${sportLabel(sport, t)}` : t('player.rank')} value={(s?.progressRank ?? s?.rank) ? `#${(s.progressRank ?? s.rank)!.rank}` : '–'} sub={(s?.progressRank ?? s?.rank)?.segmentLabel} /></View>
             <View style={{ flex: 1 }}><StatTile label={t('player.attendance')} value={`${s?.attendanceThisMonth?.attended ?? 0}/${s?.attendanceThisMonth?.held ?? 0}`} sub={t('player.thisMonth')} /></View>
           </View>
           {rt.sub === 'pending' ? <Text variant="xs" color={colors.muted} testID="rating-pending">{t('player.pendingBody', { n: (rt as { attended?: number }).attended ?? 0, a: (rt as { hasAssessment?: boolean }).hasAssessment ? t('common.done') : t('player.noAssessment') })}</Text> : null}

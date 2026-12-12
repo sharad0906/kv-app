@@ -69,7 +69,13 @@ test('J7 Sneha: every My matches card on Home shows a date', async ({ browser })
   expect(await p.locator('body').innerText()).not.toMatch(/\b(BADMINTON|VOLLEYBALL|CRICKET|FOOTBALL|TENNIS|TABLE_TENNIS)\b/); // sport names, never codes
   await p.locator('body').evaluate(() => window.scrollTo(0, 0));
   const first = p.getByTestId('match-card').first(); await first.scrollIntoViewIfNeeded(); await p.screenshot({ path: 'shots/after/p2-home-mymatches.png' });
-  await p.getByText('Training', { exact: true }).click(); await p.waitForTimeout(1200); await p.evaluate(() => window.scrollTo(0, 0)); expect(await p.locator('body').innerText()).not.toMatch(/\b(BADMINTON|VOLLEYBALL|CRICKET|FOOTBALL|TENNIS)\b/); await p.screenshot({ path: 'shots/after/p2-home-training.png' });
+  await p.getByText('Training', { exact: true }).click(); await p.waitForTimeout(1200);
+  // Training follows the selected sport chip: only that sport's sessions, or a plain 'No upcoming X sessions'
+  const up = await call(t, 'GET', '/me/sessions?tab=UPCOMING&limit=50'); const sessions: any[] = up.items ?? [];
+  for (const chip of ['Volleyball', 'Cricket']) { const c = p.getByText(chip, { exact: true }); if (!(await c.count())) continue; await c.first().click(); await p.waitForTimeout(1000);
+    const n = sessions.filter((x) => (x.session?.sportCode ?? '').toLowerCase() === chip.toLowerCase()).length;
+    await expect(p.getByTestId('no-sport-sessions')).toHaveCount(n ? 0 : 1); if (!n) await expect(p.getByText(`No upcoming ${chip} sessions`)).toBeVisible(); }
+  await p.getByText('Volleyball', { exact: true }).first().click().catch(() => null); await p.waitForTimeout(800); await p.evaluate(() => window.scrollTo(0, 0)); expect(await p.locator('body').innerText()).not.toMatch(/\b(BADMINTON|VOLLEYBALL|CRICKET|FOOTBALL|TENNIS)\b/); await p.screenshot({ path: 'shots/after/p2-home-training.png' });
 });
 
 test('J7 Sneha: Live now leaves out my matches, resume card, Play hints', async ({ browser }) => {
@@ -83,6 +89,7 @@ test('J7 Sneha: Live now leaves out my matches, resume card, Play hints', async 
   const strip = p.getByTestId('live-strip'); if (await strip.count()) expect(await strip.first().innerText()).not.toContain('Sneha');
   // my live matches sit at the top of My matches with the Live badge
   const cards = p.getByTestId('match-card'); if (live.length) await expect(cards.first()).toContainText(/live/i);
+  const hs = new Set<number>(); for (const c of await p.getByTestId('match-card').all()) hs.add(Math.round((await c.boundingBox())!.height)); for (const c of await p.getByTestId('live-card').all()) hs.add(Math.round((await c.boundingBox())!.height)); expect([...hs]).toEqual([176]); // same height everywhere
   const lc = p.getByTestId('live-card'); if (await lc.count()) {
     await expect(lc.first().getByTestId('live-pill')).toContainText('LIVE'); await expect(lc.first().getByTestId('match-context')).not.toBeEmpty(); expect(await lc.first().getByTestId('match-row').count()).toBe(2);
     const bw = (await lc.first().boundingBox())!.width; expect(bw).toBeGreaterThan(390 * 0.78); expect(bw).toBeLessThan(390 * 0.9); // ~85% wide, the next card peeks
@@ -90,6 +97,7 @@ test('J7 Sneha: Live now leaves out my matches, resume card, Play hints', async 
   await p.screenshot({ path: 'shots/after/p2-home-live.png' });
   await p.goto('/play'); await p.waitForTimeout(1500);
   await expect(p.getByText('Casual matches with friends, no fixtures')).toBeVisible(); await expect(p.getByText('Brackets and a champion')).toBeVisible();
-  if (await p.getByTestId('live-strip').count()) await expect(p.getByTestId('live-card').first()).toBeVisible();
+  await expect(p.getByTestId('live-strip')).toHaveCount(0); // Play keeps only the Live now row, with a count badge
+  const lr = await call(t, 'GET', '/matches/live?limit=20'); if ((lr.items ?? []).length) await expect(p.getByTestId('play-live')).toContainText(/\d/);
   await p.screenshot({ path: 'shots/after/p2-play.png' });
 });

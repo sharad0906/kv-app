@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
 import { render, screen } from '@testing-library/react-native';
 import i18n from 'i18next';
-import { sportLabel, titleCaseCode } from '../src/lib/sport';
+import { sportLabel, sportText, titleCaseCode } from '../src/lib/sport';
 import { SportChips } from '../src/features/persona/Views';
 import { MatchScoreCard } from '../src/features/play/MatchScoreCard';
 
@@ -18,6 +18,9 @@ it('sportLabel gives names, never raw codes (en and hi)', async () => {
   expect(titleCaseCode('PICKLEBALL')).toBe('Pickleball');
   await i18n.changeLanguage('hi'); expect(sportLabel('BADMINTON', t)).not.toMatch(/[A-Z_]{4,}/); expect(sportLabel('TABLE_TENNIS', t)).not.toContain('_'); await i18n.changeLanguage('en');
 });
+it('sportText cleans codes inside API strings', () => {
+  expect(sportText('Kerala · VOLLEYBALL', t)).toBe('Kerala · Volleyball'); expect(sportText('Women U-23 · TABLE_TENNIS', t)).toBe('Women U-23 · Table tennis'); expect(sportText('LIVE now', t)).toBe('LIVE now'); expect(sportText(undefined, t)).toBe('');
+});
 it('rendered chips never show an UPPER_SNAKE sport code', async () => {
   await render(<SportChips codes={['TABLE_TENNIS', 'BADMINTON']} onPick={() => undefined} />);
   expect(screen.queryAllByText(/\b[A-Z]{3,}(_[A-Z]+)*\b/)).toHaveLength(0); expect(screen.getByText('Table tennis')).toBeTruthy();
@@ -26,7 +29,7 @@ it('rendered chips never show an UPPER_SNAKE sport code', async () => {
 });
 it('no source renders a raw sport code as text', () => {
   const bad: string[] = [];
-  const RAW = [/\{[\w.?!]*[sS]portCode\}\s*(<\/|·|\{)/, /\$\{[\w.?!]*[sS]portCode\}`/, /label=\{[\w.?!]*sportCode( \?\? '')?\}/, /\{ sport \}\)/, /\{ sport: sport \?\? '' \}/];
+  const RAW = [/scopeLabel\}? ·? \$\{sport\}/, /\.segmentLabel \?\? sport\b/, /\.scopeLabel \?\? ''/, /\{[\w.?!]*[sS]portCode\}\s*(<\/|·|\{)/, /\$\{[\w.?!]*[sS]portCode\}`/, /label=\{[\w.?!]*sportCode( \?\? '')?\}/, /\{ sport \}\)/, /\{ sport: sport \?\? '' \}/];
   for (const f of files) for (const [i, line] of readFileSync(f, 'utf8').split('\n').entries()) {
     if (/key=\{|keyExtractor|params|query|sportCode=|accessibilityLabel/.test(line) && !/<Text/.test(line)) continue;
     if (RAW.some((r) => r.test(line)) && !/sportLabel/.test(line)) bad.push(`${f.split('/mobile/')[1]}:${i + 1}`);

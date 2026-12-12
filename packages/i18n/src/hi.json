@@ -754,7 +754,8 @@
     "startsOn": "{{date}} से शुरू",
     "nextSlot": "अगला: {{when}}",
     "noUpcoming": "अभी कोई आगामी सेशन तय नहीं",
-    "unlock": "{{n}} सेशन के बाद खुलेगा"
+    "unlock": "{{n}} सेशन के बाद खुलेगा",
+    "noUpcomingSport": "कोई आगामी {{sport}} सत्र नहीं"
   },
   "dash": {
     "morning": "सुप्रभात",
