@@ -10,6 +10,7 @@ import { feeLabel } from '../discover/format';
 import { greetingPart } from '../dashboard/util';
 import { mapsUrl, whenLabel } from '../sessions/util';
 import { sportGlyph } from './sport';
+import { sportLabel } from '../../lib/sport';
 
 /** Re-render every 30 s so countdowns stay fresh. */
 export const useNow = (ms = 30000) => { const [n, setN] = useState(Date.now()); useEffect(() => { const i = setInterval(() => setN(Date.now()), ms); return () => clearInterval(i); }, [ms]); return n; };
@@ -83,7 +84,7 @@ export function RecoCarousel({ items }: { items: Schemas['CoachCard'][] }) {
           <Card style={{ width: 200, gap: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Avatar name={c.displayName ?? ''} uri={c.photoUrl} />
-              <View style={{ flex: 1 }}><Text weight={700} numberOfLines={1}>{c.displayName}</Text><Text variant="label" color={colors.muted} numberOfLines={1}>{c.sportCode}{c.distanceKm != null ? ` · ${t('disc.km', { n: c.distanceKm })}` : ''}</Text></View>
+              <View style={{ flex: 1 }}><Text weight={700} numberOfLines={1}>{c.displayName}</Text><Text variant="label" color={colors.muted} numberOfLines={1}>{sportLabel(c.sportCode, t)}{c.distanceKm != null ? ` · ${t('disc.km', { n: c.distanceKm })}` : ''}</Text></View>
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               {c.ratingAvg != null ? <Text variant="sm" weight={700} color={colors.accent}>★ {c.ratingAvg.toFixed(1)}</Text> : null}
@@ -174,13 +175,14 @@ export function Steps({ items }: { items: { title: string; body: string }[] }) {
 
 /** Popular batches: derived from recommended coaches' open batches */
 export function PopularBatches({ items }: { items: Schemas['CoachCard'][] }) {
+  const { t } = useTranslation();
   return (
     <View style={{ gap: 8 }} testID="popular-batches">
       {items.filter((c) => c.availabilityLine).slice(0, 3).map((c) => (
         <Pressable key={c.coachId} onPress={() => router.push(`/coaches/${c.coachId}`)} accessibilityRole="button" accessibilityLabel={`${c.displayName}. ${c.availabilityLine}`}>
           <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Avatar name={c.displayName ?? ''} uri={c.photoUrl} />
-            <View style={{ flex: 1 }}><Text weight={700} numberOfLines={1}>{c.availabilityLine}</Text><Text variant="xs" color={colors.muted} numberOfLines={1}>{c.displayName} · {c.sportCode}</Text></View>
+            <View style={{ flex: 1 }}><Text weight={700} numberOfLines={1}>{c.availabilityLine}</Text><Text variant="xs" color={colors.muted} numberOfLines={1}>{c.displayName} · {sportLabel(c.sportCode, t)}</Text></View>
             <Text weight={800} color={colors.muted}>›</Text>
           </Card>
         </Pressable>

@@ -8,6 +8,7 @@ import type { Schemas } from '@kv/api-client';
 import { useAcademyBatches, useAcademyInvites, useAcademyStudents, useAcademyVenues, useAcademyEarnings, useCreateAcademy, useInviteCoach, useMyAcademy, useRemoveCoach, thisMonthIst, validPhone } from '../../api/academy';
 import { useMe } from '../../api/hooks';
 import { errorCode } from '../../lib/api';
+import { sportLabel } from '../../lib/sport';
 
 /** Shared academy data: loads the academy (or a create form when the owner has none yet) */
 export function useAcademyView() {
@@ -84,7 +85,7 @@ export function AcademyLists({ academyId }: { academyId: string }) {
   return (
     <>
       {block(t('acad.venues'), v.data?.length ?? 0, v.isLoading, (v.data ?? []).map((x) => ({ k: x.id ?? x.name ?? '', a: x.name ?? '', b: x.address })), 'academy-venues')}
-      {block(t('acad.batches'), b.data?.items?.length ?? 0, b.isLoading, (b.data?.items ?? []).map((x) => ({ k: x.id ?? '', a: x.title ?? '', b: `${x.sportCode ?? ''} · ${formatINR(x.feePaise ?? 0)}` })), 'academy-batches')}
+      {block(t('acad.batches'), b.data?.items?.length ?? 0, b.isLoading, (b.data?.items ?? []).map((x) => ({ k: x.id ?? '', a: x.title ?? '', b: `${sportLabel(x.sportCode, t)} · ${formatINR(x.feePaise ?? 0)}` })), 'academy-batches')}
       {block(t('acad.students'), st.data?.items?.length ?? 0, st.isLoading, (st.data?.items ?? []).map((x) => ({ k: x.enrolmentId ?? '', a: x.batchTitle ?? '', b: `${x.coachName ?? ''} · ${x.enrolmentStatus ?? ''}` })), 'academy-students')}
       {block(t('acad.pending'), inv.data?.length ?? 0, inv.isLoading, (inv.data ?? []).map((x) => ({ k: x.id ?? '', a: x.phone ?? '', b: x.status })), 'academy-invites')}
     </>

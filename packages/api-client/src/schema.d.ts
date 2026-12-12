@@ -9384,6 +9384,10 @@ export interface components {
             /** @description e.g. QF, Final, Round 1 */
             roundName?: string | null;
             sessionName?: string | null;
+            /** @description tournament venue, else the play session venue */
+            venueName?: string | null;
+            /** @description tournament city, else the organiser city */
+            cityName?: string | null;
             /** Format: uuid */
             sessionId?: string | null;
             queuePos?: number | null;

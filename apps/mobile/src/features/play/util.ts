@@ -230,3 +230,27 @@ export function liveRows(m: Pick<Match, 'slots' | 'games' | 'gamesWon'>): [LiveC
   const lead1 = c1 !== c2 ? c1 > c2 : g1 > g2; const lead2 = c1 !== c2 ? c2 > c1 : g2 > g1;
   return [{ name: sideName(m.slots, 1), gamesWon: g1, current: c1, lead: lead1 }, { name: sideName(m.slots, 2), gamesWon: g2, current: c2, lead: lead2 }];
 }
+
+// ---- unified scorecard card (live, upcoming, finished) ----
+export type CardRow = { name: string; games: number[]; gamesWon: number; current: number; lead: boolean };
+export type CardModel = { context: string; meta: string; rows: [CardRow, CardRow]; showScore: boolean };
+/** Date part for any status: 'Today 3:41 PM' / 'Mon 14 Dec \u00b7 7:00 PM' / 'Created ...' / 'Played 12 Dec'. */
+export function cardWhen(m: When, labels: WhenLabels & { today: string }, now = new Date()): string {
+  const near = (iso: string) => { const d = new Date(iso); return d.toDateString() === now.toDateString() ? `${labels.today} ${hm(d)}` : dayTime(d); };
+  if (m.status === 'LIVE') { const iso = m.startedAt ?? m.createdAt; return iso ? near(iso) : ''; }
+  if (m.status === 'SCHEDULED' && m.scheduledAt) return near(m.scheduledAt);
+  return matchWhen(m, labels);
+}
+/** 'Today 3:41 PM | Best of 3 \u00b7 21 | Venue, City' for any card (missing parts are left out). */
+export function cardMeta(m: When & { format?: string; pointsPerGame?: number | null; court?: string | null; venueName?: string | null; cityName?: string | null }, labels: WhenLabels & { today: string }, fmt?: string, now = new Date()): string {
+  const f = [fmt ?? (m.format ? FORMAT_WORDS[m.format] : ''), m.pointsPerGame ? `${m.pointsPerGame}` : ''].filter(Boolean).join(' \u00b7 ');
+  const where = [m.venueName ?? m.court, m.cityName].filter(Boolean).join(', ');
+  return [cardWhen(m, labels, now), f, where].filter(Boolean).join(' | ');
+}
+/** Rows with scores; finished matches mark the winner, live ones the side ahead. SCHEDULED shows no score. */
+export function cardRows(m: Pick<Match, 'slots' | 'games' | 'gamesWon' | 'status'> & { winnerSide?: number | null }): [CardRow, CardRow] {
+  const games = m.games ?? []; const last = games[games.length - 1]; const c1 = last?.side1 ?? 0; const c2 = last?.side2 ?? 0; const g1 = m.gamesWon?.side1 ?? 0; const g2 = m.gamesWon?.side2 ?? 0;
+  const done = m.status !== 'LIVE' && m.status !== 'SCHEDULED';
+  const lead = (n: 1 | 2): boolean => (done && m.winnerSide ? m.winnerSide === n : n === 1 ? (c1 !== c2 ? c1 > c2 : g1 > g2) : (c1 !== c2 ? c2 > c1 : g2 > g1));
+  return [{ name: sideName(m.slots, 1), games: games.map((g) => g.side1), gamesWon: g1, current: c1, lead: lead(1) }, { name: sideName(m.slots, 2), games: games.map((g) => g.side2), gamesWon: g2, current: c2, lead: lead(2) }];
+}

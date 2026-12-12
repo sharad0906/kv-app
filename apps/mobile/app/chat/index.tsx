@@ -8,6 +8,7 @@ import { Screen } from '../../src/components/Screen';
 import { useThreads } from '../../src/api/chat';
 import { errorCode } from '../../src/lib/api';
 import { istDate, istTimeLabel, todayIst } from '../../src/lib/time';
+import { sportLabel } from '../../src/lib/sport';
 
 /** S25 chat list (US-CHAT-01) */
 export default function ChatList() {
@@ -23,7 +24,7 @@ export default function ChatList() {
           <Card style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
             <Avatar name={th.counterpart?.name ?? ''} uri={th.counterpart?.avatarUrl ?? undefined} />
             <View style={{ flex: 1 }}>
-              <Text weight={th.unread ? 800 : 700}>{th.counterpart?.name}{th.sportCode ? ` · ${th.sportCode}` : ''}</Text>
+              <Text weight={th.unread ? 800 : 700}>{th.counterpart?.name}{th.sportCode ? ` · ${sportLabel(th.sportCode, t)}` : ''}</Text>
               <Text variant="sm" color={colors.muted} numberOfLines={1}>{th.lastMessage ?? ''}</Text>
             </View>
             <View style={{ alignItems: 'flex-end', gap: 4 }}>

@@ -1412,5 +1412,17 @@
     "topPlayers": "Top {{sport}} players",
     "resumeScoring": "You're scoring",
     "resume": "Resume"
+  },
+  "sportNames": {
+    "CRICKET": "Cricket",
+    "FOOTBALL": "Football",
+    "BADMINTON": "Badminton",
+    "VOLLEYBALL": "Volleyball",
+    "TENNIS": "Tennis",
+    "TABLE_TENNIS": "Table tennis",
+    "BASKETBALL": "Basketball",
+    "PICKLEBALL": "Pickleball",
+    "SWIMMING": "Swimming",
+    "ATHLETICS": "Athletics"
   }
 }

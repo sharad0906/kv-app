@@ -10,6 +10,7 @@ import { useAddCredential, useDeleteCredential } from '../../api/coach';
 import { errorCode } from '../../lib/api';
 import { pickDocument, uploadFile, validateFile, type PickedFile } from '../../lib/upload';
 import { ChipRow, Label, WizardShell } from './Shell';
+import { sportLabel } from '../../lib/sport';
 
 export const CRED_TYPES = ['NIS', 'SAI', 'FEDERATION_LICENCE', 'PLAYING_CERTIFICATE', 'FIRST_AID', 'POLICE_VERIFICATION', 'OTHER'] as const;
 
@@ -43,7 +44,7 @@ export function StepCredentials({ self }: { self: Schemas['CoachSelf'] }) {
       {(self.credentials ?? []).map((c) => (
         <Card key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <View style={{ flex: 1, gap: 4 }}>
-            <Text weight={700}>{t(`coach.credType.${c.type}`)}{c.sportCode ? ` · ${c.sportCode}` : ''}</Text>
+            <Text weight={700}>{t(`coach.credType.${c.type}`)}{c.sportCode ? ` · ${sportLabel(c.sportCode, t)}` : ''}</Text>
             <Text variant="xs" color={colors.muted}>{[c.issuer, c.year].filter(Boolean).join(' · ')}</Text>
             {c.verified ? <Pill tone="green" label={t('coach.payout.verified')} /> : null}
           </View>

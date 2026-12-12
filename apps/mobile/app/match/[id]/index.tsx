@@ -14,6 +14,7 @@ import { useCommentary, useMatch, useMatchAction } from '../../../src/api/matche
 import { useScorerActions } from '../../../src/api/playSessions';
 import { useActivePlayer } from '../../../src/store/player';
 import { errorCode } from '../../../src/lib/api';
+import { sportLabel } from '../../../src/lib/sport';
 
 /** Match hub + summary: setup status, accept/start/score/confirm actions, then the final summary with commentary */
 export default function MatchHub() {
@@ -37,7 +38,7 @@ export default function MatchHub() {
       footer={main ? <Button flex title={main.title} loading={act.start.isPending || act.accept.isPending} onPress={main.go} testID="hub-primary" /> : startBlocked(m) ? <Button flex title={t('play.start')} disabled onPress={() => undefined} testID="hub-start-disabled" /> : undefined}>
       <PlayHeader title={t('play.summary')} right={<View style={{ flexDirection: 'row', gap: 6 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }} testID="vis-pill"><Icon name={visibilityIcon(visibilityOf(m))} size={14} color={colors.primary} /><Pill label={t(`play.vis_${visibilityOf(m)}`)} tone="blue" /></View><Pill label={t(`play.status.${m.status}`)} tone={statusTone(m.status)} /></View>} />
       <ScoreHeader slots={m.slots} gamesWon={m.gamesWon} games={m.games} score={m.games?.length ? { side1: m.games[m.games.length - 1].side1, side2: m.games[m.games.length - 1].side2 } : undefined} testID="hub-score" />
-      <Text variant="sm" color={colors.muted}>{m.sportCode} · {t(`play.${m.category}`)} · {t(`play.${m.format}`)} · {m.pointsPerGame}{m.deuce ? ' · deuce' : ''}{m.court ? ` · ${t('play.court')} ${m.court}` : ''}</Text>
+      <Text variant="sm" color={colors.muted}>{sportLabel(m.sportCode, t)} · {t(`play.${m.category}`)} · {t(`play.${m.format}`)} · {m.pointsPerGame}{m.deuce ? ' · deuce' : ''}{m.court ? ` · ${t('play.court')} ${m.court}` : ''}</Text>
       {m.me?.isCreator && (m.status === 'SCHEDULED' || m.status === 'LIVE') ? (
         <View style={{ gap: 6 }} testID="visibility-edit">
           <Text variant="sm" weight={700}>{t('play.visibility')}</Text>

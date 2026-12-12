@@ -52,7 +52,7 @@ for (const [name, phone] of [['student-only', '9000000004'], ['player-only', '90
     const training = me.personas?.student, playing = me.personas?.player;
     await expect(p.getByText('Playing', { exact: true })).toHaveCount(training && playing ? 1 : 0);
     if (training && !playing) await expect(p.getByText(/Find your first coach/i)).toHaveCount((me.enrolments ?? me.enrolledSports ?? me.sportCodes ?? []).length ? 0 : 1);
-    if (playing) { await p.goto('/match/mine'); await p.waitForTimeout(1500); const cards = await p.getByTestId('match-card').count(); if (cards) expect(await p.getByTestId('match-when').count()).toBe(cards); /* a date on every card */ await p.goto('/home'); await p.waitForTimeout(1200); }
+    if (playing) { await p.goto('/match/mine'); await p.waitForTimeout(1500); const cards = await p.getByTestId('match-card').count(); if (cards) expect(await p.getByTestId('match-card').getByTestId('match-when').count()).toBe(cards); /* a date on every card */ await p.goto('/home'); await p.waitForTimeout(1200); }
     await p.getByRole('tab', { name: /Profile/i }).click(); await p.waitForTimeout(1200); await expect(p.getByText(/Something went wrong/)).toHaveCount(0);
     await p.getByRole('tab', { name: /Rankings/i }).click(); await p.waitForTimeout(1500); await expect(p.getByText(/Something went wrong/)).toHaveCount(0);
     expect(await p.locator('body').innerText()).toMatch(/Rank/i);
@@ -63,10 +63,13 @@ test('J7 Sneha: every My matches card on Home shows a date', async ({ browser })
   const t = await tk('9000000001'); const p = await mobilePage(browser, t, '/home');
   await p.getByText('Playing', { exact: true }).click().catch(() => null); await p.waitForTimeout(1500);
   const cards = await p.getByTestId('match-card').count(); expect(cards).toBeGreaterThan(0);
-  expect(await p.getByTestId('match-when').count()).toBe(cards);
-  for (const txt of await p.getByTestId('match-when').allInnerTexts()) expect(txt).toMatch(/\d{1,2} [A-Z][a-z]{2}|started \d/);
+  expect(await p.getByTestId('match-card').getByTestId('match-when').count()).toBe(cards);
+  for (const txt of await p.getByTestId('match-card').getByTestId('match-when').allInnerTexts()) expect(txt).toMatch(/Today|\d{1,2} [A-Z][a-z]{2}/);
+  expect(await p.getByTestId('match-card').getByTestId('status-pill').count() + await p.getByTestId('match-card').getByTestId('live-pill').count()).toBe(cards); // an icon pill on every card
+  expect(await p.locator('body').innerText()).not.toMatch(/\b(BADMINTON|VOLLEYBALL|CRICKET|FOOTBALL|TENNIS|TABLE_TENNIS)\b/); // sport names, never codes
   await p.locator('body').evaluate(() => window.scrollTo(0, 0));
   const first = p.getByTestId('match-card').first(); await first.scrollIntoViewIfNeeded(); await p.screenshot({ path: 'shots/after/p2-home-mymatches.png' });
+  await p.getByText('Training', { exact: true }).click(); await p.waitForTimeout(1200); await p.evaluate(() => window.scrollTo(0, 0)); expect(await p.locator('body').innerText()).not.toMatch(/\b(BADMINTON|VOLLEYBALL|CRICKET|FOOTBALL|TENNIS)\b/); await p.screenshot({ path: 'shots/after/p2-home-training.png' });
 });
 
 test('J7 Sneha: Live now leaves out my matches, resume card, Play hints', async ({ browser }) => {
@@ -79,9 +82,9 @@ test('J7 Sneha: Live now leaves out my matches, resume card, Play hints', async 
   // none of my own live matches in the Live now strip
   const strip = p.getByTestId('live-strip'); if (await strip.count()) expect(await strip.first().innerText()).not.toContain('Sneha');
   // my live matches sit at the top of My matches with the Live badge
-  const cards = p.getByTestId('match-card'); if (live.length) await expect(cards.first()).toContainText('Live');
+  const cards = p.getByTestId('match-card'); if (live.length) await expect(cards.first()).toContainText(/live/i);
   const lc = p.getByTestId('live-card'); if (await lc.count()) {
-    await expect(lc.first().getByTestId('live-pill')).toContainText('LIVE'); await expect(lc.first().getByTestId('live-context')).not.toBeEmpty(); expect(await lc.first().getByTestId('live-row').count()).toBe(2);
+    await expect(lc.first().getByTestId('live-pill')).toContainText('LIVE'); await expect(lc.first().getByTestId('match-context')).not.toBeEmpty(); expect(await lc.first().getByTestId('match-row').count()).toBe(2);
     const bw = (await lc.first().boundingBox())!.width; expect(bw).toBeGreaterThan(390 * 0.78); expect(bw).toBeLessThan(390 * 0.9); // ~85% wide, the next card peeks
   }
   await p.screenshot({ path: 'shots/after/p2-home-live.png' });

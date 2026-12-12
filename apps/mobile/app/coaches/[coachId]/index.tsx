@@ -12,6 +12,7 @@ import { Screen } from '../../../src/components/Screen';
 import { useCoachPublic, useCoachReviews, usePublicBatches, useToggleFavourite } from '../../../src/api/discovery';
 import { enrolTarget, feeUnitKey, seatsTone } from '../../../src/features/discover/coachProfile';
 import { errorCode } from '../../../src/lib/api';
+import { sportLabel } from '../../../src/lib/sport';
 
 /** S04 Coach profile (US-DISC-02/03) */
 export default function CoachProfile() {
@@ -53,7 +54,7 @@ export default function CoachProfile() {
       </Card>
       {(c.sports?.length ?? 0) > 1 ? (
         <View style={{ flexDirection: 'row', gap: 8 }} accessibilityRole="tablist">
-          {c.sports!.map((x) => <Pressable key={x.sportCode} onPress={() => setSport(x.sportCode)} accessibilityRole="tab" accessibilityState={{ selected: x.sportCode === s?.sportCode }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 22, backgroundColor: x.sportCode === s?.sportCode ? colors.primary : colors.card, borderWidth: 1, borderColor: colors.border }}><Text weight={600} color={x.sportCode === s?.sportCode ? '#fff' : colors.ink}>{x.sportCode}</Text></Pressable>)}
+          {c.sports!.map((x) => <Pressable key={x.sportCode} onPress={() => setSport(x.sportCode)} accessibilityRole="tab" accessibilityState={{ selected: x.sportCode === s?.sportCode }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 22, backgroundColor: x.sportCode === s?.sportCode ? colors.primary : colors.card, borderWidth: 1, borderColor: colors.border }}><Text weight={600} color={x.sportCode === s?.sportCode ? '#fff' : colors.ink}>{sportLabel(x.sportCode, t)}</Text></Pressable>)}
         </View>
       ) : null}
       <View style={{ flexDirection: 'row', gap: 10 }}>

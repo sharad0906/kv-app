@@ -10,6 +10,7 @@ import { errorCode } from '../../src/lib/api';
 import { Screen } from '../../src/components/Screen';
 import { PlayHeader } from '../../src/features/play/Header';
 import { PlayerSection } from '../../src/features/play/PlayerSection';
+import { sportLabel } from '../../src/lib/sport';
 
 /** Another player's public profile: Player section and head-to-head vs me. Progress stays private (D-80). */
 export default function PublicPlayer() {
@@ -17,7 +18,7 @@ export default function PublicPlayer() {
   return (
     <Screen>
       <PlayHeader title={name ?? t('play.playerTitle')} />
-      <Text variant="sm">{sport}</Text>
+      <Text variant="sm">{sportLabel(sport, t)}</Text>
       {userId && userId !== me.data?.id ? <Button compact variant={following ? 'secondary' : 'primary'} title={following ? t('play.following') : t('play.follow')} loading={follow.isPending} onPress={() => follow.mutate(!following, { onError: (e) => toast(errorMessage(errorCode(e), t), 'error') })} testID="follow-player" /> : null}
       <PlayerSection playerId={id} sportCode={sport} other />
     </Screen>

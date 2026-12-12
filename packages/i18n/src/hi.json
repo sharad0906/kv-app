@@ -1412,5 +1412,17 @@
     "topPlayers": "शीर्ष {{sport}} खिलाड़ी",
     "resumeScoring": "आप स्कोर कर रहे हैं",
     "resume": "जारी रखें"
+  },
+  "sportNames": {
+    "CRICKET": "क्रिकेट",
+    "FOOTBALL": "फुटबॉल",
+    "BADMINTON": "बैडमिंटन",
+    "VOLLEYBALL": "वॉलीबॉल",
+    "TENNIS": "टेनिस",
+    "TABLE_TENNIS": "टेबल टेनिस",
+    "BASKETBALL": "बास्केटबॉल",
+    "PICKLEBALL": "पिकलबॉल",
+    "SWIMMING": "तैराकी",
+    "ATHLETICS": "एथलेटिक्स"
   }
 }

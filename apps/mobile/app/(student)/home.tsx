@@ -29,6 +29,7 @@ import { skillGain } from '../../src/features/home/sport';
 import { ratingTile } from '../../src/features/player/assessment';
 import { mapsUrl } from '../../src/features/sessions/util';
 import { errorCode } from '../../src/lib/api';
+import { sportLabel } from '../../src/lib/sport';
 
 /** S27 Student / parent home (US-HOME-01): hero, next session with countdown, stats, coaches, leaderboard, badges */
 export default function Home() {
@@ -83,7 +84,7 @@ export default function Home() {
           {sport ? (
             <StatRow items={[
               { label: t('home.statAtt'), value: att?.held ? `${Math.round(((att.attended ?? 0) / att.held) * 100)}%` : '–', sub: att?.held ? t('home.statAttOf', { a: att.attended ?? 0, h: att.held }) : t('home.statAttSub'), icon: 'calendar', tone: colors.primary, ...(att?.held ? {} : { locked: unlock }) },
-              { label: t('home.statRating'), value: rt.value, sub: skillGain(s?.latestAssessment?.scores) > 0 ? t('home.statRatingUp', { n: skillGain(s?.latestAssessment?.scores) }) : t('home.statRatingSub', { sport }), icon: 'badge', tone: colors.success, ...(rt.value === '–' ? { locked: unlock } : {}) },
+              { label: t('home.statRating'), value: rt.value, sub: skillGain(s?.latestAssessment?.scores) > 0 ? t('home.statRatingUp', { n: skillGain(s?.latestAssessment?.scores) }) : t('home.statRatingSub', { sport: sportLabel(sport, t) }), icon: 'badge', tone: colors.success, ...(rt.value === '–' ? { locked: unlock } : {}) },
               { label: t('home.statRank', { state: me.data?.city?.state ?? '' }), value: (s?.progressRank ?? s?.rank)?.rank ? `#${(s.progressRank ?? s.rank)!.rank}` : '–', sub: (s?.progressRank ?? s?.rank) ? (s.progressRank ?? s.rank)!.segmentLabel ?? sport : t('home.noStat'), icon: 'trophy', tone: colors.accent, ...((s?.progressRank ?? s?.rank)?.rank ? {} : { locked: unlock }) },
             ]} />
           ) : null}
@@ -91,7 +92,7 @@ export default function Home() {
           {firstRun ? (<><SectionHead title={t('home.how')} /><Steps items={[{ title: t('home.how1'), body: t('home.how1b') }, { title: t('home.how2'), body: t('home.how2b') }, { title: t('home.how3'), body: t('home.how3b') }]} /></>) : null}
           {sport ? (
             <>
-              <SectionHead title={t('home.topIn', { sport })} action={t('home.seeAll')} onAction={() => router.push('/rankings')} />
+              <SectionHead title={t('home.topIn', { sport: sportLabel(sport, t) })} action={t('home.seeAll')} onAction={() => router.push('/rankings')} />
               <SegmentedControl value={scope} onChange={setScope} options={[{ value: 'CITY', label: me.data?.city?.name ?? t('home.city') }, { value: 'STATE', label: me.data?.city?.state ?? t('home.state') }]} />
               {board.isLoading ? <Skeleton height={140} round={16} /> : rows.length ? <BoardTeaser rows={rows} me={board.data?.pages?.[0]?.me} /> : <Text variant="sm" color={colors.muted}>{t('home.noBoard')}</Text>}
             </>

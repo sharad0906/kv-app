@@ -12,6 +12,7 @@ import { MatchCard } from '../play/PlayParts';
 import { awaitingMe, showRatingTile, sortMatches } from '../play/util';
 import { SportChips } from './Views';
 import type { Schemas } from '@kv/api-client';
+import { sportLabel } from '../../lib/sport';
 
 /** Playing view: matches only. Everything here comes from played sports, never from training. */
 export function PlayingHome({ me, playerId, sport, sports, onSport }: { me?: Schemas['Me']; playerId?: string; sport?: string; sports: string[]; onSport: (c: string) => void }) {
@@ -32,7 +33,7 @@ export function PlayingHome({ me, playerId, sport, sports, onSport }: { me?: Sch
       </View>
       <ContactRequestCard count={contact.data?.length ?? 0} />
       {recent.length ? (<><SectionHead title={t('play.myMatches')} action={t('play.seeAll')} onAction={() => router.push('/match/mine')} />{recent.map((m) => <MatchCard key={m.id} m={m} onPress={() => router.push(`/match/${m.id}` as never)} />)}</>) : null}
-      {rows.length ? (<><SectionHead title={t('persona.topPlayers', { sport: sport ?? '' })} action={t('home.seeAll')} onAction={() => router.push('/rankings')} /><BoardTeaser rows={rows} me={board.data?.pages?.[0]?.me} /></>) : null}
+      {rows.length ? (<><SectionHead title={t('persona.topPlayers', { sport: sportLabel(sport, t) })} action={t('home.seeAll')} onAction={() => router.push('/rankings')} /><BoardTeaser rows={rows} me={board.data?.pages?.[0]?.me} /></>) : null}
     </View>
   );
 }

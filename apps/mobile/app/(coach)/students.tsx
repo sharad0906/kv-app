@@ -12,6 +12,7 @@ import { useCoachSelf } from '../../src/api/coach';
 import { renewalTone } from '../../src/features/dashboard/util';
 import { istDate } from '../../src/lib/time';
 import { errorCode } from '../../src/lib/api';
+import { sportLabel } from '../../src/lib/sport';
 
 const STATUSES = ['ALL', 'ACTIVE', 'RENEWAL_DUE', 'LAPSED', 'TRIAL'] as const;
 
@@ -41,7 +42,7 @@ export default function Students() {
         </ScrollView>
         {sports.length > 1 || (batches.data?.length ?? 0) > 1 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-            {sports.length > 1 ? sports.map((s) => <Chip key={s.sportCode} label={s.sportCode ?? ''} active={f.sportCode === s.sportCode} onPress={() => setF({ ...f, sportCode: f.sportCode === s.sportCode ? undefined : s.sportCode })} />) : null}
+            {sports.length > 1 ? sports.map((s) => <Chip key={s.sportCode} label={sportLabel(s.sportCode, t)} active={f.sportCode === s.sportCode} onPress={() => setF({ ...f, sportCode: f.sportCode === s.sportCode ? undefined : s.sportCode })} />) : null}
             {(batches.data ?? []).map((b) => <Chip key={b.id} label={b.title} active={f.batchId === b.id} onPress={() => setF({ ...f, batchId: f.batchId === b.id ? undefined : b.id })} />)}
           </ScrollView>
         ) : null}

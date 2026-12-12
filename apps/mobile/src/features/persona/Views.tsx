@@ -6,6 +6,7 @@ import { Button, Card, Chip, Pill, SegmentedControl, Text } from '@kv/ui';
 import type { Schemas } from '@kv/api-client';
 import { gamesLabel, sideName } from '../play/util';
 import type { View as HomeView } from './persona';
+import { sportLabel } from '../../lib/sport';
 
 /** "Training | Playing" switch, only for people who are both. */
 export const ViewSwitch = ({ value, onChange }: { value: HomeView; onChange: (v: HomeView) => void }) => {
@@ -15,8 +16,8 @@ export const ViewSwitch = ({ value, onChange }: { value: HomeView; onChange: (v:
 
 /** Sport chips for one view; shown only when there is a choice. */
 export function SportChips({ codes, active, onPick, names }: { codes: string[]; active?: string; onPick: (c: string) => void; names?: Record<string, string> }) {
-  if (codes.length < 2) return null;
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} testID="sport-chips">{codes.map((c) => <Chip key={c} label={names?.[c] ?? c} active={c === active} onPress={() => onPick(c)} />)}</View>;
+  const { t } = useTranslation(); if (codes.length < 2) return null;
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} testID="sport-chips">{codes.map((c) => <Chip key={c} label={names?.[c] ?? sportLabel(c, t)} active={c === active} onPress={() => onPick(c)} />)}</View>;
 }
 
 /** Scoring is a task, not a persona: a card when I am scoring or nominated to score. */

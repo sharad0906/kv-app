@@ -16,6 +16,7 @@ import { useMe } from '../../src/api/hooks';
 import { attendanceBar, changeLabel, dayLabel, greetingPart } from '../../src/features/dashboard/util';
 import { istDate, istTimeLabel, todayIst } from '../../src/lib/time';
 import { errorCode } from '../../src/lib/api';
+import { sportLabel } from '../../src/lib/sport';
 
 const Tile = ({ label, value, tone }: { label: string; value: string; tone?: string }) => <Card style={{ flex: 1, padding: 12, gap: 2 }}><Text variant="label" weight={600} color={colors.muted}>{label}</Text><Text size={20} weight={800} color={tone}>{value}</Text></Card>;
 
@@ -38,7 +39,7 @@ export default function Dashboard() {
         </View>
         <View><Text variant="xs" weight={600} color="#DCE6F8">{t(`dash.${greetingPart()}`)}</Text><Text size={28} weight={800} color="#fff" testID="dash-greeting">{d?.greetingName ?? me.data?.name?.split(' ')[0] ?? ''}</Text></View>
       </GradientBox>
-      {sports.length > 1 ? <View style={{ flexDirection: 'row', gap: 8 }}>{sports.map((s) => <Chip key={s.sportCode} label={s.sportCode ?? ''} active={(sport ?? d?.sportCode) === s.sportCode} onPress={() => setSport(s.sportCode)} />)}</View> : null}
+      {sports.length > 1 ? <View style={{ flexDirection: 'row', gap: 8 }}>{sports.map((s) => <Chip key={s.sportCode} label={sportLabel(s.sportCode, t)} active={(sport ?? d?.sportCode) === s.sportCode} onPress={() => setSport(s.sportCode)} />)}</View> : null}
       <InvitesCard />
       {q.isLoading ? <><Skeleton height={120} round={20} /><Skeleton height={64} round={16} /><Skeleton height={140} round={16} /></> : unverified ? <>{statusCard}{start}</> : q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : (
         <>

@@ -1,44 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { Button, Card, Pill, Text } from '@kv/ui';
 import type { Schemas } from '@kv/api-client';
-import { gamesLabel, hoursLeft, liveContext, liveMeta, liveRows, sideName, type Match } from '../play/util';
+import { gamesLabel, hoursLeft, sideName, type Match } from '../play/util';
+import { MatchScoreCard } from '../play/MatchScoreCard';
 
-/** Red dot that pulses; still when the user prefers reduced motion. */
-function LiveDot() {
-  const [reduce, setReduce] = useState(false); const o = useRef(new Animated.Value(1)).current;
-  useEffect(() => { void AccessibilityInfo.isReduceMotionEnabled?.().then(setReduce).catch(() => undefined); }, []);
-  useEffect(() => {
-    if (reduce) { o.setValue(1); return undefined; }
-    const loop = Animated.loop(Animated.sequence([Animated.timing(o, { toValue: 0.25, duration: 700, useNativeDriver: true }), Animated.timing(o, { toValue: 1, duration: 700, useNativeDriver: true })]));
-    loop.start(); return () => loop.stop();
-  }, [reduce, o]);
-  return <Animated.View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#fff', opacity: o }} testID="live-dot" />;
-}
-
-/** Scorecard-style live card: context + LIVE pill, meta line, one row per side. */
-export function LiveCard({ m, width }: { m: Match; width: number }) {
-  const { t } = useTranslation(); const rows = liveRows(m); const ctx = liveContext(m as never, t('play.friendly'));
-  const meta = liveMeta(m as never, new Date(), t('play.today'), t(`play.${m.format}`));
-  return (
-    <Card onPress={() => router.push(`/match/${m.id}/live` as never)} accessibilityLabel={`${rows[0].name} ${t('play.vs')} ${rows[1].name}`} style={{ width, gap: 10 }} testID="live-card">
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-        <Text weight={800} style={{ flex: 1 }} numberOfLines={1} testID="live-context">{ctx}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.danger, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }} testID="live-pill"><LiveDot /><Text variant="xs" weight={800} color="#fff">{t('play.livePill')}</Text></View>
-      </View>
-      {meta ? <Text variant="xs" color={colors.muted} numberOfLines={1} testID="live-meta">{meta}</Text> : null}
-      {rows.map((r, i) => (
-        <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} testID="live-row">
-          <Text weight={r.lead ? 800 : 500} style={{ flex: 1 }} numberOfLines={1}>{r.name}</Text>
-          <Text variant="sm" color={colors.muted}>{r.gamesWon}</Text>
-          <Text size={20} weight={r.lead ? 800 : 500} style={{ minWidth: 32, textAlign: 'right' }}>{r.current}</Text>
-        </View>))}
-    </Card>
-  );
-}
+/** Live card: the shared scorecard with the live testID. */
+export const LiveCard = ({ m, width }: { m: Match; width: number }) => <MatchScoreCard m={m} width={width} testID="live-card" onPress={() => router.push(`/match/${m.id}/live` as never)} />;
 
 /** "Live now" carousel: wide cards (~85% of the screen) with the next one peeking; hidden when none. */
 export function LiveNowStrip({ items }: { items: Match[] }) {

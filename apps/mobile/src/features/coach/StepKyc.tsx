@@ -12,6 +12,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { API_URL, DEV_TOOLS } from '../../lib/config';
 import { errorCode } from '../../lib/api';
 import { WizardShell, Label } from './Shell';
+import { sportLabel } from '../../lib/sport';
 
 export const IFSC_RE = /^[A-Z]{4}0[A-Z0-9]{6}$/;
 export const UPI_RE = /^[\w.\-]{2,}@[A-Za-z]{2,}$/;
@@ -86,7 +87,7 @@ export function StepKyc({ self }: { self: Schemas['CoachSelf'] }) {
         const codes = missing[s.sportCode!] ?? s.missingForSubmission ?? [];
         return (
           <Card key={s.sportCode} style={{ gap: 6 }}>
-            <Text weight={700}>{s.sportCode}</Text>
+            <Text weight={700}>{sportLabel(s.sportCode, t)}</Text>
             {codes.length ? codes.map((c) => <Text key={c} variant="xs" color={colors.danger}>• {t(`coach.missing.${c}`, { defaultValue: c })}</Text>) : <Label>{s.status === 'SUBMITTED' || s.status === 'VERIFIED' ? t('coach.submitted') : t('coach.ready')}</Label>}
           </Card>
         );

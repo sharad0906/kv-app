@@ -3,9 +3,10 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import type { Schemas } from '@kv/api-client';
+import { MatchScoreCard } from './MatchScoreCard';
 import { Avatar, BottomSheet, Button, Card, Chip, Field, Icon, Pill, SegmentedControl, Skeleton, Text } from '@kv/ui';
 import { lookupUserByPhone, useMatchPlayerSearch, useRecentOpponents } from '../../api/matches';
-import { visibilityIcon, visibilityOf, classifyQuery, matchContext, matchWhen, COLS, gamesLabel, isMoment, phone10, playerIdFromQr, ROWS, sideName, statusTone, validPhone, type Match, type Pick1 } from './util';
+import { visibilityIcon, visibilityOf, classifyQuery, COLS, gamesLabel, isMoment, phone10, playerIdFromQr, ROWS, sideName, statusTone, validPhone, type Match, type Pick1 } from './util';
 
 /** Big two-sided score with server marker and per-game history. */
 export function ScoreHeader({ slots, score, gamesWon, games, serving, gameNo, testID }: { slots?: Match['slots']; score?: { side1?: number; side2?: number }; gamesWon?: { side1?: number; side2?: number }; games?: Schemas['MatchGameScore'][]; serving?: Schemas['MatchLive']['serving']; gameNo?: number; testID?: string }) {
@@ -71,20 +72,11 @@ export const LangSwitch = ({ value, onChange }: { value: 'en' | 'hi'; onChange: 
 };
 
 export function MatchCard({ m, onPress }: { m: Match; onPress: () => void }) {
-  const { t } = useTranslation(); const live = m.status === 'LIVE';
-  const score = live || m.status !== 'SCHEDULED' ? (m.games ?? []).map((g) => `${g.side1}-${g.side2}`).join('  ') : '';
+  const { t } = useTranslation();
   return (
-    <Card onPress={onPress} style={{ gap: 6 }} accessibilityLabel={`${sideName(m.slots, 1)} ${t('play.vs')} ${sideName(m.slots, 2)}`} testID="match-card">
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text variant="sm" color={colors.muted}>{m.sportCode} · {t(`play.${m.category}`)}</Text>
-        <View style={{ flexDirection: 'row', gap: 6 }}><View testID="vis-badge" accessibilityLabel={t(`play.vis_${visibilityOf(m)}`)} style={{ justifyContent: 'center' }}><Icon name={visibilityIcon(visibilityOf(m))} size={16} color={colors.muted} /></View><Pill label={t(`play.status.${m.status}`)} tone={statusTone(m.status)} /></View>
-      </View>
-      <Text weight={700}>{sideName(m.slots, 1)} {t('play.vs')} {sideName(m.slots, 2)}</Text>
-      {matchContext(m) ? <Text variant="sm" weight={700} color={colors.primary} testID="match-context">{matchContext(m)}</Text> : null}
-      {matchWhen(m, { played: t('play.played'), created: t('play.created'), liveStarted: t('play.liveStarted') }) ? <Text variant="sm" color={colors.muted} testID="match-when">{matchWhen(m, { played: t('play.played'), created: t('play.created'), liveStarted: t('play.liveStarted') })}</Text> : null}
-      {score ? <Text variant="sm" color={colors.muted}>{score}</Text> : null}
-      {m.me?.needsMyAction ? <Text variant="sm" weight={700} color={colors.accent}>{m.status === 'SUBMITTED' ? t('play.confirm') : t('play.accept')}</Text> : null}
-    </Card>
+    <MatchScoreCard m={m} onPress={onPress} testID="match-card"
+      headRight={<View testID="vis-badge" accessibilityLabel={t(`play.vis_${visibilityOf(m)}`)} style={{ justifyContent: 'center' }}><Icon name={visibilityIcon(visibilityOf(m))} size={14} color={colors.muted} /></View>}
+      footer={m.me?.needsMyAction ? <Text variant="sm" weight={700} color={colors.accent}>{m.status === 'SUBMITTED' ? t('play.confirm') : t('play.accept')}</Text> : null} />
   );
 }
 
