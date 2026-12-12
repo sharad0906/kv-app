@@ -6,7 +6,7 @@ import RoleScreen from '../app/onboarding/role';
 import Sports from '../app/onboarding/sports';
 
 const mockPush = jest.fn(); const mockReplace = jest.fn();
-jest.mock('expo-router', () => ({ router: { push: (...a: unknown[]) => mockPush(...a), replace: (...a: unknown[]) => mockReplace(...a) } }));
+jest.mock('expo-router', () => ({ useLocalSearchParams: () => ({}), router: { push: (...a: unknown[]) => mockPush(...a), replace: (...a: unknown[]) => mockReplace(...a) } }));
 jest.mock('../src/api/hooks', () => ({
   useMe: () => ({ data: { city: { id: 'c1', name: 'Kochi' } } }), useCities: () => ({ data: [] }),
   useSports: () => ({ isLoading: false, isError: false, isRefetching: false, refetch: jest.fn(), data: [
@@ -15,6 +15,7 @@ jest.mock('../src/api/hooks', () => ({
     { code: 'ARCHERY', name: 'Archery', abbr: 'AR', color: '#111111', enabled: true, cityCoachCount: 2, availableInCity: false, skills: [] }] }),
   useSaveSports: () => ({ mutateAsync: jest.fn(), isPending: false }), useRequestSport: () => ({ mutateAsync: jest.fn(), isPending: false }),
 }));
+jest.mock('../src/api/family', () => ({ usePlayers: () => ({ data: [] }), useAddPlayerSports: () => ({ mutateAsync: jest.fn(), isPending: false }) }));
 
 test('dob parsing and age', () => {
   expect(parseDob('02/12/2000')).toBe('2000-12-02'); expect(parseDob('31/02/2000')).toBeNull(); expect(parseDob('2/12/2000')).toBeNull();

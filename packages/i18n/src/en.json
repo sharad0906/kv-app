@@ -131,7 +131,8 @@
     "CONFLICT": "That changed in the meantime. Refresh and try again.",
     "INTERNAL": "Something went wrong. Please try again.",
     "NETWORK": "No connection. Check your internet and retry.",
-    "UNKNOWN": "Something went wrong. Please try again."
+    "UNKNOWN": "Something went wrong. Please try again.",
+    "SPORT_IN_USE": "You have an active batch or trial in this sport"
   },
   "coach": {
     "stepOf": "Step {{n}} of 5",
@@ -874,7 +875,12 @@
     "by": "by {{name}}",
     "noAssessmentYet": "No assessment yet. Your coach assesses skills once a month.",
     "history": "Assessment history",
-    "open": "Open profile"
+    "open": "Open profile",
+    "editSports": "Edit sports",
+    "removeSport": "Remove {{sport}}",
+    "removeTitle": "Remove {{sport}}?",
+    "removeBody": "Your history and assessments are kept. You can add the sport again later.",
+    "removeConfirm": "Remove sport"
   },
   "rank": {
     "title": "Rankings",

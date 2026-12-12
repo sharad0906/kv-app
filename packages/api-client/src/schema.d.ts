@@ -360,7 +360,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Replace selected sports (S02) */
+        /** Add selected sports (S02); additive since CC-12, also adds them to the caller's own player */
         put: {
             parameters: {
                 query?: never;
@@ -387,6 +387,45 @@ export interface paths {
         };
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/sports/{sportCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sportCode: components["parameters"]["sportCode"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a sport from the caller's own player (history kept). 409 SPORT_IN_USE with an active enrolment or upcoming trial */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    sportCode: components["parameters"]["sportCode"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Removed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                409: components["responses"]["Problem"];
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -1157,7 +1196,29 @@ export interface paths {
             };
         };
         post?: never;
-        delete?: never;
+        /** Remove a sport from a player (history kept). 409 SPORT_IN_USE with an active enrolment or upcoming trial */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    playerId: components["parameters"]["playerId"];
+                    sportCode: components["parameters"]["sportCode"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Removed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                409: components["responses"]["Problem"];
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -5388,7 +5449,7 @@ export interface components {
             }[];
         };
         /** @enum {string} */
-        ErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "RATE_LIMITED" | "OTP_INVALID" | "OTP_EXPIRED" | "AGE_UNDER_18" | "KYC_REQUIRED" | "CONSENT_REQUIRED" | "COACH_NOT_VERIFIED" | "POLICE_VERIFICATION_REQUIRED" | "MAX_SPORTS_REACHED" | "MAX_CHILDREN_REACHED" | "SEAT_UNAVAILABLE" | "NOT_ELIGIBLE_AGE" | "NOT_ELIGIBLE_GENDER" | "TRIAL_ALREADY_USED" | "SLOT_UNAVAILABLE" | "SLOT_OVERLAP" | "HOLD_EXPIRED" | "ALREADY_ENROLLED" | "ATTENDANCE_WINDOW_CLOSED" | "QR_EXPIRED" | "ASSESSMENT_INCOMPLETE" | "REVIEW_NOT_ELIGIBLE" | "REVIEW_EDIT_WINDOW_CLOSED" | "PAYMENT_FAILED" | "REFUND_NOT_ALLOWED" | "ACTIVE_BATCHES_EXIST" | "CONFLICT" | "INTERNAL";
+        ErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "RATE_LIMITED" | "OTP_INVALID" | "OTP_EXPIRED" | "AGE_UNDER_18" | "KYC_REQUIRED" | "CONSENT_REQUIRED" | "COACH_NOT_VERIFIED" | "POLICE_VERIFICATION_REQUIRED" | "MAX_SPORTS_REACHED" | "MAX_CHILDREN_REACHED" | "SEAT_UNAVAILABLE" | "NOT_ELIGIBLE_AGE" | "NOT_ELIGIBLE_GENDER" | "TRIAL_ALREADY_USED" | "SLOT_UNAVAILABLE" | "SLOT_OVERLAP" | "HOLD_EXPIRED" | "ALREADY_ENROLLED" | "ATTENDANCE_WINDOW_CLOSED" | "QR_EXPIRED" | "ASSESSMENT_INCOMPLETE" | "REVIEW_NOT_ELIGIBLE" | "REVIEW_EDIT_WINDOW_CLOSED" | "PAYMENT_FAILED" | "REFUND_NOT_ALLOWED" | "ACTIVE_BATCHES_EXIST" | "SPORT_IN_USE" | "CONFLICT" | "INTERNAL";
         /**
          * @description Code from seed/sports.json (extensible; validate against /sports, not this example list)
          * @example CRICKET
