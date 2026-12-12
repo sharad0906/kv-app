@@ -1,0 +1,74 @@
+import { bareBody, buildCreate, classifyQuery, gamesLabel, hoursLeft, inviteShareText, mergeFeed, momentBanner, otherSlots, playerIdFromQr, pointWinnerFor, primaryAction, rallyBody, sideName, validPhone } from '../src/features/play/util';
+
+const slots = [
+  { sideNo: 1, slotNo: 1, playerId: 'a', displayName: 'Asha', status: 'ACCEPTED', parentApproval: 'NOT_REQUIRED' },
+  { sideNo: 2, slotNo: 1, playerId: 'b', displayName: 'Ravi', status: 'ACCEPTED', parentApproval: 'NOT_REQUIRED' },
+] as never;
+
+describe('rally entry', () => {
+  it('derives the point winner from result and hitter', () => {
+    expect(pointWinnerFor('WINNER', 1)).toBe(1); expect(pointWinnerFor('UNFORCED_ERROR', 1)).toBe(2); expect(pointWinnerFor('FORCED_ERROR', 2)).toBe(1); expect(pointWinnerFor('SERVICE_FAULT', 2)).toBe(1);
+  });
+  it('2 taps build a rally body', () => {
+    expect(rallyBody(slots, 'a', 'WINNER')).toEqual({ lastHitterPlayerId: 'a', result: 'WINNER', pointWinnerSide: 1 });
+    expect(rallyBody(slots, 'a', 'UNFORCED_ERROR')?.pointWinnerSide).toBe(2);
+  });
+  it('service fault defaults the hitter to the server; others need a hitter', () => {
+    expect(rallyBody(slots, undefined, 'SERVICE_FAULT', { serverPlayerId: 'b' })).toMatchObject({ lastHitterPlayerId: 'b', pointWinnerSide: 1 });
+    expect(rallyBody(slots, undefined, 'WINNER')).toBeNull();
+    expect(rallyBody(slots, 'zzz', 'WINNER')).toBeNull();
+  });
+  it('bare point is just the side', () => { expect(bareBody(2)).toEqual({ pointWinnerSide: 2 }); });
+  it('banners', () => {
+    expect(momentBanner({ matchPointSide: 1, gamePointSide: 1, matchOver: false })).toBe('MATCH_POINT');
+    expect(momentBanner({ gamePointSide: 2, matchOver: false })).toBe('GAME_POINT');
+    expect(momentBanner({ gamePointSide: 2, matchOver: true })).toBeNull();
+  });
+});
+
+describe('labels', () => {
+  it('names and games', () => { expect(sideName(slots, 1)).toBe('Asha'); expect(sideName(slots, 2)).toBe('Ravi'); expect(gamesLabel([{ gameNo: 1, side1: 21, side2: 18 }, { gameNo: 2, side1: 19, side2: 21 }] as never)).toBe('21-18  19-21'); });
+  it('deadline hours', () => { const n = Date.parse('2026-12-01T00:00:00Z'); expect(hoursLeft('2026-12-01T05:10:00Z', n)).toBe(6); expect(hoursLeft('2026-11-30T00:00:00Z', n)).toBeNull(); expect(hoursLeft(null, n)).toBeNull(); });
+});
+
+describe('commentary merge', () => {
+  const line = (seq: number, text = 'x') => ({ seq, kind: 'RALLY', tone: 'NEUTRAL', text }) as never;
+  it('appends, dedupes, sorts and removes retracted lines', () => {
+    const a = mergeFeed([], { items: [line(1), line(2)], retractedSeqs: [] });
+    const b = mergeFeed(a, { items: [line(2, 'again'), line(3)], retractedSeqs: [1] });
+    expect(b.map((x) => x.seq)).toEqual([2, 3]); expect(b[0].text).toBe('again');
+  });
+});
+
+describe('setup', () => {
+  it('slots by category', () => { expect(otherSlots('SINGLES')).toHaveLength(1); expect(otherSlots('DOUBLES').map((s) => s.sideNo)).toEqual([1, 2, 2]); });
+  it('classifies queries', () => {
+    expect(classifyQuery('98765 43210')).toBe('PHONE'); expect(classifyQuery('Asha')).toBe('NAME'); expect(classifyQuery('a')).toBe('TOO_SHORT');
+    expect(classifyQuery('3f2504e0-4f89-41d3-9a0c-0305e82c3301')).toBe('PLAYER_ID');
+  });
+  it('phone and QR parsing', () => { expect(validPhone('+91 98765 43210')).toBe(true); expect(validPhone('12345')).toBe(false); expect(playerIdFromQr('whistleup://players/3f2504e0-4f89-41d3-9a0c-0305e82c3301')).toBe('3f2504e0-4f89-41d3-9a0c-0305e82c3301'); expect(playerIdFromQr('nope')).toBeNull(); });
+  const base = { sportCode: 'BADMINTON', category: 'SINGLES' as const, format: 'BEST_OF_3' as const, pointsPerGame: 21 as const, deuce: true, fun: true, scorerMode: 'SELF' as const };
+  it('builds a create body with an invite or player', () => {
+    const r = buildCreate({ ...base, picks: [{ sideNo: 2, invitePhone: '9876543210', inviteName: 'Dev', label: 'Dev' }] });
+    expect(r.body?.players).toEqual([{ sideNo: 2, invitePhone: '9876543210', inviteName: 'Dev' }]); expect(r.body?.scorerMode).toBe('SELF');
+    expect(buildCreate({ ...base, picks: [{ sideNo: 2, playerId: 'p', label: 'P' }] }).body?.players?.[0]).toEqual({ sideNo: 2, playerId: 'p' });
+  });
+  it('flags missing players and scorer', () => {
+    expect(buildCreate({ ...base, category: 'DOUBLES', picks: [{ sideNo: 2, playerId: 'p', label: 'P' }] }).error).toBe('players');
+    expect(buildCreate({ ...base, scorerMode: 'USER', picks: [{ sideNo: 2, playerId: 'p', label: 'P' }] }).error).toBe('scorer');
+    expect(buildCreate({ ...base, scorerMode: 'USER', scorer: { sideNo: 1, label: 'S', userId: 'u1' }, picks: [{ sideNo: 2, playerId: 'p', label: 'P' }] }).body?.scorerUserId).toBe('u1');
+  });
+  it('share text carries the link', () => { expect(inviteShareText('https://x/y', 'Asha')).toContain('https://x/y'); });
+});
+
+describe('hub action', () => {
+  const m = (o: object) => ({ status: 'SCHEDULED', ready: true, me: {}, ...o }) as never;
+  it('picks the primary action', () => {
+    expect(primaryAction(m({ ready: false, me: { needsMyAction: true } }))).toBe('ACCEPT');
+    expect(primaryAction(m({ me: { canScore: true } }))).toBe('START');
+    expect(primaryAction(m({ status: 'LIVE', me: { canScore: true } }))).toBe('SCORE');
+    expect(primaryAction(m({ status: 'LIVE' }))).toBe('WATCH');
+    expect(primaryAction(m({ status: 'SUBMITTED', me: { canConfirm: true } }))).toBe('CONFIRM');
+    expect(primaryAction(m({ status: 'CONFIRMED' }))).toBe('NONE');
+  });
+});

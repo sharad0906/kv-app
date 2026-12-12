@@ -5432,6 +5432,1558 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My matches (participant, scorer or creator). needsMyAction marks confirm/accept cards */
+        get: {
+            parameters: {
+                query?: {
+                    status?: components["schemas"]["MatchStatus"];
+                    sportCode?: components["schemas"]["SportCode"];
+                    needsMyAction?: boolean;
+                    cursor?: components["parameters"]["cursor"];
+                    limit?: components["parameters"]["limit"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MatchPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Start a friendly match (P2 §1). Caller side 1 slot 1 is myPlayerId (default own self player); other slots are playerId or an invite */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MatchCreate"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Match"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matches/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Live matches only (status LIVE), newest first */
+        get: {
+            parameters: {
+                query?: {
+                    sportCode?: components["schemas"]["SportCode"];
+                    cursor?: components["parameters"]["cursor"];
+                    limit?: components["parameters"]["limit"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MatchPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Match detail (participants, scorer, creator, admin; anyone signed in once LIVE or later) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Match"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit settings before start (creator). Organiser may override fun commentary */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MatchPatch"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Match"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/matches/{id}/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Invite a player to a slot (creator, before start). Non-users get an invite link */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MatchInviteCreate"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Match"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matches/{id}/invites/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept a slot (owner of the player; a minor needs the parent as owner plus DATA_PROCESSING consent = parent approval) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MatchInviteAccept"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Match"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matches/{id}/invites/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline a slot */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MatchInviteAccept"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Match"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/match-invites/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        /** Preview an invite link (signed in) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    token: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MatchInvitePreview"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matches/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start scoring (scorer, creator or a participant when self-scored). All slots must be accepted */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MatchLive"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matches/{id}/rallies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record one rally (2-3 taps; a bare pointWinnerSide is valid). 409 once the match is over: undo first */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RallyCreate"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MatchLive"];
+                    };
+                };
+            };
+        };
+        /** Undo the last rally; ?count=n repeats (max 20). Score, server and game state are recomputed */
+        delete: {
+            parameters: {
+                query?: {
+                    count?: number;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MatchLive"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matches/{id}/rallies/{rallyId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                rallyId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit shot details of a rally (cannot change who won the point: undo instead). Audited */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    rallyId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RallyPatch"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MatchLive"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/matches/{id}/rallies/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Rally audit log (creator/organiser/admin) */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: components["parameters"]["cursor"];
+                    limit?: components["parameters"]["limit"];
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RallyAuditPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matches/{id}/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Poll the live score (public to signed-in users). Use version to detect change */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MatchLive"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matches/{id}/commentary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Commentary feed. after = last seq seen; retractedSeqs lists lines removed by undo */
+        get: {
+            parameters: {
+                query?: {
+                    after?: number;
+                    locale?: components["schemas"]["Locale"];
+                    cursor?: components["parameters"]["cursor"];
+                    limit?: components["parameters"]["limit"];
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommentaryFeed"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matches/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Scorer submits the finished (or retired / walkover) match; picks player of the match */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MatchSubmit"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Match"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matches/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** One player (or parent) per side confirms; both sides confirmed = CONFIRMED and rating/stats update */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Match"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matches/{id}/dispute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dispute the result (goes to creator/organiser or admin) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MatchDispute"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Match"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matches/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve a dispute: CONFIRM (rates) or VOID (creator of a friendly, organiser or admin) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MatchResolve"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Match"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/match-players/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find players for match setup by name or exact phone (10 digits) or player id (QR). BR-24 names */
+        get: {
+            parameters: {
+                query: {
+                    q: string;
+                    sportCode?: components["schemas"]["SportCode"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlayerCard"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/match-players/recent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recent opponents and partners of the caller */
+        get: {
+            parameters: {
+                query?: {
+                    sportCode?: components["schemas"]["SportCode"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlayerCard"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/players/{id}/career": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Career stats, rating and city/state/India ranks (Player section) */
+        get: {
+            parameters: {
+                query: {
+                    sportCode: components["schemas"]["SportCode"];
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlayerCareer"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/players/{id}/form": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Last 5 rated results (newest first) and win rate */
+        get: {
+            parameters: {
+                query: {
+                    sportCode: components["schemas"]["SportCode"];
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlayerForm"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/players/{id}/h2h": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Head to head vs vsPlayerId (default: the caller's own player) */
+        get: {
+            parameters: {
+                query: {
+                    sportCode: components["schemas"]["SportCode"];
+                    vsPlayerId?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlayerH2H"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/competitions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tournaments list (P2-B) */
+        get: {
+            parameters: {
+                query?: {
+                    sportCode?: components["schemas"]["SportCode"];
+                    status?: components["schemas"]["CompetitionStatus"];
+                    cityId?: string;
+                    mine?: boolean;
+                    cursor?: components["parameters"]["cursor"];
+                    limit?: components["parameters"]["limit"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompetitionPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create (coach, academy admin, verified player). No entry fees (P2-B) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CompetitionCreate"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Competition"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/competitions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Detail (P2-B) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Competition"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit / open or close entries / assign scorers (organiser, P2-B) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CompetitionPatch"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Competition"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/competitions/{id}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Entries (P2-B) */
+        get: {
+            parameters: {
+                query?: {
+                    category?: components["schemas"]["MatchCategory"];
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompetitionEntry"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Enter a category; doubles need a partner who accepts (P2-B) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CompetitionEntryCreate"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompetitionEntry"];
+                    };
+                };
+            };
+        };
+        /** Withdraw an entry (?entryId) (P2-B) */
+        delete: {
+            parameters: {
+                query: {
+                    entryId: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/competitions/{id}/fixture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Fixture, bracket and table (P2-B) */
+        get: {
+            parameters: {
+                query: {
+                    category: components["schemas"]["MatchCategory"];
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Fixture"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Generate fixture for a category (organiser, P2-B) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["FixtureGenerate"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Fixture"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/selector/players": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search players (SELECTOR role, P2-C) */
+        get: {
+            parameters: {
+                query: {
+                    sportCode: components["schemas"]["SportCode"];
+                    cityId?: string;
+                    state?: string;
+                    ageBand?: "U12" | "U14" | "U16" | "U18" | "U23" | "OPEN";
+                    gender?: "MALE" | "FEMALE";
+                    minRating?: number;
+                    minWinRate?: number;
+                    minMatches?: number;
+                    cursor?: components["parameters"]["cursor"];
+                    limit?: components["parameters"]["limit"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SelectorPlayerPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/selector/shortlists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My shortlists (P2-C) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Shortlist"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create shortlist (P2-C) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ShortlistInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Shortlist"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/selector/shortlists/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete (P2-C) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Rename / note (P2-C) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ShortlistInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Shortlist"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/selector/shortlists/{id}/players": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Players in the shortlist with private notes (P2-C) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ShortlistPlayer"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Add a player with a private note (P2-C) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ShortlistPlayerInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ShortlistPlayer"];
+                    };
+                };
+            };
+        };
+        /** Remove a player (?playerId) (P2-C) */
+        delete: {
+            parameters: {
+                query: {
+                    playerId: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -6208,7 +7760,10 @@ export interface components {
         Leaderboard: {
             /** @enum {string} */
             type?: "COACH" | "PROGRESS" | "PLAYER" | "ACADEMY";
-            /** @description true only for type PLAYER */
+            /**
+             * @deprecated
+             * @description Phase 1 placeholder, no longer sent
+             */
             comingSoon?: boolean;
             sportCode?: components["schemas"]["SportCode"];
             /** @example Kochi */
@@ -6468,6 +8023,586 @@ export interface components {
         };
         VerificationItemPage: components["schemas"]["PageMeta"] & {
             items?: components["schemas"]["VerificationItem"][];
+        };
+        /** @enum {string} */
+        Locale: "en" | "hi";
+        /** @enum {string} */
+        MatchKind: "FRIENDLY" | "TOURNAMENT";
+        /** @enum {string} */
+        MatchCategory: "SINGLES" | "DOUBLES" | "MIXED_DOUBLES";
+        /** @enum {string} */
+        MatchStatus: "SCHEDULED" | "LIVE" | "SUBMITTED" | "CONFIRMED" | "DISPUTED" | "VOIDED";
+        /** @enum {string} */
+        MatchFormat: "SINGLE_GAME" | "BEST_OF_3" | "BEST_OF_5";
+        /** @enum {string} */
+        MatchResultReason: "COMPLETED" | "RETIREMENT" | "WALKOVER";
+        /** @enum {string} */
+        RallyResult: "WINNER" | "UNFORCED_ERROR" | "FORCED_ERROR" | "SERVICE_FAULT";
+        /** @enum {string} */
+        ShotType: "SMASH" | "CLEAR" | "DROP" | "NET" | "DRIVE" | "LIFT" | "SERVE";
+        /** @enum {string} */
+        ZoneRow: "FRONT" | "MID" | "BACK";
+        /** @enum {string} */
+        ZoneCol: "LEFT" | "CENTRE" | "RIGHT";
+        /** @enum {string} */
+        CommentaryKind: "RALLY" | "GAME_POINT" | "MATCH_POINT" | "DEUCE" | "STREAK" | "COMEBACK" | "GAME_END" | "MATCH_END";
+        /** @enum {string} */
+        CommentaryTone: "NEUTRAL" | "FUN" | "KIND";
+        /** @enum {string} */
+        SlotStatus: "INVITED" | "ACCEPTED" | "DECLINED";
+        /** @enum {string} */
+        ParentApproval: "NOT_REQUIRED" | "PENDING" | "APPROVED" | "DECLINED";
+        MatchSlot: {
+            /** @enum {integer} */
+            sideNo: 1 | 2;
+            /** @enum {integer} */
+            slotNo: 1 | 2;
+            /**
+             * Format: uuid
+             * @description null until an invitee joins
+             */
+            playerId?: string | null;
+            /** @description BR-24: minors show initials unless public consent */
+            displayName?: string;
+            initials?: string;
+            status: components["schemas"]["SlotStatus"];
+            parentApproval: components["schemas"]["ParentApproval"];
+            isMine?: boolean;
+            /** @description current Player rating (rounded) */
+            rating?: number | null;
+            invitePhoneMasked?: string | null;
+            /** @description only shown to the creator while INVITED */
+            inviteUrl?: string | null;
+        };
+        MatchGameScore: {
+            gameNo: number;
+            side1: number;
+            side2: number;
+            /** @enum {integer|null} */
+            winnerSide?: 1 | 2 | null;
+        };
+        Match: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["MatchKind"];
+            /** Format: uuid */
+            competitionId?: string | null;
+            sportCode: components["schemas"]["SportCode"];
+            category: components["schemas"]["MatchCategory"];
+            status: components["schemas"]["MatchStatus"];
+            format: components["schemas"]["MatchFormat"];
+            /** @enum {integer} */
+            pointsPerGame: 11 | 15 | 21;
+            deuce: boolean;
+            /** @description the toggle as set */
+            funCommentary: boolean;
+            commentaryTone?: components["schemas"]["CommentaryTone"];
+            locale?: components["schemas"]["Locale"];
+            court?: string | null;
+            /** Format: date-time */
+            scheduledAt?: string | null;
+            /** Format: date-time */
+            startedAt?: string | null;
+            /** Format: date-time */
+            endedAt?: string | null;
+            scorer?: {
+                /** @enum {string} */
+                mode?: "SELF" | "USER";
+                /** Format: uuid */
+                userId?: string | null;
+                displayName?: string | null;
+            };
+            slots: components["schemas"]["MatchSlot"][];
+            games: components["schemas"]["MatchGameScore"][];
+            gamesWon?: {
+                side1?: number;
+                side2?: number;
+            };
+            /** @enum {integer|null} */
+            winnerSide?: 1 | 2 | null;
+            resultReason?: components["schemas"]["MatchResultReason"];
+            resultNote?: string | null;
+            /** @description true only after CONFIRMED and not a walkover or auto-confirm */
+            rated: boolean;
+            /** @description all slots accepted (and parent-approved) */
+            ready: boolean;
+            playerOfMatch?: {
+                /** Format: uuid */
+                playerId?: string;
+                displayName?: string;
+            } | null;
+            /**
+             * Format: date-time
+             * @description SUBMITTED: 48 h auto-confirm / unrated deadline
+             */
+            deadlineAt?: string | null;
+            disputeReason?: string | null;
+            /** @description after CONFIRMED and rated */
+            ratingDeltas?: {
+                /** Format: uuid */
+                playerId?: string;
+                before?: number;
+                after?: number;
+                delta?: number;
+            }[];
+            me?: {
+                playerIds?: string[];
+                sideNo?: number | null;
+                isCreator?: boolean;
+                isScorer?: boolean;
+                canScore?: boolean;
+                canSubmit?: boolean;
+                canConfirm?: boolean;
+                needsMyAction?: boolean;
+            };
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        MatchPage: components["schemas"]["PageMeta"] & {
+            items?: components["schemas"]["Match"][];
+        };
+        MatchSlotInput: {
+            /** @enum {integer} */
+            sideNo?: 1 | 2;
+            /** Format: uuid */
+            playerId?: string;
+            /** @description 10 digit mobile of a person who may not be a user yet */
+            invitePhone?: string;
+            inviteName?: string;
+        };
+        MatchCreate: {
+            sportCode: components["schemas"]["SportCode"];
+            category: components["schemas"]["MatchCategory"];
+            format?: components["schemas"]["MatchFormat"];
+            /** @enum {integer} */
+            pointsPerGame?: 11 | 15 | 21;
+            deuce?: boolean;
+            /** @description default true for friendlies */
+            funCommentary?: boolean;
+            locale?: components["schemas"]["Locale"];
+            /**
+             * Format: uuid
+             * @description caller's player (own self player or a child); default self player
+             */
+            myPlayerId?: string;
+            /** @description other slots; sideNo defaults fill side 1 then side 2 */
+            players: components["schemas"]["MatchSlotInput"][];
+            /**
+             * @default SELF
+             * @enum {string}
+             */
+            scorerMode: "SELF" | "USER";
+            /**
+             * Format: uuid
+             * @description required with scorerMode USER; must not own a player in the match
+             */
+            scorerUserId?: string;
+            court?: string;
+            /** Format: date-time */
+            scheduledAt?: string;
+        };
+        MatchPatch: {
+            format?: components["schemas"]["MatchFormat"];
+            /** @enum {integer} */
+            pointsPerGame?: 11 | 15 | 21;
+            deuce?: boolean;
+            funCommentary?: boolean;
+            locale?: components["schemas"]["Locale"];
+            /** @enum {string} */
+            scorerMode?: "SELF" | "USER";
+            /** Format: uuid */
+            scorerUserId?: string;
+            court?: string | null;
+            /** Format: date-time */
+            scheduledAt?: string | null;
+        };
+        MatchInviteCreate: components["schemas"]["MatchSlotInput"] & Record<string, never>;
+        MatchInviteAccept: {
+            /**
+             * Format: uuid
+             * @description your player (or child) that takes the slot
+             */
+            playerId?: string;
+            /** @description invite token from the link; not needed if your phone matches the invite or the slot already holds your player */
+            token?: string;
+        };
+        MatchInvitePreview: {
+            /** Format: uuid */
+            matchId: string;
+            sportCode: components["schemas"]["SportCode"];
+            category: components["schemas"]["MatchCategory"];
+            sideNo: number;
+            slotNo?: number;
+            status: components["schemas"]["SlotStatus"];
+            /** @description first name and initial */
+            invitedBy?: string;
+            format?: components["schemas"]["MatchFormat"];
+            pointsPerGame?: number;
+        };
+        /** @description Send pointWinnerSide alone (bare point), or result with lastHitterPlayerId (SERVICE_FAULT defaults the hitter to the server). If both are sent they must agree */
+        RallyCreate: {
+            /** @enum {integer} */
+            pointWinnerSide?: 1 | 2;
+            /** Format: uuid */
+            lastHitterPlayerId?: string;
+            result?: components["schemas"]["RallyResult"];
+            shotType?: components["schemas"]["ShotType"];
+            zoneRow?: components["schemas"]["ZoneRow"];
+            zoneCol?: components["schemas"]["ZoneCol"];
+        };
+        RallyPatch: {
+            /** Format: uuid */
+            lastHitterPlayerId?: string | null;
+            result?: components["schemas"]["RallyResult"] | null;
+            shotType?: components["schemas"]["ShotType"] | null;
+            zoneRow?: components["schemas"]["ZoneRow"] | null;
+            zoneCol?: components["schemas"]["ZoneCol"] | null;
+        };
+        Rally: {
+            /** Format: uuid */
+            id: string;
+            seq: number;
+            gameNo: number;
+            /** Format: uuid */
+            serverPlayerId?: string | null;
+            /** Format: uuid */
+            lastHitterPlayerId?: string | null;
+            shotType?: components["schemas"]["ShotType"] | null;
+            zoneRow?: components["schemas"]["ZoneRow"] | null;
+            zoneCol?: components["schemas"]["ZoneCol"] | null;
+            result?: components["schemas"]["RallyResult"] | null;
+            /** @enum {integer} */
+            pointWinnerSide: 1 | 2;
+            scoreAfter?: {
+                gameNo?: number;
+                side1?: number;
+                side2?: number;
+                gamesSide1?: number;
+                gamesSide2?: number;
+            };
+        };
+        MatchLive: {
+            /** Format: uuid */
+            matchId: string;
+            status: components["schemas"]["MatchStatus"];
+            /** @description increments on every rally add / undo / edit */
+            version: number;
+            gameNo: number;
+            score: {
+                side1?: number;
+                side2?: number;
+            };
+            gamesWon: {
+                side1?: number;
+                side2?: number;
+            };
+            games: components["schemas"]["MatchGameScore"][];
+            serving?: {
+                sideNo?: number;
+                /** Format: uuid */
+                serverPlayerId?: string | null;
+                serverInitials?: string;
+                serveFromRight?: boolean;
+            } | null;
+            matchOver: boolean;
+            /** @enum {integer|null} */
+            winnerSide?: 1 | 2 | null;
+            /** @enum {integer|null} */
+            gamePointSide?: 1 | 2 | null;
+            /** @enum {integer|null} */
+            matchPointSide?: 1 | 2 | null;
+            deuce?: boolean;
+            /**
+             * @description set when ends must change before the next rally
+             * @enum {string|null}
+             */
+            changeEnds?: "GAME_END" | "MID_DECIDER" | null;
+            lastRally?: components["schemas"]["Rally"] | null;
+            rallyCount?: number;
+            commentaryLatestSeq?: number;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        RallyAudit: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            rallyId: string;
+            /** @enum {string} */
+            action: "ADD" | "UNDO" | "EDIT";
+            /** Format: uuid */
+            actorId?: string;
+            actorName?: string;
+            /** Format: date-time */
+            at: string;
+            before?: Record<string, never> | null;
+            after?: Record<string, never> | null;
+        };
+        RallyAuditPage: components["schemas"]["PageMeta"] & {
+            items?: components["schemas"]["RallyAudit"][];
+        };
+        CommentaryLine: {
+            seq: number;
+            kind: components["schemas"]["CommentaryKind"];
+            tone: components["schemas"]["CommentaryTone"];
+            /** @description in the requested locale, falling back to en */
+            text: string;
+            locale?: components["schemas"]["Locale"];
+            /** Format: uuid */
+            rallyId?: string | null;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        CommentaryFeed: {
+            items: components["schemas"]["CommentaryLine"][];
+            latestSeq: number;
+            /** @description lines removed by undo; drop them from the feed */
+            retractedSeqs: number[];
+            locale: components["schemas"]["Locale"];
+        };
+        MatchSubmit: {
+            resultReason?: components["schemas"]["MatchResultReason"];
+            /**
+             * @description required for RETIREMENT and WALKOVER
+             * @enum {integer}
+             */
+            winnerSide?: 1 | 2;
+            note?: string;
+            /**
+             * Format: uuid
+             * @description default = suggested (winners minus errors)
+             */
+            playerOfMatchId?: string;
+        };
+        MatchDispute: {
+            reason: string;
+        };
+        MatchResolve: {
+            /** @enum {string} */
+            action: "CONFIRM" | "VOID";
+            note?: string;
+        };
+        PlayerCard: {
+            /** Format: uuid */
+            playerId: string;
+            displayName: string;
+            initials: string;
+            cityName?: string | null;
+            rating?: number | null;
+            avatarUrl?: string | null;
+        };
+        PlayerForm: {
+            /** Format: uuid */
+            playerId: string;
+            sportCode: components["schemas"]["SportCode"];
+            /** @description newest first */
+            results: ("W" | "L")[];
+            /** @description 0 to 1 over those results */
+            winRate: number;
+        };
+        PlayerCareer: {
+            /** Format: uuid */
+            playerId: string;
+            sportCode: components["schemas"]["SportCode"];
+            displayName?: string;
+            /** @description null before the first rated match */
+            rating?: number | null;
+            /** @description fewer than 10 rated matches */
+            provisional: boolean;
+            ratedMatches: number;
+            matches: number;
+            wins: number;
+            losses: number;
+            /** @description 0 to 1 */
+            winRate?: number;
+            gamesFor?: number;
+            gamesAgainst?: number;
+            pointsFor?: number;
+            pointsAgainst?: number;
+            perMatch?: {
+                smashes?: number;
+                unforcedErrors?: number;
+                serviceFaults?: number;
+            };
+            /** @description each board ranks separately; null below 5 rated matches */
+            ranks?: {
+                city?: components["schemas"]["PlayerRank"] | null;
+                state?: components["schemas"]["PlayerRank"] | null;
+                india?: components["schemas"]["PlayerRank"] | null;
+            };
+            form?: components["schemas"]["PlayerForm"];
+        };
+        PlayerRank: {
+            rank?: number;
+            of?: number;
+            label?: string;
+        };
+        PlayerH2H: {
+            /** Format: uuid */
+            playerId: string;
+            /** Format: uuid */
+            vsPlayerId: string;
+            /** @description wins of playerId over vsPlayerId */
+            wins: number;
+            losses: number;
+            pointsFor?: number;
+            pointsAgainst?: number;
+            last?: {
+                /** Format: uuid */
+                matchId?: string;
+                /** Format: date-time */
+                at?: string;
+                /** @enum {string} */
+                result?: "W" | "L";
+                /** @example 21-18 19-21 21-15 */
+                score?: string;
+            }[];
+        };
+        /** @enum {string} */
+        CompetitionStatus: "DRAFT" | "ENTRIES_OPEN" | "ENTRIES_CLOSED" | "LIVE" | "COMPLETED" | "CANCELLED";
+        /** @enum {string} */
+        FixtureType: "KNOCKOUT" | "ROUND_ROBIN";
+        CompetitionCategory: {
+            category?: components["schemas"]["MatchCategory"];
+            fixtureType?: components["schemas"]["FixtureType"];
+            format?: components["schemas"]["MatchFormat"];
+            /** @enum {integer} */
+            pointsPerGame?: 11 | 15 | 21;
+            deuce?: boolean;
+            maxEntries?: number | null;
+            entriesCount?: number;
+            fixtureGenerated?: boolean;
+        };
+        Competition: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description?: string | null;
+            sportCode: components["schemas"]["SportCode"];
+            status: components["schemas"]["CompetitionStatus"];
+            /** Format: uuid */
+            cityId?: string | null;
+            venueName?: string | null;
+            /** Format: date */
+            startsOn?: string | null;
+            /** Format: date */
+            endsOn?: string | null;
+            organiserName?: string;
+            /** @description default false for tournaments; organiser may override */
+            funCommentary?: boolean;
+            categories: components["schemas"]["CompetitionCategory"][];
+            isOrganiser?: boolean;
+            scorerUserIds?: string[];
+        };
+        CompetitionCreate: {
+            name: string;
+            description?: string;
+            sportCode: components["schemas"]["SportCode"];
+            /** Format: uuid */
+            cityId?: string;
+            venueName?: string;
+            /** Format: date */
+            startsOn?: string;
+            /** Format: date */
+            endsOn?: string;
+            funCommentary?: boolean;
+            categories: components["schemas"]["CompetitionCategory"][];
+        };
+        CompetitionPatch: {
+            name?: string;
+            description?: string;
+            status?: components["schemas"]["CompetitionStatus"];
+            /** Format: date */
+            startsOn?: string;
+            /** Format: date */
+            endsOn?: string;
+            funCommentary?: boolean;
+            scorerUserIds?: string[];
+        };
+        CompetitionPage: components["schemas"]["PageMeta"] & {
+            items?: components["schemas"]["Competition"][];
+        };
+        CompetitionEntryCreate: {
+            category: components["schemas"]["MatchCategory"];
+            /** Format: uuid */
+            playerId: string;
+            /**
+             * Format: uuid
+             * @description doubles; the partner must accept
+             */
+            partnerPlayerId?: string;
+        };
+        CompetitionEntry: {
+            /** Format: uuid */
+            id?: string;
+            category?: components["schemas"]["MatchCategory"];
+            /** @enum {string} */
+            status?: "PENDING_PARTNER" | "PENDING_PARENT" | "CONFIRMED" | "WITHDRAWN";
+            players?: components["schemas"]["PlayerCard"][];
+            seed?: number | null;
+        };
+        FixtureGenerate: {
+            category: components["schemas"]["MatchCategory"];
+            fixtureType?: components["schemas"]["FixtureType"];
+        };
+        Fixture: {
+            category?: components["schemas"]["MatchCategory"];
+            fixtureType?: components["schemas"]["FixtureType"];
+            rounds?: {
+                roundNo?: number;
+                name?: string;
+                matches?: components["schemas"]["Match"][];
+            }[];
+            /** @description round robin standings */
+            table?: {
+                /** Format: uuid */
+                entryId?: string;
+                label?: string;
+                played?: number;
+                wins?: number;
+                gameDiff?: number;
+                pointDiff?: number;
+                rank?: number;
+            }[];
+        };
+        SelectorPlayer: {
+            /** Format: uuid */
+            playerId?: string;
+            displayName?: string;
+            cityName?: string | null;
+            ageBand?: string;
+            gender?: string;
+            rating?: number | null;
+            winRate?: number;
+            matches?: number;
+            form?: ("W" | "L")[];
+            /** @enum {string} */
+            contactStatus?: "NONE" | "REQUESTED" | "ACCEPTED" | "DECLINED";
+        };
+        SelectorPlayerPage: components["schemas"]["PageMeta"] & {
+            items?: components["schemas"]["SelectorPlayer"][];
+        };
+        ShortlistInput: {
+            name?: string;
+            note?: string;
+        };
+        Shortlist: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            note?: string | null;
+            playerCount?: number;
+        };
+        ShortlistPlayerInput: {
+            /** Format: uuid */
+            playerId: string;
+            note?: string;
+        };
+        ShortlistPlayer: {
+            player?: components["schemas"]["SelectorPlayer"];
+            note?: string | null;
+            /** Format: date-time */
+            addedAt?: string;
         };
     };
     responses: {

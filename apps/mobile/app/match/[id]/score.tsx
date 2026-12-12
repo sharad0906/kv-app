@@ -1,0 +1,109 @@
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { colors } from '@kv/theme';
+import { errorMessage } from '@kv/i18n';
+import type { Schemas } from '@kv/api-client';
+import { BottomSheet, Button, Card, Chip, ErrorState, Field, SegmentedControl, Skeleton, Text, toast } from '@kv/ui';
+import { Screen } from '../../../src/components/Screen';
+import { PlayHeader } from '../../../src/features/play/Header';
+import { CourtGrid, MomentBanner, ScoreHeader } from '../../../src/features/play/PlayParts';
+import { bareBody, momentBanner, rallyBody, RESULTS, SHOTS, sideName, type RallyResult } from '../../../src/features/play/util';
+import { useMatch, useMatchAction, useMatchLive } from '../../../src/api/matches';
+import { errorCode } from '../../../src/lib/api';
+
+/** Scorer pad: score header, last hitter then result (2 taps), optional shot + 3x3 landing zone, multi-undo, submit */
+export default function ScorerPad() {
+  const { t } = useTranslation(); const { id } = useLocalSearchParams<{ id: string }>();
+  const mq = useMatch(id); const lq = useMatchLive(id); const act = useMatchAction(id);
+  const [hitter, setHitter] = useState<string | undefined>(); const [detail, setDetail] = useState<string | null>(null); const [submitOpen, setSubmitOpen] = useState(false);
+  const m = mq.data; const live = lq.data; const err = (e: unknown) => toast(errorMessage(errorCode(e), t), 'error');
+  const players = (m?.slots ?? []).filter((s) => s.playerId);
+  const busy = act.rally.isPending || act.undo.isPending;
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const stop = () => { if (timer.current) { clearInterval(timer.current); timer.current = null; } };
+  useEffect(() => stop, []);
+
+  if (mq.isLoading || lq.isLoading) return <Screen><PlayHeader title={t('play.padTitle')} /><Skeleton height={150} round={20} /><Skeleton height={200} round={16} /></Screen>;
+  if (mq.isError || !m) return <Screen><PlayHeader title={t('play.padTitle')} /><ErrorState message={errorMessage(errorCode(mq.error), t)} retryLabel={t('common.retry')} onRetry={() => { void mq.refetch(); }} /></Screen>;
+  if (m.status === 'SCHEDULED') return (
+    <Screen><PlayHeader title={t('play.padTitle')} />
+      <ScoreHeader slots={m.slots} score={{ side1: 0, side2: 0 }} />
+      <Button title={t('play.start')} disabled={!m.ready} loading={act.start.isPending} onPress={() => act.start.mutate(undefined, { onError: err })} testID="start-match" />
+      {!m.ready ? <Text variant="sm" color={colors.muted}>{t('play.waiting')}</Text> : null}
+    </Screen>);
+
+  const record = (result: RallyResult) => {
+    const b = rallyBody(m.slots, hitter, result, live?.serving ? { serverPlayerId: live.serving.serverPlayerId } : undefined); if (!b) return;
+    act.rally.mutate(b, { onSuccess: (l) => { setHitter(undefined); setDetail(l.lastRally?.id ?? null); }, onError: err });
+  };
+  const quick = (side: 1 | 2) => act.rally.mutate(bareBody(side), { onSuccess: (l) => { setHitter(undefined); setDetail(l.lastRally?.id ?? null); }, onError: err });
+  const undo = () => act.undo.mutate(1, { onSuccess: () => setDetail(null), onError: err });
+  const startRepeat = () => { stop(); timer.current = setInterval(() => { if (!act.undo.isPending) act.undo.mutate(1, { onError: err }); }, 450); };
+  const last = live?.lastRally; const banner = momentBanner(live); const over = !!live?.matchOver;
+  const patch = (b: Schemas['RallyPatch']) => { if (last?.id) act.editRally.mutate({ rallyId: last.id, body: b }, { onError: err }); };
+
+  return (
+    <Screen footer={<>
+      <Pressable onPress={undo} onLongPress={startRepeat} onPressOut={stop} delayLongPress={350} disabled={!live?.rallyCount} accessibilityRole="button" accessibilityLabel={`${t('play.undo')}. ${t('play.undoHint')}`} testID="undo"
+        style={{ flex: 1, minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', opacity: live?.rallyCount ? 1 : 0.4 }}>
+        <Text weight={700}>{t('play.undo')}</Text><Text variant="xs" color={colors.muted}>{t('play.undoHint')}</Text>
+      </Pressable>
+      {over ? <Button flex title={t('play.submit')} onPress={() => setSubmitOpen(true)} testID="open-submit" /> : null}
+    </>}>
+      <PlayHeader title={t('play.padTitle')} right={<Text variant="xs" color={colors.muted}>{t('play.pointsRecorded', { n: live?.rallyCount ?? 0 })}</Text>} />
+      <ScoreHeader slots={m.slots} score={live?.score} gamesWon={live?.gamesWon} games={live?.games} serving={live?.serving} gameNo={live?.gameNo} testID="score-header" />
+      <MomentBanner kind={banner} />
+      {live?.changeEnds ? <View accessibilityRole="alert" style={{ backgroundColor: colors.primarySoft, borderRadius: 12, padding: 10, alignItems: 'center' }}><Text weight={700} color={colors.primary}>{live.changeEnds === 'MID_DECIDER' ? t('play.changeMid') : t('play.changeEnds')}</Text></View> : null}
+      {over ? <Card style={{ gap: 6 }}><Text weight={800}>{t('play.matchOver')}</Text><Text variant="sm" color={colors.muted}>{sideName(m.slots, (live?.winnerSide as 1 | 2) ?? 1)}</Text></Card> : (
+        <>
+          <Text weight={800}>{t('play.lastHitter')}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} testID="hitters">
+            {players.map((s) => <Chip key={s.playerId!} label={s.displayName || s.initials || '?'} active={hitter === s.playerId} onPress={() => setHitter(s.playerId!)} />)}
+          </View>
+          <Text weight={800}>{t('play.result')}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {RESULTS.map((r) => {
+              const needs = r !== 'SERVICE_FAULT' && !hitter; const ok = !busy && !needs;
+              return <Pressable key={r} onPress={() => record(r)} disabled={!ok} accessibilityRole="button" accessibilityState={{ disabled: !ok }} testID={`result-${r}`}
+                style={{ width: '48%', minHeight: 56, borderRadius: 14, backgroundColor: r === 'WINNER' ? colors.success : colors.primarySoft, alignItems: 'center', justifyContent: 'center', opacity: ok ? 1 : 0.45 }}>
+                <Text weight={800} color={r === 'WINNER' ? '#fff' : colors.primary}>{t(`play.${r}`)}</Text></Pressable>;
+            })}
+          </View>
+          <Text variant="xs" weight={700} color={colors.muted}>{t('play.quick')}</Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {([1, 2] as const).map((s) => <Button key={s} flex compact variant="secondary" disabled={busy} title={t('play.pointFor', { name: sideName(m.slots, s) })} onPress={() => quick(s)} testID={`quick-${s}`} />)}
+          </View>
+        </>
+      )}
+      {detail && last?.id === detail ? (
+        <Card style={{ gap: 10 }} testID="details">
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Text weight={800}>{t('play.details')}</Text>
+            <Pressable onPress={() => setDetail(null)} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }} testID="skip-details"><Text variant="sm" weight={700} color={colors.primary}>{t('play.skipDetails')}</Text></Pressable></View>
+          <Text variant="sm" color={colors.muted}>{t('play.shot')}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{SHOTS.map((s) => <Chip key={s} label={t(`play.${s}`)} active={last.shotType === s} onPress={() => patch({ shotType: s })} />)}</View>
+          <Text variant="sm" color={colors.muted}>{t('play.zone')}</Text>
+          <CourtGrid value={{ row: last.zoneRow, col: last.zoneCol }} onPick={(zoneRow, zoneCol) => patch({ zoneRow, zoneCol })} />
+        </Card>
+      ) : null}
+      <SubmitSheet open={submitOpen} onClose={() => setSubmitOpen(false)} match={m} busy={act.submit.isPending}
+        onSubmit={(b) => act.submit.mutate(b, { onSuccess: () => { setSubmitOpen(false); toast(t('play.submitted'), 'success'); router.replace(`/match/${id}` as never); }, onError: err })} />
+    </Screen>
+  );
+}
+
+function SubmitSheet({ open, onClose, match, busy, onSubmit }: { open: boolean; onClose: () => void; match: Schemas['Match']; busy: boolean; onSubmit: (b: Schemas['MatchSubmit']) => void }) {
+  const { t } = useTranslation(); const [reason, setReason] = useState<Schemas['MatchResultReason']>('COMPLETED'); const [win, setWin] = useState<1 | 2>(1); const [pom, setPom] = useState<string | undefined>(); const [note, setNote] = useState('');
+  const played = reason === 'COMPLETED';
+  return (
+    <BottomSheet visible={open} onClose={onClose} title={t('play.submitTitle')} closeLabel={t('common.close')}>
+      <SegmentedControl value={reason} onChange={setReason} options={(['COMPLETED', 'RETIREMENT', 'WALKOVER'] as const).map((r) => ({ value: r, label: t(`play.${r}`) }))} />
+      {!played ? (<><Text weight={700}>{t('play.winnerSide')}</Text><SegmentedControl<'1' | '2'> value={`${win}`} onChange={(v) => setWin(Number(v) as 1 | 2)} options={([1, 2] as const).map((s) => ({ value: `${s}` as '1' | '2', label: sideName(match.slots, s) }))} /></>) : null}
+      <Text weight={700}>{t('play.pickPom')}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{(match.slots ?? []).filter((s) => s.playerId).map((s) => <Chip key={s.playerId!} label={s.displayName || s.initials || '?'} active={pom === s.playerId} onPress={() => setPom(pom === s.playerId ? undefined : s.playerId!)} />)}</View>
+      <Field label={t('play.note')} value={note} onChangeText={setNote} maxLength={200} />
+      <Button title={t('play.submit')} loading={busy} testID="submit-result" onPress={() => onSubmit({ resultReason: reason, ...(played ? {} : { winnerSide: win }), ...(pom ? { playerOfMatchId: pom } : {}), ...(note.trim() ? { note: note.trim() } : {}) })} />
+    </BottomSheet>
+  );
+}

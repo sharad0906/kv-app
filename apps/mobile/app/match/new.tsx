@@ -1,0 +1,82 @@
+import { useState } from 'react';
+import { Share, View } from 'react-native';
+import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { colors } from '@kv/theme';
+import { errorMessage } from '@kv/i18n';
+import { Button, Card, Chip, Icon, Radio, SegmentedControl, Text, Toggle, toast } from '@kv/ui';
+import type { Schemas } from '@kv/api-client';
+import { Screen } from '../../src/components/Screen';
+import { PlayHeader } from '../../src/features/play/Header';
+import { PlayerPicker } from '../../src/features/play/PlayParts';
+import { buildCreate, inviteShareText, otherSlots, type Category, type Pick1 } from '../../src/features/play/util';
+import { useCreateMatch } from '../../src/api/matches';
+import { useMe, useSports } from '../../src/api/hooks';
+import { useActivePlayer } from '../../src/store/player';
+import { errorCode } from '../../src/lib/api';
+
+/** Match setup: sport, type, format, players (search / phone / QR / recent), scorer, then an invite link for non-users */
+export default function NewMatch() {
+  const { t, i18n } = useTranslation(); const me = useMe(); const sports = useSports(me.data?.city?.id); const { playerId } = useActivePlayer(); const create = useCreateMatch();
+  const mine = me.data?.sportCodes ?? []; const all = sports.data ?? [];
+  const [sport, setSport] = useState<string | undefined>(); const sportCode = sport ?? mine[0] ?? all[0]?.code ?? 'BADMINTON';
+  const [category, setCategory] = useState<Category>('SINGLES'); const [format, setFormat] = useState<Schemas['MatchFormat']>('BEST_OF_3'); const [pts, setPts] = useState<11 | 15 | 21>(21);
+  const [deuce, setDeuce] = useState(true); const [fun, setFun] = useState(true);
+  const [picks, setPicks] = useState<Record<number, Pick1>>({}); const [slot, setSlot] = useState<number | null>(null);
+  const [scorerMode, setScorerMode] = useState<'SELF' | 'USER'>('SELF'); const [scorer, setScorer] = useState<Pick1 | undefined>(); const [pickScorer, setPickScorer] = useState(false);
+  const [err, setErr] = useState<string | null>(null); const [made, setMade] = useState<Schemas['Match'] | null>(null);
+  const slots = otherSlots(category); const labels = category === 'SINGLES' ? [t('play.opponent')] : [t('play.partner'), t('play.opponent'), t('play.opponent2')];
+  const chosen = slots.map((_, i) => picks[i]).filter(Boolean) as Pick1[];
+  const exclude = chosen.map((p) => p.playerId).filter(Boolean) as string[];
+  const submit = () => {
+    const r = buildCreate({ sportCode, category, format, pointsPerGame: pts, deuce, fun, locale: i18n.language === 'hi' ? 'hi' : 'en', myPlayerId: playerId ?? undefined, picks: chosen, scorerMode, scorer });
+    if (!r.body) { setErr(t(r.error === 'scorer' ? 'play.errScorer' : 'play.errPlayers')); return; } setErr(null);
+    create.mutate(r.body, { onSuccess: (m) => { const links = (m.slots ?? []).filter((s) => s.inviteUrl); if (links.length) setMade(m); else { toast(t('play.created'), 'success'); router.replace(`/match/${m.id}` as never); } }, onError: (e) => toast(errorMessage(errorCode(e), t), 'error') });
+  };
+  if (made) {
+    const links = (made.slots ?? []).filter((s) => s.inviteUrl);
+    return (
+      <Screen footer={<Button flex title={t('play.summary')} onPress={() => router.replace(`/match/${made.id}` as never)} />}>
+        <PlayHeader title={t('play.created')} />
+        {links.map((s) => (
+          <Card key={`${s.sideNo}${s.slotNo}`} style={{ gap: 8 }}>
+            <Text weight={700}>{s.displayName || s.invitePhoneMasked}</Text><Text variant="sm" color={colors.muted} selectable>{s.inviteUrl}</Text>
+            <Button variant="accent" compact title={t('play.shareInvite')} onPress={() => { void Share.share({ message: inviteShareText(s.inviteUrl!, me.data?.name?.split(' ')[0] ?? 'A friend') }); }} testID="share-invite" />
+          </Card>))}
+      </Screen>
+    );
+  }
+  return (
+    <Screen footer={<Button flex title={t('play.create')} loading={create.isPending} onPress={submit} testID="create-match" />}>
+      <PlayHeader title={t('play.setupTitle')} />
+      <Text weight={800}>{t('play.sport')}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{(all.length ? all : [{ code: sportCode, name: sportCode }]).filter((s) => !mine.length || mine.includes(s.code)).map((s) => <Chip key={s.code} label={s.name ?? s.code} active={s.code === sportCode} onPress={() => setSport(s.code)} />)}</View>
+      <Text weight={800}>{t('play.type')}</Text>
+      <SegmentedControl<Category> value={category} onChange={(c) => { setCategory(c); setPicks({}); }} options={(['SINGLES', 'DOUBLES', 'MIXED_DOUBLES'] as const).map((c) => ({ value: c, label: t(`play.${c}`) }))} />
+      <Text weight={800}>{t('play.format')}</Text>
+      <SegmentedControl value={format} onChange={setFormat} options={(['SINGLE_GAME', 'BEST_OF_3', 'BEST_OF_5'] as const).map((f) => ({ value: f, label: t(`play.${f}`) }))} />
+      <Text weight={800}>{t('play.points')}</Text>
+      <SegmentedControl<'11' | '15' | '21'> value={`${pts}`} onChange={(v) => setPts(Number(v) as 11 | 15 | 21)} options={(['11', '15', '21'] as const).map((p) => ({ value: p, label: p }))} />
+      <Toggle value={deuce} onChange={setDeuce} label={t('play.deuce')} />
+      <Toggle value={fun} onChange={setFun} label={t('play.fun')} />
+      <Text variant="sm" color={colors.muted}>{t('play.funMinor')}</Text>
+      <Text weight={800}>{t('play.players')}</Text>
+      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Icon name="user" color={colors.primary} /><Text weight={700}>{me.data?.name ?? t('play.you')}</Text><Text variant="sm" color={colors.muted}>({t('play.you')})</Text></Card>
+      {slots.map((s, i) => (
+        <Card key={i} onPress={() => setSlot(i)} accessibilityLabel={labels[i]} testID={`slot-${i}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Icon name={picks[i] ? 'badge' : 'plus'} color={picks[i] ? colors.success : colors.primary} />
+          <View style={{ flex: 1 }}><Text variant="sm" color={colors.muted}>{labels[i]}</Text><Text weight={700}>{picks[i]?.label ?? t('play.add')}</Text></View>
+          {picks[i] ? <Text variant="sm" weight={700} color={colors.primary}>{t('play.change')}</Text> : null}
+        </Card>))}
+      <Text weight={800}>{t('play.scorer')}</Text>
+      <Radio selected={scorerMode === 'SELF'} onPress={() => setScorerMode('SELF')} label={`${t('play.scoreSelf')} · ${t('play.scoreSelfSub')}`} />
+      <Radio selected={scorerMode === 'USER'} onPress={() => { setScorerMode('USER'); setPickScorer(true); }} label={`${t('play.scoreFriend')} · ${t('play.scoreFriendSub')}`} />
+      {scorerMode === 'USER' ? <Card onPress={() => setPickScorer(true)} style={{ flexDirection: 'row', gap: 10 }}><Text weight={700} style={{ flex: 1 }}>{scorer?.label ?? t('play.pickScorer')}</Text><Text variant="sm" weight={700} color={colors.primary}>{t('play.change')}</Text></Card> : null}
+      {err ? <Text variant="sm" color={colors.danger} accessibilityRole="alert">{err}</Text> : null}
+      <PlayerPicker visible={slot !== null} onClose={() => setSlot(null)} sideNo={slot !== null ? (slots[slot].sideNo as 1 | 2) : 2} sportCode={sportCode} exclude={exclude}
+        onPick={(p) => setPicks((x) => ({ ...x, [slot ?? 0]: p }))} />
+      <PlayerPicker visible={pickScorer} onClose={() => setPickScorer(false)} sideNo={1} sportCode={sportCode} exclude={exclude}
+        onPick={(p) => { if (!p.userId) toast(t('play.scorerNeedsAccount'), 'error'); else setScorer(p); }} />
+    </Screen>
+  );
+}

@@ -1,0 +1,104 @@
+import type { Schemas } from '@kv/api-client';
+
+export type Match = Schemas['Match'];
+export type Slot = Schemas['MatchSlot'];
+export type Live = Schemas['MatchLive'];
+export type Category = Schemas['MatchCategory'];
+export type RallyResult = Schemas['RallyResult'];
+
+export const RESULTS: RallyResult[] = ['WINNER', 'UNFORCED_ERROR', 'FORCED_ERROR', 'SERVICE_FAULT'];
+export const SHOTS: Schemas['ShotType'][] = ['SMASH', 'CLEAR', 'DROP', 'NET', 'DRIVE', 'LIFT', 'SERVE'];
+export const ROWS: Schemas['ZoneRow'][] = ['FRONT', 'MID', 'BACK'];
+export const COLS: Schemas['ZoneCol'][] = ['LEFT', 'CENTRE', 'RIGHT'];
+
+/** Players needed besides me: singles 1, doubles 3 (partner on my side, two opponents). */
+export const otherSlots = (c: Category): { sideNo: 1 | 2 }[] => (c === 'SINGLES' ? [{ sideNo: 2 }] : [{ sideNo: 1 }, { sideNo: 2 }, { sideNo: 2 }]);
+
+/** The side that wins the point: a winner counts for the hitter's side, any error for the other. */
+export const pointWinnerFor = (result: RallyResult, hitterSide: 1 | 2): 1 | 2 => (result === 'WINNER' ? hitterSide : hitterSide === 1 ? 2 : 1);
+
+export function sideOf(slots: Slot[] | undefined, playerId?: string): 1 | 2 | undefined {
+  const s = slots?.find((x) => x.playerId === playerId); return s ? (s.sideNo as 1 | 2) : undefined;
+}
+
+/** Body for POST /matches/{id}/rallies (2 taps: last hitter + result). SERVICE_FAULT may omit the hitter (server) -> bare winner fallback. */
+export function rallyBody(slots: Slot[] | undefined, hitterId: string | undefined, result: RallyResult, server?: { sideNo?: number; serverPlayerId?: string | null }): Schemas['RallyCreate'] | null {
+  const hitter = result === 'SERVICE_FAULT' ? (hitterId ?? server?.serverPlayerId ?? undefined) : hitterId;
+  const side = sideOf(slots, hitter ?? undefined); if (!hitter || !side) return null;
+  return { lastHitterPlayerId: hitter, result, pointWinnerSide: pointWinnerFor(result, side) };
+}
+
+export const bareBody = (side: 1 | 2): Schemas['RallyCreate'] => ({ pointWinnerSide: side });
+
+/** Banner for the scorer pad / live view. */
+export function momentBanner(l?: Pick<Live, 'gamePointSide' | 'matchPointSide' | 'matchOver'>): 'MATCH_POINT' | 'GAME_POINT' | null {
+  if (!l || l.matchOver) return null; if (l.matchPointSide) return 'MATCH_POINT'; if (l.gamePointSide) return 'GAME_POINT'; return null;
+}
+
+/** Display names per side, e.g. "Asha / Ravi". */
+export const sideName = (slots: Slot[] | undefined, side: 1 | 2): string => (slots ?? []).filter((s) => s.sideNo === side).map((s) => s.displayName || s.initials || '?').join(' / ') || `Side ${side}`;
+
+export const gamesLabel = (games: Schemas['MatchGameScore'][] | undefined): string => (games ?? []).map((g) => `${g.side1}-${g.side2}`).join('  ');
+
+/** Merge a commentary poll into the list: drop retracted lines, append new, sorted by seq, no duplicates. */
+export function mergeFeed(prev: Schemas['CommentaryLine'][], feed?: Pick<Schemas['CommentaryFeed'], 'items' | 'retractedSeqs'>): Schemas['CommentaryLine'][] {
+  if (!feed) return prev; const gone = new Set(feed.retractedSeqs ?? []); const m = new Map<number, Schemas['CommentaryLine']>();
+  for (const x of prev) if (!gone.has(x.seq)) m.set(x.seq, x);
+  for (const x of feed.items ?? []) if (!gone.has(x.seq)) m.set(x.seq, x);
+  return [...m.values()].sort((a, b) => a.seq - b.seq);
+}
+export const lastSeq = (l: { seq: number }[]) => l.reduce((n, x) => Math.max(n, x.seq), 0);
+
+export const isMoment = (k: Schemas['CommentaryKind']) => k !== 'RALLY';
+
+export type StatusTone = 'blue' | 'green' | 'orange' | 'yellow';
+export const statusTone = (s: Schemas['MatchStatus']): StatusTone => ({ SCHEDULED: 'blue', LIVE: 'orange', SUBMITTED: 'yellow', CONFIRMED: 'green', DISPUTED: 'orange', VOIDED: 'yellow' } as const)[s];
+
+/** Hours (rounded up) left to the 48 h confirm deadline; null when unknown or passed. */
+export function hoursLeft(deadlineAt?: string | null, now = Date.now()): number | null {
+  if (!deadlineAt) return null; const ms = Date.parse(deadlineAt) - now; return ms > 0 ? Math.ceil(ms / 3_600_000) : null;
+}
+
+/** Which primary action the match hub shows for me. */
+export function primaryAction(m: Match): 'ACCEPT' | 'START' | 'SCORE' | 'SUBMIT' | 'CONFIRM' | 'WATCH' | 'NONE' {
+  const me = m.me ?? {};
+  if (m.status === 'SUBMITTED' && me.canConfirm) return 'CONFIRM';
+  if (m.status === 'SCHEDULED') { if (!m.ready) return me.needsMyAction ? 'ACCEPT' : 'NONE'; return me.canScore ? 'START' : 'NONE'; }
+  if (m.status === 'LIVE') return me.canScore ? 'SCORE' : 'WATCH';
+  return 'NONE';
+}
+
+/** Normalise a typed value into a search query: 10 digit phone, or a player id (QR code text), else a name. */
+export function classifyQuery(q: string): 'PHONE' | 'PLAYER_ID' | 'NAME' | 'TOO_SHORT' {
+  const s = q.trim(); if (/^[6-9]\d{9}$/.test(s.replace(/\D/g, '')) && /^[+\d\s-]+$/.test(s)) return 'PHONE';
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)) return 'PLAYER_ID';
+  return s.length >= 2 ? 'NAME' : 'TOO_SHORT';
+}
+export const phone10 = (s: string) => s.replace(/\D/g, '').slice(-10);
+export const validPhone = (s: string) => /^[6-9]\d{9}$/.test(phone10(s));
+
+/** QR text may be a bare id or a whistleup://players/<id> link. */
+export function playerIdFromQr(text: string): string | null {
+  const m = /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i.exec(text); return m ? m[1] : null;
+}
+
+export type Pick1 = { sideNo: 1 | 2; playerId?: string; invitePhone?: string; inviteName?: string; label: string; userId?: string | null };
+/** Create body from the setup form. Returns the first problem key when incomplete. */
+export function buildCreate(f: { sportCode: string; category: Category; format: Schemas['MatchFormat']; pointsPerGame: 11 | 15 | 21; deuce: boolean; fun: boolean; locale?: 'en' | 'hi'; myPlayerId?: string; picks: Pick1[]; scorerMode: 'SELF' | 'USER'; scorer?: Pick1 }): { body?: Schemas['MatchCreate']; error?: 'players' | 'scorer' } {
+  if (f.picks.length < otherSlots(f.category).length) return { error: 'players' };
+  if (f.scorerMode === 'USER' && !f.scorer?.userId) return { error: 'scorer' };
+  return { body: {
+    sportCode: f.sportCode as never, category: f.category, format: f.format, pointsPerGame: f.pointsPerGame, deuce: f.deuce, funCommentary: f.fun, locale: f.locale, myPlayerId: f.myPlayerId,
+    players: f.picks.map((p) => ({ sideNo: p.sideNo, ...(p.playerId ? { playerId: p.playerId } : { invitePhone: p.invitePhone, inviteName: p.inviteName }) })),
+    scorerMode: f.scorerMode, ...(f.scorerMode === 'USER' ? { scorerUserId: f.scorer!.userId! } : {}),
+  } };
+}
+
+export const inviteShareText = (url: string, who: string) => `${who} invited you to a match on Whistle-Up. Join and accept: ${url}`;
+
+/** Home: submitted matches waiting for me. */
+export const awaitingMe = (items?: Match[]): Match[] => (items ?? []).filter((m) => m.status === 'SUBMITTED' && m.me?.needsMyAction);
+/** Home: only LIVE matches go in the "Live now" strip (never Phase 1 sessions). */
+export const liveOnly = (items?: Match[]): Match[] => (items ?? []).filter((m) => m.status === 'LIVE');
+/** Home: the Player rating tile appears after the first rated match. */
+export const showRatingTile = (c?: { rating?: number | null; ratedMatches?: number }): boolean => !!c && c.rating != null && (c.ratedMatches ?? 0) > 0;

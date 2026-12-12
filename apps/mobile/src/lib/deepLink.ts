@@ -14,6 +14,8 @@ export function routeForDeepLink(link?: string | null): string | null {
     case 'verification': return '/coach-onboarding/status';
     case 'batches': return uuid ? `/batches/${uuid}` : '/batches/list';
     case 'rankings': return '/rankings';
+    case 'matches': return uuid ? (sub === 'live' ? `/match/${uuid}/live` : sub === 'confirm' ? `/match/${uuid}/confirm` : `/match/${uuid}`) : '/play';
+    case 'match-invite': return uuid ? `/match/invite/${uuid}` : null;
     case 'notifications': return '/notifications';
     case 'family': return '/profile';
     default: return null;

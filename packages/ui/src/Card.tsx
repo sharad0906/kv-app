@@ -3,7 +3,7 @@ import { colors, radius, space, fontSize } from '@kv/theme';
 import { Text } from './Text';
 
 export function Card({ style, onPress, accessibilityLabel, ...rest }: ViewProps & { onPress?: () => void }) {
-  if (onPress) return <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel} style={[styles.card, style as ViewStyle]}>{rest.children}</Pressable>;
+  if (onPress) return <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel} testID={rest.testID} style={[styles.card, style as ViewStyle]}>{rest.children}</Pressable>;
   return <View style={[styles.card, style]} {...rest} />;
 }
 

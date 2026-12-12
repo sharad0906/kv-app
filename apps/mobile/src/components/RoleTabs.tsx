@@ -9,7 +9,7 @@ import { useAuth } from '../store/auth';
 export type TabDef = { name: string; label: string; icon: IconName };
 export const STUDENT_TABS: TabDef[] = [
   { name: 'home', label: 'nav.home', icon: 'home' }, { name: 'discover', label: 'nav.discover', icon: 'search' }, { name: 'sessions', label: 'nav.sessions', icon: 'calendar' },
-  { name: 'rankings', label: 'nav.rankings', icon: 'trophy' }, { name: 'profile', label: 'nav.profile', icon: 'user' },
+  { name: 'play', label: 'nav.play', icon: 'ball' }, { name: 'rankings', label: 'nav.rankings', icon: 'trophy' }, { name: 'profile', label: 'nav.profile', icon: 'user' },
 ];
 export const ACADEMY_TABS: TabDef[] = [
   { name: 'home', label: 'nav.overview', icon: 'dashboard' }, { name: 'coaches', label: 'acad.coaches', icon: 'users' }, { name: 'profile', label: 'nav.profile', icon: 'user' },

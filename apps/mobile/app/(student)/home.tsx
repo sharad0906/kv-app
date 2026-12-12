@@ -18,6 +18,9 @@ import { istDate } from '../../src/lib/time';
 import { dayLabel } from '../../src/features/dashboard/util';
 import { useActivePlayer } from '../../src/store/player';
 import { Badges, BoardTeaser, FirstCoachHero, Hero, PopularBatches, SectionHead, SessionPager, StatRow, Steps, useNow } from '../../src/features/home/HomeSections';
+import { ConfirmResultCard, LiveNowStrip, PlayerRatingTile } from '../../src/features/home/PlayHome';
+import { useCareer, useLiveMatches, useMyMatches } from '../../src/api/matches';
+import { awaitingMe, liveOnly, showRatingTile } from '../../src/features/play/util';
 import { skillGain } from '../../src/features/home/sport';
 import { ratingTile } from '../../src/features/player/assessment';
 import { mapsUrl } from '../../src/features/sessions/util';
@@ -41,10 +44,15 @@ export default function Home() {
   const rows = (board.data?.pages?.[0]?.items ?? []).slice(0, 3);
   const next = h?.nextSession; const url = mapsUrl(next?.session?.venue?.lat, next?.session?.venue?.lng);
   const att = s?.attendanceThisMonth;
+  const liveQ = useLiveMatches(8); const submittedQ = useMyMatches('SUBMITTED'); const career = useCareer(player?.id, sport);
+  const liveItems = liveOnly(liveQ.data?.items); const confirmItems = awaitingMe((submittedQ.data?.pages ?? []).flatMap((p) => p.items ?? []));
   return (
     <Screen onRefresh={() => { void q.refetch(); void me.refetch(); void ps.refetch(); }} refreshing={q.isRefetching}>
       <Hero name={me.data?.name?.split(' ')[0] ?? ''} unread={me.data?.unreadNotifications ?? 0} sub={(s?.progressRank ?? s?.rank)?.rank ? t('home.heroRank', { n: (s.progressRank ?? s.rank)!.rank, label: (s.progressRank ?? s.rank)!.scopeLabel ?? '' }) : undefined} />
       <PlayerSwitcher />
+      <ConfirmResultCard items={confirmItems} />
+      <LiveNowStrip items={liveItems} />
+      {career.data && showRatingTile(career.data) ? <PlayerRatingTile career={career.data} /> : null}
       {q.isLoading ? <><Skeleton height={130} round={20} /><Skeleton height={96} round={16} /><Skeleton height={150} round={16} /></> : q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : (
         <>
           {(h?.renewalsDue ?? []).map((e) => (
