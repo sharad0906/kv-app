@@ -21,7 +21,7 @@ type Form = z.infer<typeof schema>;
 /** After OTP: applies the role chosen on S01 (POST /me/roles). Players give name + gender (DOB captured on S01). */
 export default function Profile() {
   const { t } = useTranslation();
-  const { role, dob } = useOnboarding();
+  const { role, dob, playerOnly } = useOnboarding();
   const add = useAddRole();
   const [err, setErr] = useState<string | undefined>();
   const started = useRef(false); const finished = useRef(false);
@@ -30,13 +30,13 @@ export default function Profile() {
   const finish = (r: NonNullable<typeof role>) => {
     finished.current = true; // clear() resets role; don't bounce back to S01
     useOnboarding.getState().clear();
-    const nextRoute = r === 'STUDENT' ? '/onboarding/sports' : r === 'COACH' ? '/coach-onboarding/1' : r === 'ACADEMY_ADMIN' ? '/(academy)/home' : '/(student)/home';
+    const nextRoute = r === 'STUDENT' && playerOnly ? '/(student)/home' : r === 'STUDENT' ? '/onboarding/sports' : r === 'COACH' ? '/coach-onboarding/1' : r === 'ACADEMY_ADMIN' ? '/(academy)/home' : '/(student)/home';
     router.replace({ pathname: '/onboarding/location', params: { next: nextRoute } } as never);
   };
   const apply = async (selfPlayer?: Schemas['PlayerCreate']) => {
     if (!role) return;
     setErr(undefined);
-    try { await add.mutateAsync({ role, selfPlayer }); finish(role); } catch (e) { setErr(errorMessage(errorCode(e), t)); }
+    try { await add.mutateAsync({ role, selfPlayer, ...(playerOnly ? { playerOnly: true } : {}) }); finish(role); } catch (e) { setErr(errorMessage(errorCode(e), t)); }
   };
   useEffect(() => {
     if (finished.current) return;
@@ -53,7 +53,7 @@ export default function Profile() {
   return (
     <Screen footer={<Button flex title={t('common.continue')} loading={add.isPending}
       onPress={() => void handleSubmit((v) => apply({ firstName: v.firstName, lastName: v.lastName, gender: v.gender, dob: dob! }))()} />}>
-      <Text variant="h1" style={{ marginTop: 8 }}>{t('role.student')}</Text>
+      <Text variant="h1" style={{ marginTop: 8 }}>{t(playerOnly ? 'role.player' : 'role.student')}</Text>
       <Controller control={control} name="firstName" render={({ field }) => <Field label={t('role.firstName')} value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.firstName ? t('errors.VALIDATION_FAILED') : undefined} />} />
       <Controller control={control} name="lastName" render={({ field }) => <Field label={t('role.lastName')} value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.lastName ? t('errors.VALIDATION_FAILED') : undefined} />} />
       <Text variant="xs" weight={600} color={colors.muted}>{t('role.gender')}</Text>

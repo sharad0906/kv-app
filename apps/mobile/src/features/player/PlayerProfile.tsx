@@ -1,4 +1,6 @@
 import { PlayerSection } from '../play/PlayerSection';
+import { SportChips } from '../persona/Views';
+import { settleSport } from '../persona/persona';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
@@ -13,12 +15,13 @@ import { errorCode } from '../../lib/api';
 import { dayLabel } from '../dashboard/util';
 
 /** S07 Player profile & skills (US-PLAYER-01). D-83: sport tabs come from enrolledSports (CC-14), never self-added; coach view shows the player's sports. */
-export function PlayerProfile({ player, coach, defaultSport }: { player: Pick<Schemas['Player'], 'id' | 'displayName' | 'avatarUrl' | 'sports' | 'city'> & { sports?: { sportCode?: string }[] }; coach?: boolean; defaultSport?: string }) {
+export function PlayerProfile({ player, coach, own, defaultSport }: { player: Pick<Schemas['Player'], 'id' | 'displayName' | 'avatarUrl' | 'sports' | 'city'> & { sports?: { sportCode?: string }[] }; coach?: boolean; own?: { student: boolean; player: boolean; played: string[] }; defaultSport?: string }) {
   const { t } = useTranslation(); const sports = (player as { enrolledSports?: { sportCode?: string }[] }).enrolledSports ?? player.sports ?? []; const [sport, setSport] = useState<string | undefined>(defaultSport ?? sports[0]?.sportCode);
   useEffect(() => { if (!sport && sports[0]?.sportCode) setSport(sports[0].sportCode); }, [sports, sport]);
   const q = usePlayerSport(player.id, sport); const hist = usePlayerAssessments(player.id, sport, 6); const s = q.data; const rt = ratingTile(s);
   const la = s?.latestAssessment; const top = topSkill(la?.scores); const rows = (hist.data?.pages ?? []).flatMap((p) => p.items ?? []);
-  const playsBadminton = [...sports, ...(player.sports ?? [])].some((x) => x.sportCode === 'BADMINTON');
+  const both = !!own?.student && !!own?.player; const neither = !!own && !own.student && !own.player;
+  const showTraining = !own || own.student || neither; const showPlaying = !coach && !!own?.player; const [pSport, setPSport] = useState<string | undefined>(); const playSport = own ? settleSport(pSport, own.played) : undefined;
   const goAssess = () => router.push({ pathname: '/assess/[playerId]', params: { playerId: player.id!, sportCode: sport!, name: player.displayName ?? '' } });
   return (
     <View style={{ gap: 14 }}>
@@ -26,10 +29,12 @@ export function PlayerProfile({ player, coach, defaultSport }: { player: Pick<Sc
         <Avatar name={player.displayName ?? ''} uri={player.avatarUrl} size="lg" />
         <View style={{ flex: 1 }}>
           <Text size={18} weight={800} color="#fff" testID="player-name">{player.displayName}</Text>
-          <Text variant="xs" color="#B6C3DA">{[sports.map((x) => x.sportCode).join(' · '), player.city?.name].filter(Boolean).join(' · ')}</Text>
+          <Text variant="xs" color="#B6C3DA">{[[...sports.map((x) => x.sportCode), ...(own?.played ?? [])].filter((c, i, a) => c && a.indexOf(c) === i).join(' · '), player.city?.name].filter(Boolean).join(' · ')}</Text>
           {s?.currentCoach ? <Text variant="xs" weight={600} color="#fff" style={{ marginTop: 4 }}>{t('player.coach', { name: s.currentCoach.displayName })}</Text> : null}
         </View>
       </Card>
+      {showTraining ? (<>
+      {both ? <Text variant="h2" testID="training-head">{t('persona.training')}</Text> : null}
       {sports.length ? (
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }} accessibilityRole="tablist">
           {sports.map((x) => <Pressable key={x.sportCode} onPress={() => setSport(x.sportCode)} accessibilityRole="tab" accessibilityState={{ selected: sport === x.sportCode }} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, borderRadius: 22, backgroundColor: sport === x.sportCode ? colors.primary : colors.card, borderWidth: 1, borderColor: colors.border }}><Text weight={600} color={sport === x.sportCode ? '#fff' : colors.ink}>{x.sportCode}</Text></Pressable>)}
@@ -66,7 +71,12 @@ export function PlayerProfile({ player, coach, defaultSport }: { player: Pick<Sc
           {coach ? <Button title={t('stud.assess')} testID="assess-cta" onPress={goAssess} /> : null}
         </>
       ) : null}
-      {!coach && player.id && playsBadminton ? <PlayerSection playerId={player.id} sportCode="BADMINTON" /> : null}
+      </>) : null}
+      {showPlaying && player.id && playSport ? (<>
+        {both ? <Text variant="h2" testID="playing-head">{t('persona.playing')}</Text> : null}
+        <SportChips codes={own!.played} active={playSport} onPick={setPSport} />
+        <PlayerSection playerId={player.id} sportCode={playSport} />
+      </>) : null}
     </View>
   );
 }

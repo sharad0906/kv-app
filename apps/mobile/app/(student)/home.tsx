@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -18,10 +18,11 @@ import { istDate } from '../../src/lib/time';
 import { dayLabel } from '../../src/features/dashboard/util';
 import { useActivePlayer } from '../../src/store/player';
 import { Badges, BoardTeaser, FirstCoachHero, Hero, PopularBatches, SectionHead, SessionPager, StatRow, Steps, useNow } from '../../src/features/home/HomeSections';
-import { useMyContactRequests } from '../../src/api/selector';
-import { ConfirmResultCard, ContactRequestCard, LiveNowStrip, PlayerRatingTile } from '../../src/features/home/PlayHome';
-import { useCareer, useLiveMatches, useMyMatches } from '../../src/api/matches';
-import { awaitingMe, liveOnly, showRatingTile } from '../../src/features/play/util';
+import { useMyMatches } from '../../src/api/matches';
+import { PlayingHome } from '../../src/features/persona/PlayingHome';
+import { ScorerTaskCard, SportChips, ViewSwitch } from '../../src/features/persona/Views';
+import { enrolledCodes, nextMatchAt, personasOf, pickView, playedCodes, settleSport } from '../../src/features/persona/persona';
+import { useHomeView } from '../../src/store/view';
 import { skillGain } from '../../src/features/home/sport';
 import { ratingTile } from '../../src/features/player/assessment';
 import { mapsUrl } from '../../src/features/sessions/util';
@@ -31,7 +32,11 @@ import { errorCode } from '../../src/lib/api';
 export default function Home() {
   const { t } = useTranslation(); const me = useMe(); const q = useHome(); const h = q.data; const now = useNow(); const { playerId } = useActivePlayer();
   const player = me.data?.players?.find((p) => p.id === playerId) ?? me.data?.players?.find((p) => p.isSelf) ?? me.data?.players?.[0];
-  const own = h?.sports?.[0] ?? player?.sports?.[0]?.sportCode; const allSports = useSports(me.data?.city?.id);
+  const pers = personasOf(me.data); const enrolled = enrolledCodes(me.data, player?.id); const played = playedCodes(me.data); const hv = useHomeView();
+  useEffect(() => { void hv.hydrate(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const mine = useMyMatches(undefined, pers.student && pers.player); const [tSport, setTSport] = useState<string | undefined>(); const [pSport, setPSport] = useState<string | undefined>();
+  const view = pickView(pers, hv.view, h?.nextSession?.session?.startsAt, nextMatchAt((mine.data?.pages ?? []).flatMap((p) => p.items ?? [])));
+  const own = settleSport(tSport, enrolled.length ? enrolled : (h?.sports ?? [])); const playSport = settleSport(pSport, played); const allSports = useSports(me.data?.city?.id);
   const sport = own ?? allSports.data?.[0]?.code; // first-run users still get a leaderboard preview
   const ps = usePlayerSport(player?.id, own); const s = ps.data; const rt = ratingTile(s);
   const start = useStartThread(); const [scope, setScope] = useState<'CITY' | 'STATE'>('CITY');
@@ -45,17 +50,15 @@ export default function Home() {
   const rows = (board.data?.pages?.[0]?.items ?? []).slice(0, 3);
   const next = h?.nextSession; const url = mapsUrl(next?.session?.venue?.lat, next?.session?.venue?.lng);
   const att = s?.attendanceThisMonth;
-  const liveQ = useLiveMatches(8); const submittedQ = useMyMatches('SUBMITTED'); const career = useCareer(player?.id, sport);
-  const contactQ = useMyContactRequests('PENDING');
-  const liveItems = liveOnly(liveQ.data?.items); const confirmItems = awaitingMe((submittedQ.data?.pages ?? []).flatMap((p) => p.items ?? []));
+  const names = Object.fromEntries((allSports.data ?? []).map((x) => [x.code, x.name]));
   return (
     <Screen onRefresh={() => { void q.refetch(); void me.refetch(); void ps.refetch(); }} refreshing={q.isRefetching}>
-      <Hero name={me.data?.name?.split(' ')[0] ?? ''} unread={me.data?.unreadNotifications ?? 0} sub={(s?.progressRank ?? s?.rank)?.rank ? t('home.heroRank', { n: (s.progressRank ?? s.rank)!.rank, label: (s.progressRank ?? s.rank)!.scopeLabel ?? '' }) : undefined} />
+      <Hero name={me.data?.name?.split(' ')[0] ?? ''} unread={me.data?.unreadNotifications ?? 0} sub={view === 'TRAINING' && (s?.progressRank ?? s?.rank)?.rank ? t('home.heroRank', { n: (s.progressRank ?? s.rank)!.rank, label: (s.progressRank ?? s.rank)!.scopeLabel ?? '' }) : undefined} />
       <PlayerSwitcher />
-      <ConfirmResultCard items={confirmItems} />
-      <ContactRequestCard count={contactQ.data?.length ?? 0} />
-      <LiveNowStrip items={liveItems} />
-      {career.data && showRatingTile(career.data) ? <PlayerRatingTile career={career.data} /> : null}
+      <ScorerTaskCard tasks={me.data?.scorerTasks} />
+      {pers.student && pers.player ? <ViewSwitch value={view} onChange={hv.set} /> : null}
+      {view === 'PLAYING' ? <PlayingHome me={me.data} playerId={player?.id} sport={playSport} sports={played} onSport={setPSport} /> : (<>
+      <SportChips codes={enrolled} active={own} onPick={setTSport} names={names} />
       {q.isLoading ? <><Skeleton height={130} round={20} /><Skeleton height={96} round={16} /><Skeleton height={150} round={16} /></> : q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : (
         <>
           {(h?.renewalsDue ?? []).map((e) => (
@@ -91,6 +94,7 @@ export default function Home() {
           {s?.badges?.length ? <Badges items={s.badges} /> : (<><Badges locked items={[{ code: 'b1', label: t('home.bd1') }, { code: 'b2', label: t('home.bd2') }, { code: 'b3', label: t('home.bd3') }, { code: 'b4', label: t('home.bd4') }]} /><Text variant="sm" color={colors.muted}>{t('home.noBadges')}</Text></>)}
         </>
       )}
+      </>)}
     </Screen>
   );
 }

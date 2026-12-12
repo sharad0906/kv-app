@@ -9,23 +9,24 @@ import { useOnboarding, type PickedRole } from '../../src/store/onboarding';
 import { useAuth } from '../../src/store/auth';
 import { ageOn, parseDob } from '../../src/lib/age';
 
-const ROLES: { role: PickedRole; icon: IconName; title: string; sub: string }[] = [
-  { role: 'STUDENT', icon: 'user', title: 'role.student', sub: 'role.studentSub' },
-  { role: 'PARENT', icon: 'users', title: 'role.parent', sub: 'role.parentSub' },
-  { role: 'COACH', icon: 'badge', title: 'role.coach', sub: 'role.coachSub' },
-  { role: 'ACADEMY_ADMIN', icon: 'grid', title: 'role.academy', sub: 'role.academySub' },
+const ROLES: { key: string; role: PickedRole; playerOnly?: boolean; icon: IconName; title: string; sub: string }[] = [
+  { key: 'STUDENT', role: 'STUDENT', icon: 'user', title: 'role.student', sub: 'role.studentSub' },
+  { key: 'PLAYER', role: 'STUDENT', playerOnly: true, icon: 'ball', title: 'role.player', sub: 'role.playerSub' },
+  { key: 'PARENT', role: 'PARENT', icon: 'users', title: 'role.parent', sub: 'role.parentSub' },
+  { key: 'COACH', role: 'COACH', icon: 'badge', title: 'role.coach', sub: 'role.coachSub' },
+  { key: 'ACADEMY_ADMIN', role: 'ACADEMY_ADMIN', icon: 'grid', title: 'role.academy', sub: 'role.academySub' },
 ];
 
 /** S01 Welcome & role */
 export default function RoleScreen() {
   const { t } = useTranslation();
-  const [role, setRole] = useState<PickedRole>('STUDENT');
+  const [pick, setPick] = useState('STUDENT'); const choice = ROLES.find((r) => r.key === pick) ?? ROLES[0]; const role = choice.role;
   const [dobOpen, setDobOpen] = useState(false);
   const [dob, setDob] = useState(''); const [dobErr, setDobErr] = useState<string | undefined>();
   const signedIn = useAuth((s) => !!s.tokens);
 
   const go = (d: string | null) => {
-    useOnboarding.getState().setRole(role, d);
+    useOnboarding.getState().setRole(role, d, !!choice.playerOnly);
     router.push(signedIn ? '/onboarding/profile' : '/(auth)/phone');
   };
   const onContinue = () => (role === 'STUDENT' ? setDobOpen(true) : go(null));
@@ -47,9 +48,9 @@ export default function RoleScreen() {
       </View>
       <Text variant="h2">{t('role.title')}</Text>
       {ROLES.map((r) => {
-        const on = r.role === role;
+        const on = r.key === pick;
         return (
-          <Card key={r.role} onPress={() => setRole(r.role)} accessibilityLabel={`${t(r.title)}. ${t(r.sub)}`}
+          <Card key={r.key} onPress={() => setPick(r.key)} accessibilityLabel={`${t(r.title)}. ${t(r.sub)}`}
             style={[{ flexDirection: 'row', alignItems: 'center', gap: 12 }, on && { backgroundColor: colors.primarySoft, borderWidth: 2, borderColor: colors.primary }]}>
             <Icon name={r.icon} size={24} color={on ? colors.primary : colors.ink} />
             <View style={{ flex: 1, gap: 2 }}>

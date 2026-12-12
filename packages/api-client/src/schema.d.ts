@@ -330,6 +330,8 @@ export interface paths {
                     "application/json": {
                         role: components["schemas"]["Role"];
                         selfPlayer?: components["schemas"]["PlayerCreate"];
+                        /** @description STUDENT role only: Player (matches only), no coach or batch needed (D-161) */
+                        playerOnly?: boolean;
                     };
                 };
             };
@@ -8162,6 +8164,22 @@ export interface components {
             academyId?: string | null;
             unreadNotifications?: number;
             unreadMessages?: number;
+            /** @description Derived (D-91). student = has enrolledSports; player = has played matches or chose Player at onboarding */
+            personas?: {
+                student: boolean;
+                player: boolean;
+            };
+            playedSports?: {
+                sportCode: string;
+                /** @description omitted until a rated match */
+                rating?: number;
+                matches: number;
+            }[];
+            /** @description Matches I am scoring or nominated to score (SCHEDULED/LIVE); next = LIVE first, else soonest */
+            scorerTasks?: {
+                count: number;
+                next?: components["schemas"]["Match"] | null;
+            };
         };
         NotificationPref: {
             /** @enum {string} */

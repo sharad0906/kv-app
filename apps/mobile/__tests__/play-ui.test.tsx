@@ -47,3 +47,11 @@ test('home: contact card shows only when requests are pending', async () => {
   await render(<ContactRequestCard count={0} />); expect(screen.queryByTestId('contact-card')).toBeNull();
   await render(<ContactRequestCard count={2} />); await fireEvent.press(screen.getByText('Review')); expect(mockPush).toHaveBeenCalledWith('/match/contact-requests');
 });
+
+import { ScorerTaskCard, SportChips, ViewSwitch } from '../src/features/persona/Views';
+test('persona: scorer task card, view switch and sport chips', async () => {
+  await render(<ScorerTaskCard tasks={{ count: 0 }} />); expect(screen.queryByTestId('scorer-task')).toBeNull();
+  await render(<ScorerTaskCard tasks={{ count: 2, next: match({ status: 'LIVE', me: {} }) }} />); await fireEvent.press(screen.getByText('Open scorer')); expect(mockPush).toHaveBeenCalledWith('/match/m1/score');
+  const onChange = jest.fn(); await render(<ViewSwitch value="TRAINING" onChange={onChange} />); await fireEvent.press(screen.getByText('Playing')); expect(onChange).toHaveBeenCalledWith('PLAYING');
+  await render(<SportChips codes={['A']} onPick={jest.fn()} />); expect(screen.queryAllByTestId('sport-chips')).toHaveLength(0);
+});

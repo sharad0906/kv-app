@@ -9,7 +9,8 @@ import { Avatar, initials, BottomSheet, Button, Chip, EmptyState, ErrorState, Sk
 import type { Schemas } from '@kv/api-client';
 import { useMe, useSports } from '../../api/hooks';
 import { useLeaderboard } from '../../api/rankings';
-import { AGE_BANDS, changeMark, defaultSport, pinnedMe, podium, type LbType, type Scope, type Sel } from './util';
+import { boardSports, enrolledCodes, playedCodes } from '../persona/persona';
+import { AGE_BANDS, changeMark, pinnedMe, podium, type LbType, type Scope, type Sel } from './util';
 import { errorCode } from '../../lib/api';
 
 type Entry = Schemas['LeaderboardEntry'];
@@ -29,7 +30,8 @@ const Row = ({ e, me, onOpen }: { e: Entry; me?: boolean; onOpen?: (e: Entry) =>
 export function RankingsScreen({ mine }: { mine?: string[] }) {
   const { t } = useTranslation(); const me = useMe(); const sports = useSports(me.data?.city?.id);
   const [sel, setSel] = useState<Sel>({ type: 'COACH', scope: 'CITY' }); const [pick, setPick] = useState(false);
-  useEffect(() => { if (!sel.sportCode && sports.data) { const c = defaultSport(mine ?? me.data?.sportCodes, sports.data); if (c) setSel((s) => ({ ...s, sportCode: c })); } }, [sports.data, me.data?.sportCodes, mine, sel.sportCode]);
+  const allCodes = (sports.data ?? []).map((x) => x.code); const allowed = boardSports(sel.type, allCodes, mine ?? enrolledCodes(me.data), playedCodes(me.data));
+  useEffect(() => { const pref = [...(mine ?? enrolledCodes(me.data)), ...playedCodes(me.data)]; const c = sel.sportCode && allowed.includes(sel.sportCode) ? sel.sportCode : (pref.find((x) => allowed.includes(x)) ?? allowed[0]); if (c && c !== sel.sportCode) setSel((x) => ({ ...x, sportCode: c })); }, [allowed.join(','), sel.type, sel.sportCode]); // eslint-disable-line react-hooks/exhaustive-deps
   const openPlayer = (e: Entry) => router.push({ pathname: '/player/[id]', params: { id: e.entityId!, name: e.displayName ?? '', sportCode: sel.sportCode ?? 'BADMINTON' } } as never);
   const city = me.data?.city; const q = useLeaderboard(sel, city); const d = q.data?.pages[0];
   const items = (q.data?.pages ?? []).flatMap((p) => p.items ?? []); const { top, rest } = podium(items); const pinned = pinnedMe(d?.me, items);
@@ -80,7 +82,7 @@ export function RankingsScreen({ mine }: { mine?: string[] }) {
         <Text variant="label" color={colors.muted} style={{ textAlign: 'center' }}>{d?.formulaNote ?? t(sel.type === 'PROGRESS' ? 'rank.progressNote' : sel.type === 'PLAYER' ? 'rank.playerNote' : 'rank.formula')}</Text>
       </ScrollView>
       <BottomSheet visible={pick} onClose={() => setPick(false)} title={t('rank.sport')} closeLabel={t('common.close')}>
-        {(sports.data ?? []).map((s) => <Button key={s.code} variant={s.code === sel.sportCode ? 'primary' : 'secondary'} title={s.name} onPress={() => { set({ sportCode: s.code }); setPick(false); }} />)}
+        {(sports.data ?? []).filter((s) => allowed.includes(s.code)).map((s) => <Button key={s.code} variant={s.code === sel.sportCode ? 'primary' : 'secondary'} title={s.name} onPress={() => { set({ sportCode: s.code }); setPick(false); }} />)}
       </BottomSheet>
     </SafeAreaView>
   );

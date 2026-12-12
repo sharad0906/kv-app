@@ -27,7 +27,7 @@ export function useVerifyOtp() {
 export function useAddRole() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (b: { role: Schemas['Role']; selfPlayer?: Schemas['PlayerCreate'] }) => unwrap(await api.POST('/me/roles', { body: b })),
+    mutationFn: async (b: { role: Schemas['Role']; selfPlayer?: Schemas['PlayerCreate']; playerOnly?: boolean }) => unwrap(await api.POST('/me/roles', { body: b })),
     onSuccess: (me) => qc.setQueryData(qk.me, me),
   });
 }

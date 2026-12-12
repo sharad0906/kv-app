@@ -1,0 +1,32 @@
+import { View } from 'react-native';
+import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { colors } from '@kv/theme';
+import { Button, Card, Chip, Pill, SegmentedControl, Text } from '@kv/ui';
+import type { Schemas } from '@kv/api-client';
+import { gamesLabel, sideName } from '../play/util';
+import type { View as HomeView } from './persona';
+
+/** "Training | Playing" switch, only for people who are both. */
+export const ViewSwitch = ({ value, onChange }: { value: HomeView; onChange: (v: HomeView) => void }) => {
+  const { t } = useTranslation();
+  return <SegmentedControl<HomeView> value={value} onChange={onChange} options={[{ value: 'TRAINING', label: t('persona.training') }, { value: 'PLAYING', label: t('persona.playing') }]} />;
+};
+
+/** Sport chips for one view; shown only when there is a choice. */
+export function SportChips({ codes, active, onPick, names }: { codes: string[]; active?: string; onPick: (c: string) => void; names?: Record<string, string> }) {
+  if (codes.length < 2) return null;
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} testID="sport-chips">{codes.map((c) => <Chip key={c} label={names?.[c] ?? c} active={c === active} onPress={() => onPick(c)} />)}</View>;
+}
+
+/** Scoring is a task, not a persona: a card when I am scoring or nominated to score. */
+export function ScorerTaskCard({ tasks }: { tasks?: Schemas['Me']['scorerTasks'] }) {
+  const { t } = useTranslation(); const m = tasks?.next; if (!tasks?.count || !m) return null; const live = m.status === 'LIVE';
+  return (
+    <Card style={{ gap: 6, backgroundColor: colors.primarySoft, borderColor: colors.primary }} testID="scorer-task">
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Text weight={800}>{t('persona.scoreTask')}{tasks.count > 1 ? ` (${tasks.count})` : ''}</Text><Pill label={t(`play.status.${m.status}`)} tone={live ? 'orange' : 'blue'} /></View>
+      <Text variant="sm">{sideName(m.slots, 1)} {t('play.vs')} {sideName(m.slots, 2)}{live ? ` · ${gamesLabel(m.games)}` : ''}</Text>
+      <Button compact title={m.me?.isPendingScorer ? t('persona.respond') : live ? t('play.score') : t('play.start')} onPress={() => router.push(m.me?.isPendingScorer ? `/match/${m.id}` : `/match/${m.id}/score` as never)} />
+    </Card>
+  );
+}

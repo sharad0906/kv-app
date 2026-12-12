@@ -65,7 +65,9 @@
     "dobInvalid": "Enter a valid date of birth",
     "firstName": "First name",
     "lastName": "Last name",
-    "gender": "Gender"
+    "gender": "Gender",
+    "player": "Player (matches only)",
+    "playerSub": "Play matches, get a rating and rank. No coaching needed."
   },
   "gender": {
     "MALE": "Male",
@@ -1355,5 +1357,14 @@
     "handoverBody": "Choose who continues from the same score. They must accept.",
     "handoverSent": "Handover requested",
     "notScorer": "You are no longer the scorer for this match."
+  },
+  "persona": {
+    "training": "Training",
+    "playing": "Playing",
+    "scoreTask": "Scoring task",
+    "respond": "Respond",
+    "firstMatchTitle": "Play your first rated match",
+    "firstMatchBody": "Start a friendly match to get your player rating and rank.",
+    "topPlayers": "Top {{sport}} players"
   }
 }

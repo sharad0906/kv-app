@@ -8,17 +8,18 @@ import { PlayerProfile } from '../../src/features/player/PlayerProfile';
 import { usePlayers } from '../../src/api/family';
 import { useActivePlayer } from '../../src/store/player';
 import { AccountCard, Settings } from '../../src/features/settings/Settings';
-import { useLogout } from '../../src/api/hooks';
+import { useLogout, useMe } from '../../src/api/hooks';
+import { personasOf, playedCodes } from '../../src/features/persona/persona';
 
 /** Profile tab = S07 for the active player; settings (S20) arrive with FE-40 */
 export default function Profile() {
-  const { t } = useTranslation(); const logout = useLogout(); const players = usePlayers(); const { playerId } = useActivePlayer();
+  const { t } = useTranslation(); const logout = useLogout(); const players = usePlayers(); const me = useMe(); const { playerId } = useActivePlayer();
   const p = players.data?.find((x) => x.id === playerId) ?? players.data?.find((x) => x.isSelf) ?? players.data?.[0];
   return (
     <Screen onRefresh={() => { void players.refetch(); }} refreshing={players.isRefetching}>
       <Text variant="h1">{t('nav.profile')}</Text>
       <PlayerSwitcher />
-      {players.isLoading ? <Skeleton height={120} round={16} /> : p ? <PlayerProfile key={p.id} player={p} /> : null}
+      {players.isLoading ? <Skeleton height={120} round={16} /> : p ? <PlayerProfile key={p.id} player={p} own={p.isSelf !== false ? { ...personasOf(me.data), played: playedCodes(me.data) } : undefined} /> : null}
       <AccountCard />
       <Settings />
       <View style={{ gap: 10 }}>
