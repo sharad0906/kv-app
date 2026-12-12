@@ -43,6 +43,7 @@ for (const [name, phone] of [['student-only', '9000000004'], ['player-only', '90
     const training = me.personas?.student, playing = me.personas?.player;
     await expect(p.getByText('Playing', { exact: true })).toHaveCount(training && playing ? 1 : 0);
     if (training && !playing) await expect(p.getByText(/Find your first coach/i)).toHaveCount((me.enrolments ?? me.enrolledSports ?? me.sportCodes ?? []).length ? 0 : 1);
+    if (playing) { await p.goto('/match/mine'); await p.waitForTimeout(1500); const cards = await p.getByTestId('match-card').count(); if (cards) expect(await p.getByTestId('match-when').count()).toBeGreaterThan(0); await p.goto('/home'); await p.waitForTimeout(1200); }
     await p.getByRole('tab', { name: /Profile/i }).click(); await p.waitForTimeout(1200); await expect(p.getByText(/Something went wrong/)).toHaveCount(0);
     await p.getByRole('tab', { name: /Rankings/i }).click(); await p.waitForTimeout(1500); await expect(p.getByText(/Something went wrong/)).toHaveCount(0);
     expect(await p.locator('body').innerText()).toMatch(/Rank/i);

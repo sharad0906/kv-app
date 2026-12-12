@@ -101,3 +101,12 @@ it('either player on a self-scored ready match can start and score', () => {
   expect(canScoreMatch(m({}))).toBe(true); expect(primaryAction(m({}))).toBe('START'); expect(primaryAction(m({ status: 'LIVE' }))).toBe('SCORE');
   expect(canScoreMatch(m({ ready: false }))).toBe(false); expect(canScoreMatch(m({ scorer: { mode: 'USER' } }))).toBe(false); expect(canScoreMatch(m({ me: {} }))).toBe(false);
 });
+
+import { matchWhen, matchContext, sortMatches } from '../src/features/play/util';
+it('match card date, context and ordering', () => {
+  expect(matchWhen({ status: 'SCHEDULED', scheduledAt: '2026-12-14T19:00:00' })).toBe('Mon 14 Dec · 7:00 PM');
+  expect(matchWhen({ status: 'CONFIRMED', endedAt: '2026-12-12T10:00:00' })).toBe('Played 12 Dec');
+  expect(matchContext({ competitionName: 'Kochi Open', roundName: 'QF' })).toBe('Kochi Open · QF'); expect(matchContext({ sessionName: 'Sunday doubles' })).toBe('Sunday doubles');
+  const r = sortMatches([{ status: 'CONFIRMED', endedAt: '2026-12-01T00:00:00' }, { status: 'LIVE' }, { status: 'SCHEDULED', scheduledAt: '2026-12-20T00:00:00' }, { status: 'SCHEDULED', scheduledAt: '2026-12-14T00:00:00' }, { status: 'CONFIRMED', endedAt: '2026-12-10T00:00:00' }]);
+  expect(r.map((x) => x.status + (x.scheduledAt ?? x.endedAt ?? '').slice(5, 10))).toEqual(['SCHEDULED12-14', 'SCHEDULED12-20', 'LIVE', 'CONFIRMED12-10', 'CONFIRMED12-01']);
+});

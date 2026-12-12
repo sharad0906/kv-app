@@ -145,3 +145,26 @@ export type ScoringMode = 'QUICK' | 'DETAILED';
 /** Quick is the default for self-scored matches, Detailed when someone else scores. */
 export const defaultScoringMode = (scorerMode: 'SELF' | 'USER'): ScoringMode => (scorerMode === 'SELF' ? 'QUICK' : 'DETAILED');
 export const scoringModeOf = (m?: { scoringMode?: string | null; scorer?: { mode?: string } }): ScoringMode => ((m?.scoringMode as ScoringMode | undefined) ?? defaultScoringMode(m?.scorer?.mode === 'USER' ? 'USER' : 'SELF'));
+
+// ---- match card context (date/time, tournament/session, ordering) ----
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']; const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dm = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+const hm = (d: Date) => { const h = d.getHours(); return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+type When = { status?: string; scheduledAt?: string | null; startedAt?: string | null; endedAt?: string | null };
+/** 'Mon 14 Dec · 7:00 PM' for upcoming, 'Played 12 Dec' once finished; empty when unscheduled. */
+export function matchWhen(m: When, played = 'Played'): string {
+  if (m.status === 'SCHEDULED') { if (!m.scheduledAt) return ''; const d = new Date(m.scheduledAt); return `${DAYS[d.getDay()]} ${dm(d)} · ${hm(d)}`; }
+  if (m.status === 'LIVE') return '';
+  const iso = m.endedAt ?? m.startedAt ?? m.scheduledAt; return iso ? `${played} ${dm(new Date(iso))}` : '';
+}
+/** 'Kochi Open · QF' or the session name. */
+export function matchContext(m: { competitionName?: string | null; roundName?: string | null; sessionName?: string | null }): string {
+  if (m.competitionName) return [m.competitionName, m.roundName].filter(Boolean).join(' · ');
+  return m.sessionName ?? '';
+}
+const rankOf = (s?: string) => (s === 'SCHEDULED' ? 0 : s === 'LIVE' ? 1 : 2);
+/** Upcoming soonest first, then live, then recent results (newest first). */
+export function sortMatches<T extends When>(items: T[]): T[] {
+  const t = (x?: string | null, d = Infinity) => (x ? new Date(x).getTime() : d);
+  return [...items].sort((a, b) => rankOf(a.status) - rankOf(b.status) || (rankOf(a.status) === 0 ? t(a.scheduledAt) - t(b.scheduledAt) : rankOf(a.status) === 2 ? t(b.endedAt ?? b.startedAt, 0) - t(a.endedAt ?? a.startedAt, 0) : 0));
+}

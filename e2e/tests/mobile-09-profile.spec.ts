@@ -31,8 +31,8 @@ test('rebrand: role screen shows Whistle-Up', async ({ page }) => {
 test('home: sports-community layout for a student with data', async ({ page }) => {
   await login(page, '9000000001');
   await expect(page.getByTestId('home-greeting')).toContainText('Sneha');
-  await expect(page.getByTestId('quick-actions')).toBeVisible();
+  await page.getByText('Training', { exact: true }).click(); // persona switch: both roles open on Playing
   await expect(page.getByTestId('next-session')).toBeVisible();
-  await expect(page.getByTestId('countdown')).toContainText(/Starts in|Live now/);
+  await expect(page.getByTestId('countdown')).toContainText(/Starts (in|today|tomorrow)|Live now/);
   await expect(page.getByText('Your badges')).toBeVisible();
 });

@@ -32,8 +32,9 @@ test('academy owner invites by phone, coach accepts, owner removes', async ({ pa
   const coach = await freshCoach();
   await login(page, OWNER);
   await page.getByRole('tab', { name: 'Coaches' }).click();
-  await page.getByTestId('academy-phone').last().fill(coach.phone);
-  await page.getByRole('button', { name: 'Send invite' }).last().click();
+  // two tabs stay mounted; the hidden Overview one is inert, so pick the live field
+  await page.locator('input[aria-label="Mobile number"]:not([inert] *)').fill(coach.phone);
+  await page.locator('[role=button]:not([inert] *)', { hasText: 'Send invite' }).click();
   await expect(page.getByText('Invite sent').first()).toBeVisible();
   const ct = await tokensFor(coach.phone);
   const invites = await (await fetch(`${API}/coach/academy-invites`, { headers: { authorization: `Bearer ${ct.accessToken}` } })).json();
@@ -43,7 +44,7 @@ test('academy owner invites by phone, coach accepts, owner removes', async ({ pa
   await page.getByRole('tab', { name: 'Coaches' }).click();
   const name = `Acad Coach ${coach.phone.slice(-4)}`;
   await expect(page.getByText(name).first()).toBeVisible();
-  await page.getByRole('button', { name: 'Remove' }).last().click();
+  await page.locator('[role=button]:not([inert] *)', { hasText: 'Remove' }).last().click();
   await page.getByRole('button', { name: 'Remove coach' }).click();
   await expect.poll(async () => (await members(await tokensFor(OWNER).then((t) => t.accessToken))).some((c) => c.displayName === name), { timeout: 8000 }).toBe(false);
 });

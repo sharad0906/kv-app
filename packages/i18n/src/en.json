@@ -1272,7 +1272,8 @@
     "land_OUT_LEFT": "Out wide left",
     "land_OUT_RIGHT": "Out wide right",
     "land_OUT_LONG": "Out long",
-    "land_SHORT_SERVE": "Short serve"
+    "land_SHORT_SERVE": "Short serve",
+    "played": "Played"
   },
   "tour": {
     "f_ALL": "All",

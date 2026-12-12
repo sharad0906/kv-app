@@ -15,7 +15,7 @@ test('coach: rankings podium, type and scope switches, own row highlighted', asy
   await expect(page.getByRole('button', { name: 'U-18' })).toBeVisible();
   await page.getByRole('button', { name: 'Women' }).click();
   await page.getByRole('button', { name: 'India' }).click();
-  await expect(page.getByText(/Separate leaderboards for every sport/)).toBeVisible();
+  await expect(page.getByText(/Elo-style from confirmed matches/)).toBeVisible();
   await page.getByTestId('sport-picker').click();
   await expect(page.getByRole('button', { name: 'Badminton' })).toBeVisible();
 });

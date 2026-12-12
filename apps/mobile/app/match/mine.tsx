@@ -4,13 +4,15 @@ import { errorMessage } from '@kv/i18n';
 import { Button, EmptyState, ErrorState, Skeleton } from '@kv/ui';
 import { Screen } from '../../src/components/Screen';
 import { PlayHeader } from '../../src/features/play/Header';
+import { sortMatches } from '../../src/features/play/util';
 import { MatchCard } from '../../src/features/play/PlayParts';
 import { useMyMatches } from '../../src/api/matches';
 import { errorCode } from '../../src/lib/api';
 
 /** My matches: participant, scorer or creator; action-needed first */
 export default function MyMatches() {
-  const { t } = useTranslation(); const q = useMyMatches(); const items = (q.data?.pages ?? []).flatMap((p) => p.items ?? []).sort((a, b) => Number(!!b.me?.needsMyAction) - Number(!!a.me?.needsMyAction));
+  const { t } = useTranslation(); const q = useMyMatches(); const all = (q.data?.pages ?? []).flatMap((p) => p.items ?? []);
+  const items = [...all.filter((m) => m.me?.needsMyAction), ...sortMatches(all.filter((m) => !m.me?.needsMyAction))];
   return (
     <Screen onRefresh={() => { void q.refetch(); }} refreshing={q.isRefetching && !q.isFetchingNextPage}>
       <PlayHeader title={t('play.myMatches')} />

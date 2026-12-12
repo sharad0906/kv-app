@@ -1272,7 +1272,8 @@
     "land_OUT_LEFT": "बाएँ बाहर",
     "land_OUT_RIGHT": "दाएँ बाहर",
     "land_OUT_LONG": "पीछे बाहर",
-    "land_SHORT_SERVE": "छोटी सर्व"
+    "land_SHORT_SERVE": "छोटी सर्व",
+    "played": "खेला"
   },
   "tour": {
     "f_ALL": "सभी",

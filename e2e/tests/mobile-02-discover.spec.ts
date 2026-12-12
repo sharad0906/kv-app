@@ -23,7 +23,8 @@ test('student: discover -> coach profile -> book free trial', async ({ page }) =
   await expect(page.getByText('Find a coach', { exact: true }).last()).toBeVisible();
   await page.getByRole('button', { name: /Choose city/ }).click();
   await page.getByRole('button', { name: /^Kochi/ }).click();
-  await page.getByText('Ravi Kumar').first().click();
+  await page.locator('input:not([inert] *)').first().fill('Ravi');
+  await page.getByText('Ravi Kumar').last().click();
   await expect(page.getByText('Coach profile')).toBeVisible();
   await expect(page.getByText('Coach Score')).toBeVisible();
   await page.getByRole('button', { name: 'Book free trial' }).click();
