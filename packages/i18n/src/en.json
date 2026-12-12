@@ -1273,7 +1273,21 @@
     "land_OUT_RIGHT": "Out wide right",
     "land_OUT_LONG": "Out long",
     "land_SHORT_SERVE": "Short serve",
-    "played": "Played"
+    "played": "Played",
+    "visibility": "Who can watch",
+    "vis_PUBLIC": "Public",
+    "vis_FOLLOWERS": "Followers",
+    "vis_PRIVATE": "Private",
+    "visHint_PUBLIC": "Anyone signed in can watch live and read the result. Listed in Live now for your city.",
+    "visHint_FOLLOWERS": "Only the players' followers and followers of the session or tournament.",
+    "visHint_PRIVATE": "Only the players, the scorer and you.",
+    "visMinor": "If a child plays, Public is held at Followers until a parent allows it.",
+    "visCapped": "Held at Followers until a parent allows Public.",
+    "publicConsent": "Allow this match to be public?",
+    "allowPublic": "Allow public",
+    "privateMatch": "This match is private",
+    "follow": "Follow",
+    "following": "Following"
   },
   "tour": {
     "f_ALL": "All",

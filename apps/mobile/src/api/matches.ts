@@ -43,6 +43,8 @@ export function useMatchAction(matchId: string) {
     rally: useMutation({ mutationFn: async (b: Schemas['RallyCreate']) => unwrap(await api.POST('/matches/{id}/rallies', { ...id(matchId), body: b })), onSuccess: setLive }),
     undo: useMutation({ mutationFn: async (n: number) => unwrap(await api.DELETE('/matches/{id}/rallies', { params: { path: { id: matchId }, query: { count: n } } })), onSuccess: setLive }),
     editRally: useMutation({ mutationFn: async (v: { rallyId: string; body: Schemas['RallyPatch'] }) => unwrap(await api.PATCH('/matches/{id}/rallies/{rallyId}', { params: { path: { id: matchId, rallyId: v.rallyId } }, body: v.body })), onSuccess: setLive }),
+    setVisibility: useMutation({ mutationFn: async (visibility: Schemas['MatchPatch']['visibility']) => unwrap(await api.PATCH('/matches/{id}', { ...id(matchId), body: { visibility } })), ...o }),
+    publicConsent: useMutation({ mutationFn: async (allow: boolean) => unwrap(await api.PUT('/matches/{id}/public-consent', { ...id(matchId), body: { allow } })), ...o }),
     submit: useMutation({ mutationFn: async (b: Schemas['MatchSubmit']) => unwrap(await api.POST('/matches/{id}/submit', { ...id(matchId), body: b })), ...o }),
     confirm: useMutation({ mutationFn: async () => unwrap(await api.POST('/matches/{id}/confirm', id(matchId))), ...o }),
     dispute: useMutation({ mutationFn: async (reason: string) => unwrap(await api.POST('/matches/{id}/dispute', { ...id(matchId), body: { reason } })), ...o }),
@@ -59,3 +61,8 @@ export const useH2H = (playerId?: string, sportCode?: string, vsPlayerId?: strin
 
 /** Scorer by phone (CC-18): 404 means no such user. */
 export async function lookupUserByPhone(phone: string) { return unwrap(await api.GET('/users/lookup', { params: { query: { phone } } })); }
+
+export function useFollowUser(userId?: string) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: async (on: boolean) => (on ? unwrap(await api.POST('/users/{id}/follow', { params: { path: { id: userId! } } })) : unwrap(await api.DELETE('/users/{id}/follow', { params: { path: { id: userId! } } }))), onSuccess: () => { void qc.invalidateQueries({ queryKey: ['follows'] }); } });
+}

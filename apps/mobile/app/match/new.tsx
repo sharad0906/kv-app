@@ -9,7 +9,7 @@ import type { Schemas } from '@kv/api-client';
 import { Screen } from '../../src/components/Screen';
 import { PlayHeader } from '../../src/features/play/Header';
 import { PlayerPicker } from '../../src/features/play/PlayParts';
-import { buildCreate, defaultScoringMode, eligibleScorers, type ScoringMode, inviteShareText, otherSlots, type Category, type Pick1 } from '../../src/features/play/util';
+import { buildCreate, defaultScoringMode, defaultVisibility, VISIBILITIES, type Visibility, eligibleScorers, type ScoringMode, inviteShareText, otherSlots, type Category, type Pick1 } from '../../src/features/play/util';
 import { useCreateMatch } from '../../src/api/matches';
 import { usePlaySession, usePlaySessionActions } from '../../src/api/playSessions';
 import { useMe, useSports } from '../../src/api/hooks';
@@ -24,14 +24,14 @@ export default function NewMatch() {
   const [category, setCategory] = useState<Category>('SINGLES'); const [format, setFormat] = useState<Schemas['MatchFormat']>('BEST_OF_3'); const [pts, setPts] = useState<11 | 15 | 21>(21);
   const [deuce, setDeuce] = useState(true); const [fun, setFun] = useState(true);
   const [picks, setPicks] = useState<Record<number, Pick1>>({}); const [slot, setSlot] = useState<number | null>(null);
-  const [scorerMode, setScorerMode] = useState<'SELF' | 'USER'>('SELF'); const [modePick, setModePick] = useState<ScoringMode | null>(null); const scoringMode = modePick ?? defaultScoringMode(scorerMode); const [scorer, setScorer] = useState<Pick1 | undefined>(); const [pickScorer, setPickScorer] = useState(false);
+  const [scorerMode, setScorerMode] = useState<'SELF' | 'USER'>('SELF'); const [modePick, setModePick] = useState<ScoringMode | null>(null); const scoringMode = modePick ?? defaultScoringMode(scorerMode); const [visibility, setVisibility] = useState<Visibility>(defaultVisibility); const [scorer, setScorer] = useState<Pick1 | undefined>(); const [pickScorer, setPickScorer] = useState(false);
   const [err, setErr] = useState<string | null>(null); const [made, setMade] = useState<Schemas['Match'] | null>(null);
   const slots = otherSlots(category); const labels = category === 'SINGLES' ? [t('play.opponent')] : [t('play.partner'), t('play.opponent'), t('play.opponent2')];
   const chosen = slots.map((_, i) => picks[i]).filter(Boolean) as Pick1[];
   const exclude = chosen.map((p) => p.playerId).filter(Boolean) as string[];
   const eligible = eligibleScorers(sess.data, [me.data?.id, ...chosen.map((p) => p.userId)]);
   const submit = () => {
-    const r = buildCreate({ sportCode, category, format, pointsPerGame: pts, deuce, fun, locale: i18n.language === 'hi' ? 'hi' : 'en', myPlayerId: playerId ?? undefined, picks: chosen, scorerMode, scorer, scoringMode });
+    const r = buildCreate({ sportCode, category, format, pointsPerGame: pts, deuce, fun, locale: i18n.language === 'hi' ? 'hi' : 'en', myPlayerId: playerId ?? undefined, picks: chosen, scorerMode, scorer, scoringMode, visibility });
     if (!r.body) { setErr(t(r.error === 'scorer' ? 'play.errScorer' : 'play.errPlayers')); return; } setErr(null);
     create.mutate(r.body, { onSuccess: (m) => { const links = (m.slots ?? []).filter((s) => s.inviteUrl); if (links.length) setMade(m); else { toast(t('play.created'), 'success'); router.replace(`/match/${m.id}` as never); } }, onError: (e) => toast(errorMessage(errorCode(e), t), 'error') });
   };
@@ -75,6 +75,9 @@ export default function NewMatch() {
       <Radio selected={scorerMode === 'USER'} onPress={() => { setScorerMode('USER'); if (!sessionId) setPickScorer(true); }} label={`${t('play.scoreFriend')} · ${t('play.scoreFriendSub')}`} />
       {scorerMode === 'USER' && sessionId ? (<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} testID="session-scorers">{eligible.length ? eligible.map((e) => <Chip key={e.userId} label={`${e.displayName}${e.kind === 'FOLLOWER' ? ' · ' + t('ps.follower') : ''}`} active={scorer?.userId === e.userId} onPress={() => setScorer({ sideNo: 1, label: e.displayName, userId: e.userId })} />) : <Text variant="sm" color={colors.muted}>{t('ps.noScorers')}</Text>}</View>) : null}
       {scorerMode === 'USER' && !sessionId ? <Card onPress={() => setPickScorer(true)} style={{ flexDirection: 'row', gap: 10 }}><Text weight={700} style={{ flex: 1 }}>{scorer?.label ?? t('play.pickScorer')}</Text><Text variant="sm" weight={700} color={colors.primary}>{t('play.change')}</Text></Card> : null}
+      <Text weight={800}>{t('play.visibility')}</Text>
+      <SegmentedControl<Visibility> value={visibility} onChange={setVisibility} options={VISIBILITIES.map((v) => ({ value: v, label: t(`play.vis_${v}`) }))} />
+      <Text variant="xs" color={colors.muted} testID="visibility-hint">{t(`play.visHint_${visibility}`)} {t('play.visMinor')}</Text>
       <Text weight={800}>{t('play.scoringMode')}</Text>
       <SegmentedControl<ScoringMode> value={scoringMode} onChange={setModePick} options={[{ value: 'QUICK', label: t('play.modeQuick') }, { value: 'DETAILED', label: t('play.modeDetailed') }]} />
       <Text variant="xs" color={colors.muted}>{t(scoringMode === 'QUICK' ? 'play.modeQuickHint' : 'play.modeDetailedHint')}</Text>

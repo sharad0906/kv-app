@@ -34,7 +34,7 @@ test('J4 play session: members, queue, member scorer', async ({ browser }) => {
   await call(sneha, 'POST', `/sessions/${s.id}/members`, { userId: await uid(arjun) }); await call(arjun, 'PATCH', `/sessions/${s.id}/members/${await uid(arjun)}`, { accept: true });
   const q = await call(sneha, 'POST', `/sessions/${s.id}/matches`, { sportCode: 'BADMINTON', category: 'SINGLES', format: 'SINGLE_GAME', pointsPerGame: 11, players: [{ playerId: await selfPlayerId(anjali) }], scorerMode: 'USER', scorerUserId: await uid(arjun) });
   await call(sneha, 'PATCH', `/sessions/${s.id}/matches`, { matchIds: [q.id] });
-  const ui = await mobilePage(browser, sneha, `/play-session/${s.id}`); await expect(ui.getByText(s.name)).toBeVisible({ timeout: 15000 });
+  const ui = await mobilePage(browser, sneha, `/play-session/${s.id}`); await expect(ui.getByText(s.name).first()).toBeVisible({ timeout: 15000 });
   await accept(anjali, q.id).catch(() => null); await call(arjun, 'POST', `/matches/${q.id}/scorer/accept`).catch(() => null);
   await call(arjun, 'POST', `/matches/${q.id}/start`); await playPoints(arjun, q.id, Array(11).fill(2)); await call(arjun, 'POST', `/matches/${q.id}/submit`, {});
   await call(sneha, 'POST', `/matches/${q.id}/confirm`); await call(anjali, 'POST', `/matches/${q.id}/confirm`).catch((e) => console.log('J4 anjali', String(e).slice(0, 200))); expect((await call(sneha, 'GET', `/matches/${q.id}`)).status).toBe('CONFIRMED');

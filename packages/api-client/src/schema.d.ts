@@ -7789,6 +7789,111 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/users/{id}/follow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Follow a player (an adult account with a self player; minors cannot be followed). Followers see that player FOLLOWERS-visible matches */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Follow"];
+                    };
+                };
+            };
+        };
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matches/{id}/public-consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Parent of a minor player opts the match in to (or out of) PUBLIC visibility */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        allow: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Match"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/competitions/{id}/follow": {
         parameters: {
             query?: never;
@@ -9187,6 +9292,10 @@ export interface components {
             kind: components["schemas"]["MatchKind"];
             /** Format: uuid */
             competitionId?: string | null;
+            competitionName?: string | null;
+            /** @description e.g. QF, Final, Round 1 */
+            roundName?: string | null;
+            sessionName?: string | null;
             /** Format: uuid */
             sessionId?: string | null;
             queuePos?: number | null;
@@ -9210,6 +9319,13 @@ export interface components {
              * @enum {string}
              */
             scoringMode?: "QUICK" | "DETAILED";
+            /** @enum {string} */
+            visibility?: "PUBLIC" | "FOLLOWERS" | "PRIVATE";
+            /**
+             * @description what applies: a PRIVATE session caps its matches; a minor caps PUBLIC at FOLLOWERS until each minor parent opts in
+             * @enum {string}
+             */
+            effectiveVisibility?: "PUBLIC" | "FOLLOWERS" | "PRIVATE";
             commentaryTone?: components["schemas"]["CommentaryTone"];
             locale?: components["schemas"]["Locale"];
             court?: string | null;
@@ -9266,6 +9382,8 @@ export interface components {
                 isScorer?: boolean;
                 /** @description LIVE only: may post rallies */
                 canScore?: boolean;
+                /** @description I am the parent of a minor player in a PUBLIC match that is capped: show the opt-in */
+                canOptInPublic?: boolean;
                 /** @description SCHEDULED, ready, and I may score (self-scored: any participant or the creator; user-scored: the assigned scorer only) */
                 canStart?: boolean;
                 canSubmit?: boolean;
@@ -9303,6 +9421,11 @@ export interface components {
              * @enum {string}
              */
             scoringMode?: "QUICK" | "DETAILED";
+            /**
+             * @description default FOLLOWERS (D-96)
+             * @enum {string}
+             */
+            visibility?: "PUBLIC" | "FOLLOWERS" | "PRIVATE";
             locale?: components["schemas"]["Locale"];
             /**
              * Format: uuid
@@ -9336,6 +9459,11 @@ export interface components {
              * @enum {string}
              */
             scoringMode?: "QUICK" | "DETAILED";
+            /**
+             * @description creator may change while SCHEDULED or LIVE
+             * @enum {string}
+             */
+            visibility?: "PUBLIC" | "FOLLOWERS" | "PRIVATE";
             locale?: components["schemas"]["Locale"];
             /** @enum {string} */
             scorerMode?: "SELF" | "USER";
@@ -9865,7 +9993,7 @@ export interface components {
             /** Format: uuid */
             id?: string;
             /** @enum {string} */
-            targetType?: "SESSION" | "TOURNAMENT";
+            targetType?: "SESSION" | "TOURNAMENT" | "USER";
             /** Format: uuid */
             targetId?: string;
             name?: string;

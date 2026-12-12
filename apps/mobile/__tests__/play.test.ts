@@ -110,3 +110,10 @@ it('match card date, context and ordering', () => {
   const r = sortMatches([{ status: 'CONFIRMED', endedAt: '2026-12-01T00:00:00' }, { status: 'LIVE' }, { status: 'SCHEDULED', scheduledAt: '2026-12-20T00:00:00' }, { status: 'SCHEDULED', scheduledAt: '2026-12-14T00:00:00' }, { status: 'CONFIRMED', endedAt: '2026-12-10T00:00:00' }]);
   expect(r.map((x) => x.status + (x.scheduledAt ?? x.endedAt ?? '').slice(5, 10))).toEqual(['SCHEDULED12-14', 'SCHEDULED12-20', 'LIVE', 'CONFIRMED12-10', 'CONFIRMED12-01']);
 });
+
+import { visibilityOf, visibilityCapped, isPrivateError, defaultVisibility, buildCreate as bc } from '../src/features/play/util';
+it('visibility defaults, cap and private error', () => {
+  expect(defaultVisibility).toBe('FOLLOWERS'); expect(visibilityOf({ visibility: 'PUBLIC', effectiveVisibility: 'FOLLOWERS' })).toBe('FOLLOWERS');
+  expect(visibilityCapped({ visibility: 'PUBLIC', effectiveVisibility: 'FOLLOWERS' })).toBe(true); expect(visibilityCapped({ visibility: 'PRIVATE', effectiveVisibility: 'PRIVATE' })).toBe(false);
+  expect(isPrivateError('NOT_FOUND')).toBe(true); expect(isPrivateError('X')).toBe(false); void bc;
+});

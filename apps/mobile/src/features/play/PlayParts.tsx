@@ -5,7 +5,7 @@ import { colors } from '@kv/theme';
 import type { Schemas } from '@kv/api-client';
 import { Avatar, BottomSheet, Button, Card, Chip, Field, Icon, Pill, SegmentedControl, Skeleton, Text } from '@kv/ui';
 import { lookupUserByPhone, useMatchPlayerSearch, useRecentOpponents } from '../../api/matches';
-import { classifyQuery, matchContext, matchWhen, COLS, gamesLabel, isMoment, phone10, playerIdFromQr, ROWS, sideName, statusTone, validPhone, type Match, type Pick1 } from './util';
+import { visibilityGlyph, visibilityOf, classifyQuery, matchContext, matchWhen, COLS, gamesLabel, isMoment, phone10, playerIdFromQr, ROWS, sideName, statusTone, validPhone, type Match, type Pick1 } from './util';
 
 /** Big two-sided score with server marker and per-game history. */
 export function ScoreHeader({ slots, score, gamesWon, games, serving, gameNo, testID }: { slots?: Match['slots']; score?: { side1?: number; side2?: number }; gamesWon?: { side1?: number; side2?: number }; games?: Schemas['MatchGameScore'][]; serving?: Schemas['MatchLive']['serving']; gameNo?: number; testID?: string }) {
@@ -77,10 +77,10 @@ export function MatchCard({ m, onPress }: { m: Match; onPress: () => void }) {
     <Card onPress={onPress} style={{ gap: 6 }} accessibilityLabel={`${sideName(m.slots, 1)} ${t('play.vs')} ${sideName(m.slots, 2)}`} testID="match-card">
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text variant="sm" color={colors.muted}>{m.sportCode} · {t(`play.${m.category}`)}</Text>
-        <Pill label={t(`play.status.${m.status}`)} tone={statusTone(m.status)} />
+        <View style={{ flexDirection: 'row', gap: 6 }}><Text testID="vis-badge" accessibilityLabel={t(`play.vis_${visibilityOf(m)}`)}>{visibilityGlyph(visibilityOf(m))}</Text><Pill label={t(`play.status.${m.status}`)} tone={statusTone(m.status)} /></View>
       </View>
       <Text weight={700}>{sideName(m.slots, 1)} {t('play.vs')} {sideName(m.slots, 2)}</Text>
-      {matchContext(m as never) ? <Text variant="sm" weight={700} color={colors.primary} testID="match-context">{matchContext(m as never)}</Text> : null}
+      {matchContext(m) ? <Text variant="sm" weight={700} color={colors.primary} testID="match-context">{matchContext(m)}</Text> : null}
       {matchWhen(m, t('play.played')) ? <Text variant="sm" color={colors.muted} testID="match-when">{matchWhen(m, t('play.played'))}</Text> : null}
       {score ? <Text variant="sm" color={colors.muted}>{score}</Text> : null}
       {m.me?.needsMyAction ? <Text variant="sm" weight={700} color={colors.accent}>{m.status === 'SUBMITTED' ? t('play.confirm') : t('play.accept')}</Text> : null}

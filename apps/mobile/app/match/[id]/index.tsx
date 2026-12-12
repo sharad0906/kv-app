@@ -5,11 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
 import type { Schemas } from '@kv/api-client';
-import { Button, Card, ErrorState, Pill, Skeleton, Text, toast } from '@kv/ui';
+import { Button, Card, ErrorState, Pill, SegmentedControl, Skeleton, Text, toast } from '@kv/ui';
 import { Screen } from '../../../src/components/Screen';
 import { PlayHeader } from '../../../src/features/play/Header';
 import { CommentaryList, LangSwitch, ScoreHeader } from '../../../src/features/play/PlayParts';
-import { inviteShareText, mergeFeed, primaryAction, sideName, statusTone } from '../../../src/features/play/util';
+import { inviteShareText, isPrivateError, mergeFeed, primaryAction, sideName, statusTone, VISIBILITIES, visibilityCapped, visibilityGlyph, visibilityOf, type Visibility } from '../../../src/features/play/util';
 import { useCommentary, useMatch, useMatchAction } from '../../../src/api/matches';
 import { useScorerActions } from '../../../src/api/playSessions';
 import { useActivePlayer } from '../../../src/store/player';
@@ -24,6 +24,7 @@ export default function MatchHub() {
   useEffect(() => { setLines([]); }, [locale]);
   useEffect(() => { if (feed.data) setLines(mergeFeed([], feed.data)); }, [feed.data]);
   if (q.isLoading) return <Screen><PlayHeader title={t('play.summary')} /><Skeleton height={140} round={20} /><Skeleton height={120} round={16} /></Screen>;
+  if (q.isError && isPrivateError(errorCode(q.error))) return <Screen><PlayHeader title={t('play.summary')} /><ErrorState message={t('play.privateMatch')} retryLabel={t('common.back')} onRetry={() => router.back()} /></Screen>;
   if (q.isError || !m) return <Screen><PlayHeader title={t('play.summary')} /><ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /></Screen>;
   const action = primaryAction(m); const final = m.status === 'CONFIRMED' || m.status === 'SUBMITTED' || m.status === 'DISPUTED';
   const mineInvited = (m.slots ?? []).find((s) => s.isMine && s.status === 'INVITED');
@@ -34,9 +35,18 @@ export default function MatchHub() {
   return (
     <Screen onRefresh={() => { void q.refetch(); }} refreshing={q.isRefetching}
       footer={main ? <Button flex title={main.title} loading={act.start.isPending || act.accept.isPending} onPress={main.go} testID="hub-primary" /> : undefined}>
-      <PlayHeader title={t('play.summary')} right={<Pill label={t(`play.status.${m.status}`)} tone={statusTone(m.status)} />} />
+      <PlayHeader title={t('play.summary')} right={<View style={{ flexDirection: 'row', gap: 6 }}><Pill label={`${visibilityGlyph(visibilityOf(m))} ${t(`play.vis_${visibilityOf(m)}`)}`} tone="blue" /><Pill label={t(`play.status.${m.status}`)} tone={statusTone(m.status)} /></View>} />
       <ScoreHeader slots={m.slots} gamesWon={m.gamesWon} games={m.games} score={m.games?.length ? { side1: m.games[m.games.length - 1].side1, side2: m.games[m.games.length - 1].side2 } : undefined} testID="hub-score" />
       <Text variant="sm" color={colors.muted}>{m.sportCode} · {t(`play.${m.category}`)} · {t(`play.${m.format}`)} · {m.pointsPerGame}{m.deuce ? ' · deuce' : ''}{m.court ? ` · ${t('play.court')} ${m.court}` : ''}</Text>
+      {m.me?.isCreator && (m.status === 'SCHEDULED' || m.status === 'LIVE') ? (
+        <View style={{ gap: 6 }} testID="visibility-edit">
+          <Text variant="sm" weight={700}>{t('play.visibility')}</Text>
+          <SegmentedControl<Visibility> value={(m.visibility ?? visibilityOf(m)) as Visibility} onChange={(v) => act.setVisibility.mutate(v, { onError: err })} options={VISIBILITIES.map((v) => ({ value: v, label: t(`play.vis_${v}`) }))} />
+          {visibilityCapped(m) ? <Text variant="xs" color={colors.accent} testID="visibility-capped">{t('play.visCapped')}</Text> : null}
+        </View>) : null}
+      {m.me?.canOptInPublic ? (
+        <Card style={{ gap: 6 }} testID="public-consent"><Text weight={800}>{t('play.publicConsent')}</Text>
+          <Button compact variant="secondary" title={t('play.allowPublic')} loading={act.publicConsent.isPending} onPress={() => act.publicConsent.mutate(true, { onError: err })} /></Card>) : null}
       {m.status === 'LIVE' ? <Button variant="secondary" title={t('play.watchLive')} onPress={() => router.push(`/match/${id}/live` as never)} testID="watch-live" /> : null}
       {mineInvited ? <Button variant="secondary" title={t('play.decline')} loading={act.decline.isPending} onPress={() => act.decline.mutate({ playerId: mineInvited.playerId ?? playerId ?? undefined }, { onError: err })} /> : null}
       {m.me?.isPendingScorer ? (
@@ -49,7 +59,7 @@ export default function MatchHub() {
         </Card>) : m.pendingScorer ? <Text variant="sm" color={colors.accent} testID="scorer-pending">{t('ps.pendingScorer', { name: m.pendingScorer.displayName ?? '' })}</Text> : null}
       <Text weight={800}>{t('play.players')}</Text>
       {(m.slots ?? []).map((s) => (
-        <Card key={`${s.sideNo}-${s.slotNo}`} style={{ gap: 6 }} testID="slot-row">
+        <Card key={`${s.sideNo}-${s.slotNo}`} style={{ gap: 6 }} testID="slot-row" onPress={s.playerId && !s.isMine ? () => router.push({ pathname: '/player/[id]', params: { id: s.playerId!, name: s.displayName ?? '', sportCode: m.sportCode, uid: s.userId ?? '' } } as never) : undefined}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Text weight={700} style={{ flex: 1 }}>{s.displayName || s.invitePhoneMasked || '?'}{s.isMine ? ` (${t('play.you')})` : ''}{s.rating ? ` · ${s.rating}` : ''}</Text>
             <Pill label={t(s.status === 'ACCEPTED' ? 'play.slotAccepted' : s.status === 'DECLINED' ? 'play.slotDeclined' : 'play.slotInvited')} tone={s.status === 'ACCEPTED' ? 'green' : s.status === 'DECLINED' ? 'orange' : 'yellow'} />

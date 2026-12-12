@@ -86,13 +86,13 @@ export function playerIdFromQr(text: string): string | null {
 
 export type Pick1 = { sideNo: 1 | 2; playerId?: string; invitePhone?: string; inviteName?: string; label: string; userId?: string | null };
 /** Create body from the setup form. Returns the first problem key when incomplete. */
-export function buildCreate(f: { sportCode: string; category: Category; format: Schemas['MatchFormat']; pointsPerGame: 11 | 15 | 21; deuce: boolean; fun: boolean; locale?: 'en' | 'hi'; myPlayerId?: string; picks: Pick1[]; scorerMode: 'SELF' | 'USER'; scorer?: Pick1; scoringMode?: ScoringMode }): { body?: Schemas['MatchCreate']; error?: 'players' | 'scorer' } {
+export function buildCreate(f: { sportCode: string; category: Category; format: Schemas['MatchFormat']; pointsPerGame: 11 | 15 | 21; deuce: boolean; fun: boolean; locale?: 'en' | 'hi'; myPlayerId?: string; picks: Pick1[]; scorerMode: 'SELF' | 'USER'; scorer?: Pick1; scoringMode?: ScoringMode; visibility?: Visibility }): { body?: Schemas['MatchCreate']; error?: 'players' | 'scorer' } {
   if (f.picks.length < otherSlots(f.category).length) return { error: 'players' };
   if (f.scorerMode === 'USER' && !f.scorer?.userId) return { error: 'scorer' };
   return { body: ({
     sportCode: f.sportCode as never, category: f.category, format: f.format, pointsPerGame: f.pointsPerGame, deuce: f.deuce, funCommentary: f.fun, locale: f.locale, myPlayerId: f.myPlayerId,
     players: f.picks.map((p) => ({ sideNo: p.sideNo, ...(p.playerId ? { playerId: p.playerId } : { invitePhone: p.invitePhone, inviteName: p.inviteName }) })),
-    scorerMode: f.scorerMode, scoringMode: f.scoringMode ?? defaultScoringMode(f.scorerMode), ...(f.scorerMode === 'USER' ? { scorerUserId: f.scorer!.userId! } : {}),
+    scorerMode: f.scorerMode, scoringMode: f.scoringMode ?? defaultScoringMode(f.scorerMode), ...(f.visibility ? { visibility: f.visibility } : {}), ...(f.scorerMode === 'USER' ? { scorerUserId: f.scorer!.userId! } : {}),
   }) };
 }
 
@@ -168,3 +168,14 @@ export function sortMatches<T extends When>(items: T[]): T[] {
   const t = (x?: string | null, d = Infinity) => (x ? new Date(x).getTime() : d);
   return [...items].sort((a, b) => rankOf(a.status) - rankOf(b.status) || (rankOf(a.status) === 0 ? t(a.scheduledAt) - t(b.scheduledAt) : rankOf(a.status) === 2 ? t(b.endedAt ?? b.startedAt, 0) - t(a.endedAt ?? a.startedAt, 0) : 0));
 }
+
+// ---- visibility (D-96) ----
+export type Visibility = 'PUBLIC' | 'FOLLOWERS' | 'PRIVATE';
+export const VISIBILITIES: Visibility[] = ['PUBLIC', 'FOLLOWERS', 'PRIVATE'];
+/** Friendlies default to followers; a tournament match inherits the tournament (public). */
+export const defaultVisibility: Visibility = 'FOLLOWERS';
+export const visibilityOf = (m?: { visibility?: string | null; effectiveVisibility?: string | null }): Visibility => ((m?.effectiveVisibility ?? m?.visibility ?? defaultVisibility) as Visibility);
+export const visibilityGlyph = (v: Visibility): string => (v === 'PUBLIC' ? '\u{1F441}' : v === 'PRIVATE' ? '\u{1F512}' : '\u{1F465}');
+/** The creator picked something wider than the server allows (a minor caps PUBLIC at followers). */
+export const visibilityCapped = (m?: { visibility?: string | null; effectiveVisibility?: string | null }): boolean => !!m?.visibility && !!m?.effectiveVisibility && m.visibility !== m.effectiveVisibility;
+export const isPrivateError = (code?: string): boolean => code === 'NOT_FOUND' || code === 'FORBIDDEN';
