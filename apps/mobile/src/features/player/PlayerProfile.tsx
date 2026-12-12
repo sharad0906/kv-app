@@ -4,20 +4,17 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
-import { Avatar, BottomSheet, Button, Card, EmptyState, ErrorState, Pill, Skeleton, SkillBar, StatTile, Text, toast } from '@kv/ui';
+import { Avatar, Button, Card, EmptyState, ErrorState, Pill, Skeleton, SkillBar, StatTile, Text } from '@kv/ui';
 import type { Schemas } from '@kv/api-client';
 import { usePlayerAssessments, usePlayerSport } from '../../api/players';
 import { deltaView, ratingTile, topSkill } from './assessment';
 import { errorCode } from '../../lib/api';
-import { useRemovePlayerSport } from '../../api/family';
 import { dayLabel } from '../dashboard/util';
 
-/** S07 Player profile & skills (US-PLAYER-01); `coach` hides the add-sport tab and shows Assess */
+/** S07 Player profile & skills (US-PLAYER-01). D-83: sport tabs come from enrolledSports (CC-14), never self-added; coach view shows the player's sports. */
 export function PlayerProfile({ player, coach, defaultSport }: { player: Pick<Schemas['Player'], 'id' | 'displayName' | 'avatarUrl' | 'sports' | 'city'> & { sports?: { sportCode?: string }[] }; coach?: boolean; defaultSport?: string }) {
-  const { t } = useTranslation(); const sports = player.sports ?? []; const [sport, setSport] = useState<string | undefined>(defaultSport ?? sports[0]?.sportCode);
+  const { t } = useTranslation(); const sports = (player as { enrolledSports?: { sportCode?: string }[] }).enrolledSports ?? player.sports ?? []; const [sport, setSport] = useState<string | undefined>(defaultSport ?? sports[0]?.sportCode);
   useEffect(() => { if (!sport && sports[0]?.sportCode) setSport(sports[0].sportCode); }, [sports, sport]);
-  const [edit, setEdit] = useState(false); const [rm, setRm] = useState<string | null>(null); const removeSport = useRemovePlayerSport(player.id);
-  const doRemove = async () => { const c = rm; if (!c) return; try { await removeSport.mutateAsync(c); setRm(null); if (sport === c) setSport(undefined); } catch (e) { setRm(null); toast(errorMessage(errorCode(e), t), 'error'); } };
   const q = usePlayerSport(player.id, sport); const hist = usePlayerAssessments(player.id, sport, 6); const s = q.data; const rt = ratingTile(s);
   const la = s?.latestAssessment; const top = topSkill(la?.scores); const rows = (hist.data?.pages ?? []).flatMap((p) => p.items ?? []);
   const goAssess = () => router.push({ pathname: '/assess/[playerId]', params: { playerId: player.id!, sportCode: sport!, name: player.displayName ?? '' } });
@@ -33,16 +30,9 @@ export function PlayerProfile({ player, coach, defaultSport }: { player: Pick<Sc
       </Card>
       {sports.length ? (
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }} accessibilityRole="tablist">
-          {sports.map((x) => <Pressable key={x.sportCode} onPress={() => setSport(x.sportCode)} accessibilityRole="tab" accessibilityState={{ selected: sport === x.sportCode }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 22, backgroundColor: sport === x.sportCode ? colors.primary : colors.card, borderWidth: 1, borderColor: colors.border }}><Text weight={600} color={sport === x.sportCode ? '#fff' : colors.ink}>{x.sportCode}</Text>{edit ? <Text weight={800} color={colors.danger} accessibilityLabel={t('player.removeSport', { sport: x.sportCode })} onPress={() => setRm(x.sportCode ?? null)} style={{ marginLeft: 8, paddingHorizontal: 4 }}>×</Text> : null}</Pressable>)}
-          {!coach ? <Pressable onPress={() => setEdit((v) => !v)} accessibilityRole="button" testID="edit-sports" style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 10 }}><Text weight={600} color={colors.muted}>{edit ? t('common.done') : t('player.editSports')}</Text></Pressable> : null}
-          {!coach ? <Pressable onPress={() => router.push({ pathname: '/onboarding/sports', params: { playerId: player.id } } as never)} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 14 }}><Text weight={600} color={colors.primary}>{t('player.addSport')}</Text></Pressable> : null}
+          {sports.map((x) => <Pressable key={x.sportCode} onPress={() => setSport(x.sportCode)} accessibilityRole="tab" accessibilityState={{ selected: sport === x.sportCode }} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, borderRadius: 22, backgroundColor: sport === x.sportCode ? colors.primary : colors.card, borderWidth: 1, borderColor: colors.border }}><Text weight={600} color={sport === x.sportCode ? '#fff' : colors.ink}>{x.sportCode}</Text></Pressable>)}
         </View>
-      ) : <EmptyState icon="ball" title={t('player.noSports')} />}
-      <BottomSheet visible={!!rm} onClose={() => setRm(null)} title={t('player.removeTitle', { sport: rm ?? '' })} closeLabel={t('common.close')}>
-        <Text variant="sm" color={colors.muted}>{t('player.removeBody')}</Text>
-        <Button title={t('player.removeConfirm')} loading={removeSport.isPending} onPress={() => { void doRemove(); }} />
-        <Button variant="secondary" title={t('common.cancel')} onPress={() => setRm(null)} />
-      </BottomSheet>
+      ) : <EmptyState icon="ball" title={t('player.noSports')} body={coach ? undefined : t('player.noSportsBody')} actionLabel={coach ? undefined : t('home.find')} onAction={coach ? undefined : () => router.push('/discover')} />}
       {sport && q.isLoading ? <><Skeleton height={90} round={16} /><Skeleton height={220} round={16} /></> : sport && q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : sport ? (
         <>
           <View style={{ flexDirection: 'row', gap: 10 }}>

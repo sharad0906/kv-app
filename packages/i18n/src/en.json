@@ -860,7 +860,6 @@
   "player": {
     "title": "Player profile",
     "coach": "Coach: {{name}}",
-    "addSport": "+ Add sport",
     "noSports": "No sports yet",
     "rating": "{{sport}} progress score",
     "provisional": "Provisional",
@@ -876,11 +875,7 @@
     "noAssessmentYet": "No assessment yet. Your coach assesses skills once a month.",
     "history": "Assessment history",
     "open": "Open profile",
-    "editSports": "Edit sports",
-    "removeSport": "Remove {{sport}}",
-    "removeTitle": "Remove {{sport}}?",
-    "removeBody": "Your history and assessments are kept. You can add the sport again later.",
-    "removeConfirm": "Remove sport"
+    "noSportsBody": "Sports appear here once you enrol with a coach or book a trial."
   },
   "rank": {
     "title": "Rankings",

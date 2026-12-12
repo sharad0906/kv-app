@@ -5619,6 +5619,14 @@ export interface components {
             id?: string;
             isSelf?: boolean;
             isMinor?: boolean;
+            /** @description D-83: sports the player has an enrolment in (profile sport tabs) */
+            enrolledSports?: {
+                sportCode: components["schemas"]["SportCode"];
+                /** @enum {string} */
+                status: "ACTIVE" | "PAST" | "UPCOMING";
+                /** Format: date-time */
+                firstEnrolledAt: string;
+            }[];
             firstName?: string;
             lastName?: string;
             /** @description Ananya S (privacy-safe) */
