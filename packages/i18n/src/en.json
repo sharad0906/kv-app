@@ -135,7 +135,8 @@
     "INTERNAL": "Something went wrong. Please try again.",
     "NETWORK": "No connection. Check your internet and retry.",
     "UNKNOWN": "Something went wrong. Please try again.",
-    "SPORT_IN_USE": "You have an active batch or trial in this sport"
+    "SPORT_IN_USE": "You have an active batch or trial in this sport",
+    "PLAYERS_PENDING": "Everyone has to accept before the match can start."
   },
   "coach": {
     "stepOf": "Step {{n}} of 5",
@@ -1288,7 +1289,12 @@
     "privateMatch": "This match is private",
     "follow": "Follow",
     "following": "Following",
-    "liveStarted": "Live · started"
+    "liveStarted": "Live · started",
+    "waitingFor": "Waiting for {{names}} to accept",
+    "pending": "Pending",
+    "addNew": "Add someone new",
+    "noMembers": "No session members yet. Add someone new below.",
+    "needsAccount": "That player has no account to invite."
   },
   "tour": {
     "f_ALL": "All",
@@ -1389,7 +1395,9 @@
     "handover": "Hand over scoring",
     "handoverBody": "Choose who continues from the same score. They must accept.",
     "handoverSent": "Handover requested",
-    "notScorer": "You are no longer the scorer for this match."
+    "notScorer": "You are no longer the scorer for this match.",
+    "reopen": "Reopen session",
+    "again": "Start again with same group"
   },
   "persona": {
     "training": "Training",

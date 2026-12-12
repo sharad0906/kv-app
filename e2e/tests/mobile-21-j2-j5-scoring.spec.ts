@@ -36,7 +36,7 @@ test('J4 play session: members, queue, member scorer', async ({ browser }) => {
   const [SN, AR, RO, AN] = await Promise.all(['Jta', 'Jtc', 'Jtd', 'Jtb'].map((x) => fresh(x))); const sneha = SN.t; const arjun = AR.t; const rohit = RO.t; const anjali = AN.t;
   const s = await call(sneha, 'POST', '/sessions', { name: `J4 ${Date.now() % 100000}`, sportCode: 'BADMINTON', visibility: 'PRIVATE' }); trackSession(s.id, sneha);
   await call(sneha, 'POST', `/sessions/${s.id}/members`, { userId: AR.userId }); await call(arjun, 'PATCH', `/sessions/${s.id}/members/${AR.userId}`, { accept: true });
-  const q = await call(sneha, 'POST', `/sessions/${s.id}/matches`, { sportCode: 'BADMINTON', category: 'SINGLES', format: 'SINGLE_GAME', pointsPerGame: 11, players: [{ playerId: AN.playerId }], scorerMode: 'USER', scorerUserId: AR.userId });
+  const q = await call(sneha, 'POST', `/sessions/${s.id}/matches`, { sportCode: 'BADMINTON', category: 'SINGLES', format: 'SINGLE_GAME', pointsPerGame: 11, players: [{ userId: AN.userId }], scorerMode: 'USER', scorerUserId: AR.userId });
   await call(sneha, 'PATCH', `/sessions/${s.id}/matches`, { matchIds: [q.id] });
   const ui = await mobilePage(browser, sneha, `/play-session/${s.id}`); await expect(ui.getByText(s.name).first()).toBeVisible({ timeout: 15000 });
   await accept(anjali, q.id).catch(() => null); await call(arjun, 'POST', `/matches/${q.id}/scorer/accept`).catch(() => null);

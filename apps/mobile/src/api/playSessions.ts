@@ -21,6 +21,8 @@ export function usePlaySessionActions(id: string) {
     remove: useMutation({ mutationFn: async (userId: string) => unwrap(await api.DELETE('/sessions/{id}/members/{userId}', { params: { path: { id, userId } } })), onSuccess: done }),
     queueMatch: useMutation({ mutationFn: async (b: Schemas['MatchCreate']) => unwrap(await api.POST('/sessions/{id}/matches', { ...P(id), body: b })), onSuccess: done }),
     reorder: useMutation({ mutationFn: async (matchIds: string[]) => unwrap(await api.PATCH('/sessions/{id}/matches', { ...P(id), body: { matchIds } })), onSuccess: done }),
+    reopen: useMutation({ mutationFn: async () => unwrap(await api.POST('/sessions/{id}/reopen', P(id))), onSuccess: done }),
+    clone: useMutation({ mutationFn: async (b: { name?: string; startsAt?: string }) => unwrap(await api.POST('/sessions/{id}/clone', { ...P(id), body: b })), onSuccess: done }),
     close: useMutation({ mutationFn: async () => unwrap(await api.POST('/sessions/{id}/close', P(id))), onSuccess: done }),
     follow: useMutation({ mutationFn: async (on: boolean) => (on ? unwrap(await api.POST('/sessions/{id}/follow', P(id))) : unwrap(await api.DELETE('/sessions/{id}/follow', P(id)))), onSuccess: done }),
   };

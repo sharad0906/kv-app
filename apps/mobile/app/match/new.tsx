@@ -9,7 +9,7 @@ import type { Schemas } from '@kv/api-client';
 import { Screen } from '../../src/components/Screen';
 import { PlayHeader } from '../../src/features/play/Header';
 import { PlayerPicker } from '../../src/features/play/PlayParts';
-import { buildCreate, defaultScoringMode, defaultVisibility, VISIBILITIES, type Visibility, eligibleScorers, type ScoringMode, inviteShareText, otherSlots, type Category, type Pick1 } from '../../src/features/play/util';
+import { buildCreate, defaultScoringMode, defaultVisibility, memberChips, VISIBILITIES, type Visibility, eligibleScorers, type ScoringMode, inviteShareText, otherSlots, type Category, type Pick1 } from '../../src/features/play/util';
 import { useCreateMatch } from '../../src/api/matches';
 import { usePlaySession, usePlaySessionActions } from '../../src/api/playSessions';
 import { useMe, useSports } from '../../src/api/hooks';
@@ -31,7 +31,7 @@ export default function NewMatch() {
   const exclude = chosen.map((p) => p.playerId).filter(Boolean) as string[];
   const eligible = eligibleScorers(sess.data, [me.data?.id, ...chosen.map((p) => p.userId)]);
   const submit = () => {
-    const r = buildCreate({ sportCode, category, format, pointsPerGame: pts, deuce, fun, locale: i18n.language === 'hi' ? 'hi' : 'en', myPlayerId: playerId ?? undefined, picks: chosen, scorerMode, scorer, scoringMode, visibility });
+    const r = buildCreate({ sportCode, category, format, pointsPerGame: pts, deuce, fun, locale: i18n.language === 'hi' ? 'hi' : 'en', myPlayerId: playerId ?? undefined, picks: chosen, scorerMode, scorer, scoringMode, visibility, inSession: !!sessionId });
     if (!r.body) { setErr(t(r.error === 'scorer' ? 'play.errScorer' : 'play.errPlayers')); return; } setErr(null);
     create.mutate(r.body, { onSuccess: (m) => { const links = (m.slots ?? []).filter((s) => s.inviteUrl); if (links.length) setMade(m); else { toast(t('play.created'), 'success'); router.replace(`/match/${m.id}` as never); } }, onError: (e) => toast(errorMessage(errorCode(e), t), 'error') });
   };
@@ -64,7 +64,19 @@ export default function NewMatch() {
       <Text variant="sm" color={colors.muted}>{t('play.funMinor')}</Text>
       <Text weight={800}>{t('play.players')}</Text>
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Icon name="user" color={colors.primary} /><Text weight={700}>{me.data?.name ?? t('play.you')}</Text><Text variant="sm" color={colors.muted}>({t('play.you')})</Text></Card>
-      {slots.map((s, i) => (
+      {sessionId ? slots.map((s, i) => {
+        const chips = memberChips(sess.data, me.data?.id, chosen.map((p) => p.userId).filter((x) => x !== picks[i]?.userId));
+        return (
+          <View key={i} style={{ gap: 8 }} testID={`slot-${i}`}>
+            <Text variant="sm" color={colors.muted}>{labels[i]}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} testID="member-chips">
+              {chips.map((c) => <Chip key={c.userId} label={c.pending ? `${c.label} \u00b7 ${t('play.pending')}` : c.label} active={picks[i]?.userId === c.userId} onPress={() => setPicks((x) => ({ ...x, [i]: { sideNo: s.sideNo as 1 | 2, userId: c.userId, label: c.label } }))} />)}
+              {picks[i] && !chips.some((c) => c.userId === picks[i]?.userId) ? <Chip label={picks[i]!.label} active onPress={() => undefined} /> : null}
+            </View>
+            {!chips.length && !picks[i] ? <Text variant="xs" color={colors.muted}>{t('play.noMembers')}</Text> : null}
+            <Button compact variant="secondary" title={t('play.addNew')} onPress={() => setSlot(i)} testID={`add-new-${i}`} />
+          </View>);
+      }) : slots.map((s, i) => (
         <Card key={i} onPress={() => setSlot(i)} accessibilityLabel={labels[i]} testID={`slot-${i}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Icon name={picks[i] ? 'badge' : 'plus'} color={picks[i] ? colors.success : colors.primary} />
           <View style={{ flex: 1 }}><Text variant="sm" color={colors.muted}>{labels[i]}</Text><Text weight={700}>{picks[i]?.label ?? t('play.add')}</Text></View>
@@ -87,7 +99,7 @@ export default function NewMatch() {
       <Text variant="xs" color={colors.muted}>{t(scoringMode === 'QUICK' ? 'play.modeQuickHint' : 'play.modeDetailedHint')}</Text>
       {err ? <Text variant="sm" color={colors.danger} accessibilityRole="alert">{err}</Text> : null}
       <PlayerPicker visible={slot !== null} onClose={() => setSlot(null)} sideNo={slot !== null ? (slots[slot].sideNo as 1 | 2) : 2} sportCode={sportCode} exclude={exclude}
-        onPick={(p) => setPicks((x) => ({ ...x, [slot ?? 0]: p }))} />
+        onPick={(p) => { if (sessionId && !p.userId) toast(t('play.needsAccount'), 'error'); else setPicks((x) => ({ ...x, [slot ?? 0]: p })); }} />
       <PlayerPicker visible={pickScorer} onClose={() => setPickScorer(false)} sideNo={1} sportCode={sportCode} exclude={exclude} scorer
         onPick={(p) => { if (!p.userId) toast(t('play.scorerNeedsAccount'), 'error'); else setScorer(p); }} />
     </Screen>

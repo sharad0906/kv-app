@@ -9,7 +9,7 @@ import { Button, Card, ErrorState, Icon, Pill, SegmentedControl, Skeleton, Text,
 import { Screen } from '../../../src/components/Screen';
 import { PlayHeader } from '../../../src/features/play/Header';
 import { CommentaryList, LangSwitch, ScoreHeader } from '../../../src/features/play/PlayParts';
-import { inviteShareText, isPrivateError, mergeFeed, primaryAction, sideName, statusTone, VISIBILITIES, visibilityCapped, visibilityIcon, visibilityOf, type Visibility } from '../../../src/features/play/util';
+import { inviteShareText, isPrivateError, startBlocked, waitingFor, mergeFeed, primaryAction, sideName, statusTone, VISIBILITIES, visibilityCapped, visibilityIcon, visibilityOf, type Visibility } from '../../../src/features/play/util';
 import { useCommentary, useMatch, useMatchAction } from '../../../src/api/matches';
 import { useScorerActions } from '../../../src/api/playSessions';
 import { useActivePlayer } from '../../../src/store/player';
@@ -34,7 +34,7 @@ export default function MatchHub() {
     : action === 'ACCEPT' && mineInvited ? { title: t('play.accept'), go: () => act.accept.mutate({ playerId: mineInvited.playerId ?? playerId ?? undefined }, { onError: err }) } : null;
   return (
     <Screen onRefresh={() => { void q.refetch(); }} refreshing={q.isRefetching}
-      footer={main ? <Button flex title={main.title} loading={act.start.isPending || act.accept.isPending} onPress={main.go} testID="hub-primary" /> : undefined}>
+      footer={main ? <Button flex title={main.title} loading={act.start.isPending || act.accept.isPending} onPress={main.go} testID="hub-primary" /> : startBlocked(m) ? <Button flex title={t('play.start')} disabled onPress={() => undefined} testID="hub-start-disabled" /> : undefined}>
       <PlayHeader title={t('play.summary')} right={<View style={{ flexDirection: 'row', gap: 6 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }} testID="vis-pill"><Icon name={visibilityIcon(visibilityOf(m))} size={14} color={colors.primary} /><Pill label={t(`play.vis_${visibilityOf(m)}`)} tone="blue" /></View><Pill label={t(`play.status.${m.status}`)} tone={statusTone(m.status)} /></View>} />
       <ScoreHeader slots={m.slots} gamesWon={m.gamesWon} games={m.games} score={m.games?.length ? { side1: m.games[m.games.length - 1].side1, side2: m.games[m.games.length - 1].side2 } : undefined} testID="hub-score" />
       <Text variant="sm" color={colors.muted}>{m.sportCode} · {t(`play.${m.category}`)} · {t(`play.${m.format}`)} · {m.pointsPerGame}{m.deuce ? ' · deuce' : ''}{m.court ? ` · ${t('play.court')} ${m.court}` : ''}</Text>
@@ -67,7 +67,7 @@ export default function MatchHub() {
           {s.parentApproval === 'PENDING' ? <Text variant="xs" color={colors.accent}>{t('play.parentPending')}</Text> : null}
           {s.inviteUrl ? <Button compact variant="secondary" title={t('play.shareInvite')} onPress={() => { void Share.share({ message: inviteShareText(s.inviteUrl!, m.slots?.find((x) => x.isMine)?.displayName ?? '') }); }} /> : null}
         </Card>))}
-      {m.status === 'SCHEDULED' && !m.ready ? <Text variant="sm" color={colors.muted}>{t('play.waiting')}</Text> : null}
+      {m.status === 'SCHEDULED' && !m.ready ? <Text variant="sm" color={colors.muted} testID="waiting-for">{waitingFor(m).length ? t('play.waitingFor', { names: waitingFor(m).join(', ') }) : t('play.waiting')}</Text> : null}
       <Text variant="sm" color={colors.muted}>{t('play.scorerLabel')}: {m.scorer?.mode === 'USER' ? m.scorer.displayName : t('play.selfScore')}</Text>
       {final ? (
         <>

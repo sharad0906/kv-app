@@ -59,6 +59,11 @@ export default function PlaySessionScreen() {
               <Button compact variant="secondary" title={t('ps.down')} disabled={queue.indexOf(m.id) === queue.length - 1} onPress={() => act.reorder.mutate(moveInQueue(queue, m.id, 1), { onError: err })} />
             </View>) : null}
         </View>))}
+      {creator && !open ? (
+        <View style={{ gap: 8 }} testID="closed-actions">
+          <Button title={t('ps.reopen')} loading={act.reopen.isPending} onPress={() => act.reopen.mutate(undefined, { onError: err })} testID="reopen-session" />
+          <Button variant="secondary" title={t('ps.again')} loading={act.clone.isPending} onPress={() => act.clone.mutate({}, { onSuccess: (n) => router.replace(`/play-session/${n.id}` as never), onError: err })} testID="clone-session" />
+        </View>) : null}
       {creator && open ? <Button variant="secondary" title={t('ps.close')} loading={act.close.isPending} onPress={() => act.close.mutate(undefined, { onError: err })} /> : null}
       <PlayerPicker visible={pick} onClose={() => setPick(false)} sideNo={1} sportCode={s.sportCode} scorer onPick={(p) => { if (!p.userId) toast(t('play.scorerNeedsAccount'), 'error'); else act.invite.mutate({ userId: p.userId, role: 'MEMBER' }, { onSuccess: () => toast(t('ps.invited'), 'success'), onError: err }); }} />
     </Screen>

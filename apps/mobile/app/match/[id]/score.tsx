@@ -12,7 +12,7 @@ import { BottomSheet, Button, Card, Chip, ErrorState, Field, SegmentedControl, S
 import { Screen } from '../../../src/components/Screen';
 import { PlayHeader } from '../../../src/features/play/Header';
 import { CourtGrid, MomentBanner, ScoreHeader } from '../../../src/features/play/PlayParts';
-import { canScoreMatch, scoringModeOf, bareBody, momentBanner, rallyBody, RESULTS, SHOTS, sideName, type RallyResult } from '../../../src/features/play/util';
+import { canScoreMatch, scoringModeOf, waitingFor, bareBody, momentBanner, rallyBody, RESULTS, SHOTS, sideName, type RallyResult } from '../../../src/features/play/util';
 import { useMatch, useMatchAction, useMatchLive } from '../../../src/api/matches';
 import { PlayerPicker } from '../../../src/features/play/PlayParts';
 import { eligibleScorers } from '../../../src/features/play/util';
@@ -39,7 +39,7 @@ export default function ScorerPad() {
     <Screen><PlayHeader title={t('play.padTitle')} />
       <ScoreHeader slots={m.slots} score={{ side1: 0, side2: 0 }} />
       <Button title={t('play.start')} disabled={!m.ready} loading={act.start.isPending} onPress={() => act.start.mutate(undefined, { onError: err })} testID="start-match" />
-      {!m.ready ? <Text variant="sm" color={colors.muted}>{t('play.waiting')}</Text> : null}
+      {!m.ready ? <Text variant="sm" color={colors.muted} testID="waiting-for">{waitingFor(m).length ? t('play.waitingFor', { names: waitingFor(m).join(', ') }) : t('play.waiting')}</Text> : null}
     </Screen>);
 
   if (m.status === 'LIVE' && m.me && !canScoreMatch(m)) return (

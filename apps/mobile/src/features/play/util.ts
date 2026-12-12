@@ -86,12 +86,12 @@ export function playerIdFromQr(text: string): string | null {
 
 export type Pick1 = { sideNo: 1 | 2; playerId?: string; invitePhone?: string; inviteName?: string; label: string; userId?: string | null };
 /** Create body from the setup form. Returns the first problem key when incomplete. */
-export function buildCreate(f: { sportCode: string; category: Category; format: Schemas['MatchFormat']; pointsPerGame: 11 | 15 | 21; deuce: boolean; fun: boolean; locale?: 'en' | 'hi'; myPlayerId?: string; picks: Pick1[]; scorerMode: 'SELF' | 'USER'; scorer?: Pick1; scoringMode?: ScoringMode; visibility?: Visibility }): { body?: Schemas['MatchCreate']; error?: 'players' | 'scorer' } {
+export function buildCreate(f: { sportCode: string; category: Category; format: Schemas['MatchFormat']; pointsPerGame: 11 | 15 | 21; deuce: boolean; fun: boolean; locale?: 'en' | 'hi'; myPlayerId?: string; picks: Pick1[]; scorerMode: 'SELF' | 'USER'; scorer?: Pick1; scoringMode?: ScoringMode; visibility?: Visibility; inSession?: boolean }): { body?: Schemas['MatchCreate']; error?: 'players' | 'scorer' } {
   if (f.picks.length < otherSlots(f.category).length) return { error: 'players' };
   if (f.scorerMode === 'USER' && !f.scorer?.userId) return { error: 'scorer' };
   return { body: ({
     sportCode: f.sportCode as never, category: f.category, format: f.format, pointsPerGame: f.pointsPerGame, deuce: f.deuce, funCommentary: f.fun, locale: f.locale, myPlayerId: f.myPlayerId,
-    players: f.picks.map((p) => ({ sideNo: p.sideNo, ...(p.playerId ? { playerId: p.playerId } : { invitePhone: p.invitePhone, inviteName: p.inviteName }) })),
+    players: f.picks.map((p) => ({ sideNo: p.sideNo, ...(f.inSession && p.userId ? { userId: p.userId } : p.playerId ? { playerId: p.playerId } : { invitePhone: p.invitePhone, inviteName: p.inviteName }) })),
     scorerMode: f.scorerMode, scoringMode: f.scoringMode ?? defaultScoringMode(f.scorerMode), ...(f.visibility ? { visibility: f.visibility } : {}), ...(f.scorerMode === 'USER' ? { scorerUserId: f.scorer!.userId! } : {}),
   }) };
 }
@@ -195,3 +195,17 @@ const involved = (m: Match): boolean => !!m.me && (m.me.sideNo != null || !!m.me
 export const liveToWatch = (items?: Match[], mineIds: string[] = []): Match[] => (items ?? []).filter((m) => m.status === 'LIVE' && !involved(m) && !mineIds.includes(m.id!));
 /** The live match I am scoring right now (first one), if any. */
 export const scoringNow = (items?: Match[]): Match | undefined => (items ?? []).find((m) => m.status === 'LIVE' && canScoreMatch(m));
+
+// ---- play sessions: members as chips, waiting names, reopen ----
+export type MemberChip = { userId: string; label: string; pending: boolean };
+/** Session members the creator can add to a match: accepted first, invited ('Pending') after; never me or someone already picked. */
+export function memberChips(s: Pick<PS, 'members'> | undefined, meId?: string, taken: (string | null | undefined)[] = []): MemberChip[] {
+  const skip = new Set([meId, ...taken].filter(Boolean) as string[]);
+  const ms = (s?.members ?? []).filter((m) => m.userId && m.status !== 'DECLINED' && !skip.has(m.userId) && m.role !== 'SCORER');
+  return [...ms.filter((m) => m.status === 'ACCEPTED'), ...ms.filter((m) => m.status !== 'ACCEPTED')].map((m) => ({ userId: m.userId!, label: m.displayName ?? '', pending: m.status !== 'ACCEPTED' }));
+}
+/** Names of the players who have not accepted yet ('Waiting for X to accept'). */
+export const waitingFor = (m: { slots?: { status?: string; displayName?: string | null; invitePhoneMasked?: string | null }[] }): string[] =>
+  (m.slots ?? []).filter((x) => x.status === 'INVITED').map((x) => x.displayName || x.invitePhoneMasked || '').filter(Boolean);
+/** A disabled Start is worth showing to someone who could start once everyone has accepted. */
+export const startBlocked = (m: Match): boolean => m.status === 'SCHEDULED' && !m.ready && !!m.me && (!!m.me.isCreator || !!m.me.isScorer || m.me.sideNo != null) && !m.me.needsMyAction;

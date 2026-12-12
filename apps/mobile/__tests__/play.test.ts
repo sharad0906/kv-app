@@ -130,3 +130,13 @@ it('live strip leaves out my matches; resume card finds the one I score', () => 
   const r = sortMatches([{ status: 'SCHEDULED', scheduledAt: '2026-12-14T00:00:00' }, { status: 'CONFIRMED', endedAt: '2026-12-01T00:00:00' }, { status: 'LIVE' }], true);
   expect(r.map((x) => x.status)).toEqual(['LIVE', 'SCHEDULED', 'CONFIRMED']);
 });
+
+import { memberChips, waitingFor, startBlocked } from '../src/features/play/util';
+it('session members as chips, waiting names, blocked start, userId picks', () => {
+  const s = { members: [{ userId: 'a', displayName: 'Asha', status: 'INVITED', role: 'MEMBER' }, { userId: 'b', displayName: 'Bo', status: 'ACCEPTED', role: 'MEMBER' }, { userId: 'c', displayName: 'Cy', status: 'DECLINED', role: 'MEMBER' }, { userId: 'me', displayName: 'Me', status: 'ACCEPTED', role: 'MEMBER' }, { userId: 'd', displayName: 'Di', status: 'ACCEPTED', role: 'SCORER' }] } as never;
+  expect(memberChips(s, 'me').map((c) => `${c.label}${c.pending ? '?' : ''}`)).toEqual(['Bo', 'Asha?']); expect(memberChips(s, 'me', ['b']).map((c) => c.userId)).toEqual(['a']);
+  expect(waitingFor({ slots: [{ status: 'ACCEPTED', displayName: 'X' }, { status: 'INVITED', displayName: 'Asha' }, { status: 'INVITED', invitePhoneMasked: '98xxxx' }] })).toEqual(['Asha', '98xxxx']);
+  expect(startBlocked({ status: 'SCHEDULED', ready: false, me: { isCreator: true } } as never)).toBe(true); expect(startBlocked({ status: 'SCHEDULED', ready: true, me: { isCreator: true } } as never)).toBe(false);
+  const r = buildCreate({ sportCode: 'BADMINTON', category: 'SINGLES', format: 'SINGLE_GAME', pointsPerGame: 11, deuce: true, fun: true, picks: [{ sideNo: 2, userId: 'u1', playerId: 'p1', label: 'X' }], scorerMode: 'SELF', inSession: true });
+  expect((r.body as { players: object[] }).players).toEqual([{ sideNo: 2, userId: 'u1' }]);
+});
