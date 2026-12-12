@@ -6028,8 +6028,7 @@ export interface paths {
                 query?: {
                     after?: number;
                     locale?: components["schemas"]["Locale"];
-                    cursor?: components["parameters"]["cursor"];
-                    limit?: components["parameters"]["limit"];
+                    limit?: number;
                 };
                 header?: never;
                 path: {
@@ -6984,6 +6983,212 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/competitions/{id}/entries/{entryId}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Doubles partner (or the parent of a minor partner) accepts the pairing */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    entryId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompetitionEntry"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/matches/disputes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dispute queue (DISPUTED matches, oldest first). Resolve with POST /matches/{id}/resolve; audit via GET /matches/{id}/rallies/audit */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: components["parameters"]["cursor"];
+                    limit?: components["parameters"]["limit"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MatchPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/selector/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask to become a selector (admin verifies) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        orgName: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Applied */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SelectorProfile"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/selectors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    status?: "PENDING" | "VERIFIED" | "REJECTED";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SelectorProfile"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/selectors/{userId}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve (grants SELECTOR role) or reject */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        approve: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SelectorProfile"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -7017,7 +7222,7 @@ export interface components {
          */
         SportCode: string;
         /** @enum {string} */
-        Role: "STUDENT" | "PARENT" | "COACH" | "ACADEMY_ADMIN" | "PLATFORM_ADMIN";
+        Role: "STUDENT" | "PARENT" | "COACH" | "ACADEMY_ADMIN" | "PLATFORM_ADMIN" | "SELECTOR";
         /** @enum {string} */
         Gender: "MALE" | "FEMALE" | "OTHER" | "UNDISCLOSED";
         /** @enum {string} */
@@ -8603,6 +8808,15 @@ export interface components {
             note?: string | null;
             /** Format: date-time */
             addedAt?: string;
+        };
+        SelectorProfile: {
+            /** Format: uuid */
+            userId?: string;
+            orgName?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "VERIFIED" | "REJECTED";
+            /** Format: date-time */
+            createdAt?: string;
         };
     };
     responses: {

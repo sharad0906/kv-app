@@ -72,3 +72,20 @@ describe('hub action', () => {
     expect(primaryAction(m({ status: 'CONFIRMED' }))).toBe('NONE');
   });
 });
+
+import { canAcceptEntry, entriesOpen, h2hRecord, myEntry, pctText, sideLabel } from '../src/features/play/util';
+describe('tournaments', () => {
+  const entry = { id: 'e1', category: 'DOUBLES', status: 'PENDING_PARTNER', players: [{ playerId: 'a', displayName: 'A' }, { playerId: 'b', displayName: 'B' }] } as never;
+  it('only the invited partner can accept a pending pairing', () => {
+    expect(canAcceptEntry(entry, ['b'])).toBe(true); expect(canAcceptEntry(entry, ['a'])).toBe(false);
+    expect(canAcceptEntry({ ...(entry as object), status: 'CONFIRMED' } as never, ['b'])).toBe(false);
+  });
+  it('finds my entry and ignores withdrawn ones', () => {
+    expect(myEntry([entry], 'DOUBLES', ['a'])?.id).toBe('e1'); expect(myEntry([{ ...(entry as object), status: 'WITHDRAWN' } as never], 'DOUBLES', ['a'])).toBeUndefined(); expect(myEntry([entry], 'SINGLES', ['a'])).toBeUndefined();
+  });
+  it('join opens only while entries are open', () => { expect(entriesOpen({ status: 'ENTRIES_OPEN' })).toBe(true); expect(entriesOpen({ status: 'LIVE' })).toBe(false); });
+  it('placeholder knockout slots read TBD', () => {
+    expect(sideLabel({ slots: [{ sideNo: 1, playerId: 'a', displayName: 'Asha' }] } as never, 1, 'TBD')).toBe('Asha'); expect(sideLabel({ slots: [] } as never, 2, 'TBD')).toBe('TBD');
+  });
+  it('formats stats', () => { expect(pctText(0.667)).toBe('67%'); expect(pctText(null)).toBe('–'); expect(h2hRecord({ wins: 2, losses: 1 })).toBe('2-1'); });
+});

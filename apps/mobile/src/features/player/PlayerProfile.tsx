@@ -1,3 +1,4 @@
+import { PlayerSection } from '../play/PlayerSection';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
@@ -35,6 +36,7 @@ export function PlayerProfile({ player, coach, defaultSport }: { player: Pick<Sc
       ) : <EmptyState icon="ball" title={t('player.noSports')} body={coach ? undefined : t('player.noSportsBody')} actionLabel={coach ? undefined : t('home.find')} onAction={coach ? undefined : () => router.push('/discover')} />}
       {sport && q.isLoading ? <><Skeleton height={90} round={16} /><Skeleton height={220} round={16} /></> : sport && q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : sport ? (
         <>
+          <Text variant="h2" testID="progress-head">{t('play.progressTitle')}</Text>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <View style={{ flex: 1 }}><StatTile label={t('player.rating', { sport })} value={rt.value} sub={rt.sub === 'prov' ? t('player.provisional') : rt.sub === 'pending' ? t('player.ratingPending') : undefined} /></View>
             <View style={{ flex: 1 }}><StatTile label={(s?.progressRank ?? s?.rank) ? `${(s.progressRank ?? s.rank)!.scopeLabel} · ${sport}` : t('player.rank')} value={(s?.progressRank ?? s?.rank) ? `#${(s.progressRank ?? s.rank)!.rank}` : '–'} sub={(s?.progressRank ?? s?.rank)?.segmentLabel} /></View>
@@ -60,6 +62,7 @@ export function PlayerProfile({ player, coach, defaultSport }: { player: Pick<Sc
               {rows.slice(1).map((a) => <Card key={a.id} style={{ gap: 4 }}><Text weight={700}>{a.periodMonth?.slice(0, 7)} · {t('player.by', { name: a.coach?.displayName })}</Text><Text variant="xs" color={colors.muted}>{a.scores?.map((x) => `${x.label} ${x.score}`).join(' · ')}</Text></Card>)}
             </View>
           ) : null}
+          {!coach && sport === 'BADMINTON' && player.id ? <PlayerSection playerId={player.id} sportCode={sport} /> : null}
           {coach ? <Button title={t('stud.assess')} testID="assess-cta" onPress={goAssess} /> : null}
         </>
       ) : null}

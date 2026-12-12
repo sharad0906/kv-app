@@ -102,3 +102,20 @@ export const awaitingMe = (items?: Match[]): Match[] => (items ?? []).filter((m)
 export const liveOnly = (items?: Match[]): Match[] => (items ?? []).filter((m) => m.status === 'LIVE');
 /** Home: the Player rating tile appears after the first rated match. */
 export const showRatingTile = (c?: { rating?: number | null; ratedMatches?: number }): boolean => !!c && c.rating != null && (c.ratedMatches ?? 0) > 0;
+
+// ---- tournaments (P2-B) ----
+type Entry = Schemas['CompetitionEntry']; type Comp = Schemas['Competition'];
+export const isDoubles = (c: Category) => c !== 'SINGLES';
+export const entriesOpen = (c?: Pick<Comp, 'status'>) => c?.status === 'ENTRIES_OPEN';
+/** Entry the viewer can accept: they are the invited partner (second player) or a parent of one, and it is still pending. */
+export const canAcceptEntry = (e: Entry, myPlayerIds: string[]): boolean => (e.status === 'PENDING_PARTNER' || e.status === 'PENDING_PARENT') && (e.players ?? []).slice(1).some((p) => myPlayerIds.includes(p.playerId))
+export const myEntry = (entries: Entry[] | undefined, category: Category, myPlayerIds: string[]): Entry | undefined => (entries ?? []).find((e) => e.category === category && e.status !== 'WITHDRAWN' && (e.players ?? []).some((p) => myPlayerIds.includes(p.playerId)));
+export const entryLabel = (e: Entry): string => (e.players ?? []).map((p) => p.displayName).join(' / ');
+/** Slots are empty for later knockout rounds until feeders finish. */
+export const slotsReady = (m: Match, side: 1 | 2): boolean => (m.slots ?? []).some((s) => s.sideNo === side && (s.playerId || s.invitePhoneMasked));
+export const sideLabel = (m: Match, side: 1 | 2, tbd: string): string => (slotsReady(m, side) ? sideName(m.slots, side) : tbd);
+export const statusFilters = ['ALL', 'ENTRIES_OPEN', 'LIVE', 'COMPLETED'] as const;
+export const pctText = (n?: number | null) => (n == null ? '–' : `${Math.round(n * 100)}%`);
+export const perMatch = (n?: number) => (n == null ? '–' : (Math.round(n * 10) / 10).toString());
+/** H2H headline: "2-1" with points. */
+export const h2hRecord = (h?: { wins?: number; losses?: number }) => `${h?.wins ?? 0}-${h?.losses ?? 0}`;
