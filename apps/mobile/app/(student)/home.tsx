@@ -37,7 +37,7 @@ export default function Home() {
   const cards = [...(h?.nextSession?.session ? [h.nextSession] : []), ...upItems].filter((x, i, a) => a.findIndex((y) => y.session?.id === x.session?.id && y.player?.id === x.player?.id) === i).slice(0, 6);
   const last = (past.data?.pages?.[0]?.items ?? [])[0]; const lastChip = last?.session?.startsAt && last.attendance === 'PRESENT' ? t('home.lastAttended', { title: last.session.title, day: dayLabel(istDate(last.session.startsAt)) }) : undefined;
   const firstRun = !q.isLoading && !up.isLoading && cards.length === 0;
-  const board = useLeaderboard({ type: 'PLAYER', sportCode: sport, scope }, me.data?.city ? { id: me.data.city.id, state: me.data.city.state } : undefined);
+  const board = useLeaderboard({ type: 'PROGRESS', sportCode: sport, scope }, me.data?.city ? { id: me.data.city.id, state: me.data.city.state } : undefined);
   const rows = (board.data?.pages?.[0]?.items ?? []).slice(0, 3);
   const next = h?.nextSession; const url = mapsUrl(next?.session?.venue?.lat, next?.session?.venue?.lng);
   const att = s?.attendanceThisMonth;
