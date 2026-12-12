@@ -7189,6 +7189,154 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/selector/contact-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My contact requests (contactPhone only once ACCEPTED) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactRequest"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Ask a player (or the parent of a minor) for contact. Nothing is shared until they accept */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        playerId: string;
+                        message?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactRequest"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/contact-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Requests for my players (a parent sees their children's) */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "PENDING" | "ACCEPTED" | "DECLINED";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactRequest"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contact-requests/{id}/respond": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Owner (the player, or the parent of a minor, who needs DATA_PROCESSING consent) accepts or declines */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        accept: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactRequest"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -8595,6 +8743,11 @@ export interface components {
             cityName?: string | null;
             rating?: number | null;
             avatarUrl?: string | null;
+            /**
+             * Format: uuid
+             * @description owner account of an adult's own player profile (use as scorerUserId); null for children and people without an account
+             */
+            userId?: string | null;
         };
         PlayerForm: {
             /** Format: uuid */
@@ -8817,6 +8970,31 @@ export interface components {
             status?: "PENDING" | "VERIFIED" | "REJECTED";
             /** Format: date-time */
             createdAt?: string;
+        };
+        ContactRequest: {
+            /** Format: uuid */
+            id?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "ACCEPTED" | "DECLINED";
+            message?: string | null;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            decidedAt?: string | null;
+            player?: {
+                /** Format: uuid */
+                playerId?: string;
+                displayName?: string;
+                initials?: string;
+                isMinor?: boolean;
+            };
+            selector?: {
+                /** Format: uuid */
+                userId?: string;
+                orgName?: string | null;
+            };
+            /** @description only to the selector and only when ACCEPTED */
+            contactPhone?: string | null;
         };
     };
     responses: {

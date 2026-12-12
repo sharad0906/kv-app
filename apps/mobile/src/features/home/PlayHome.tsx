@@ -54,3 +54,14 @@ export function PlayerRatingTile({ career }: { career: Schemas['PlayerCareer'] }
     </Card>
   );
 }
+
+/** Home card: selectors asked to contact me (or my child). */
+export function ContactRequestCard({ count }: { count: number }) {
+  const { t } = useTranslation(); if (!count) return null;
+  return (
+    <Card style={{ gap: 6 }} testID="contact-card">
+      <Text weight={800}>{t('sel.title')} ({count})</Text><Text variant="sm" color={colors.muted}>{t('sel.pending', { n: count })}</Text>
+      <Button compact variant="secondary" title={t('play.review')} onPress={() => router.push('/match/contact-requests')} />
+    </Card>
+  );
+}

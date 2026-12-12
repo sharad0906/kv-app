@@ -49,3 +49,9 @@ export function useShortlistActions() {
   };
 }
 export function useApplySelector() { return useMutation({ mutationFn: async (orgName: string) => unwrap(await api.POST('/selector/apply', { body: { orgName } })) }); }
+
+export const useSelectorRequests = () => useQuery({ queryKey: ['selector-requests'], queryFn: async () => unwrap(await api.GET('/selector/contact-requests')) });
+export function useRequestContact() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: async (v: { playerId: string; message?: string }) => unwrap(await api.POST('/selector/contact-requests', { body: v })), onSuccess: () => inv(qc, 'selector-requests', 'selector-players', 'shortlist-players') });
+}

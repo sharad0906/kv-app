@@ -23,6 +23,7 @@ export default function Profile() {
       <Settings />
       <View style={{ gap: 10 }}>
         <Button variant="secondary" title={t('family.add')} onPress={() => router.push('/family/add-child')} />
+        <Button variant="secondary" title={t('sel.applyTitle')} onPress={() => router.push('/selector/apply')} testID="become-selector" />
         <Button variant="secondary" title={t('auth.signOut')} onPress={async () => { await logout(); router.replace('/onboarding/role'); }} />
       </View>
     </Screen>

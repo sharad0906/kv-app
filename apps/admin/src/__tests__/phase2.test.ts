@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NEXT, buildCompetition, canGenerate, confirmedCount, emptyFilters, emptyForm, parseIds, resolveBody, selectorQuery } from '../lib/phase2';
+import { canRequestContact, contactLabel, NEXT, buildCompetition, canGenerate, confirmedCount, emptyFilters, emptyForm, parseIds, resolveBody, selectorQuery } from '../lib/phase2';
 import { allowedHrefs, canUseConsole, landingFor } from '../lib/auth';
 
 const hrefs = ['/verification', '/academies', '/tournaments', '/disputes', '/selector-approvals', '/selector'];
@@ -37,4 +37,9 @@ describe('selector search and access', () => {
     expect(allowedHrefs({ roles: ['ACADEMY_ADMIN', 'SELECTOR'] }, hrefs)).toEqual(['/academies', '/tournaments', '/selector']); expect(landingFor({ roles: ['ACADEMY_ADMIN', 'SELECTOR'] })).toBe('/selector');
     expect(allowedHrefs({ roles: ['ACADEMY_ADMIN'] }, hrefs)).toEqual(['/academies', '/tournaments']); expect(canUseConsole({ roles: ['SELECTOR'] })).toBe(true); expect(canUseConsole({ roles: ['STUDENT'] })).toBe(false); expect(landingFor({ roles: ['SELECTOR'] })).toBe('/selector');
   });
+});
+
+describe('contact requests', () => {
+  it('requests only when none is open', () => { expect(canRequestContact('NONE')).toBe(true); expect(canRequestContact(undefined)).toBe(true); expect(canRequestContact('REQUESTED')).toBe(false); expect(canRequestContact('ACCEPTED')).toBe(false); });
+  it('labels', () => { expect(contactLabel('REQUESTED')).toBe('Requested'); expect(contactLabel()).toBe('Not requested'); });
 });

@@ -19,5 +19,6 @@ test('selector workspace: search and shortlist', async ({ page }) => {
   await page.addInitScript((tk) => localStorage.setItem('kv.admin.tokens', JSON.stringify(tk)), t);
   await page.goto('/verification'); await expect(page).toHaveURL(/\/selector/); await expect(page.getByRole('link', { name: /Verification queue/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Search players' }).click(); await expect(page.getByRole('table', { name: 'Players' })).toBeVisible();
+  await expect(page.getByLabel('Contact requests')).toBeVisible();
   await page.screenshot({ path: `${OUT}/p2-admin-selector.png`, fullPage: true });
 });

@@ -49,3 +49,7 @@ export function selectorQuery(f: SelFilters) {
     ...(num(f.minRating) != null ? { minRating: num(f.minRating) } : {}), ...(wr != null ? { minWinRate: wr > 1 ? wr / 100 : wr } : {}), ...(num(f.minMatches) != null ? { minMatches: num(f.minMatches) } : {}), limit: 25 };
 }
 export const formDots = (f?: string[]) => (f ?? []).join(' ');
+
+export const contactLabel = (s?: string) => ({ NONE: 'Not requested', REQUESTED: 'Requested', ACCEPTED: 'Accepted', DECLINED: 'Declined' } as Record<string, string>)[s ?? 'NONE'] ?? 'Not requested';
+/** A request can be sent when none is open or accepted (declined may be retried later by the server rules). */
+export const canRequestContact = (s?: string) => !s || s === 'NONE';

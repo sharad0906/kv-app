@@ -40,6 +40,8 @@ test('p2 student screens', async ({ page }) => {
   await page.goto('/home'); await page.waitForTimeout(2000); await page.getByRole('tab', { name: 'Profile', exact: true }).last().click(); await page.getByTestId('player-section').scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await page.screenshot({ path: `${OUT}/p2-profile-player.png` });
   await page.getByRole('tab', { name: 'Rankings', exact: true }).last().click(); await page.waitForTimeout(1500); await page.getByRole('radio', { name: 'Players' }).or(page.getByText('Players', { exact: true })).first().click(); await page.waitForTimeout(2000);
   await page.screenshot({ path: `${OUT}/p2-rankings-players.png`, fullPage: true });
+  await page.goto('/match/contact-requests'); await expect(page.getByTestId('contact-request').first()).toBeVisible(); await page.screenshot({ path: `${OUT}/p2-contact-requests.png`, fullPage: true });
+  await page.goto('/selector/apply'); await page.getByTestId('selector-org').fill('Kerala Badminton Scouts'); await page.screenshot({ path: `${OUT}/p2-selector-apply.png`, fullPage: true });
   const opp = confirmed.slots.find((s: { isMine?: boolean; playerId?: string }) => !s.isMine && s.playerId);
   await page.goto(`/player/${opp.playerId}?name=${encodeURIComponent(opp.displayName)}&sportCode=BADMINTON`); await expect(page.getByTestId('player-section')).toBeVisible(); await page.waitForTimeout(800);
   await page.screenshot({ path: `${OUT}/p2-player-public-h2h.png`, fullPage: true });

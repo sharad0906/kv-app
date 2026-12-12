@@ -41,3 +41,9 @@ test('deep links reach matches and invites', async () => {
   expect(routeForDeepLink('whistleup://matches/3f2504e0-4f89-41d3-9a0c-0305e82c3301/confirm')).toBe('/match/3f2504e0-4f89-41d3-9a0c-0305e82c3301/confirm');
   expect(routeForDeepLink('whistleup://match-invite/abc123')).toBe('/match/invite/abc123'); expect(routeForDeepLink('whistleup://matches')).toBe('/play');
 });
+
+import { ContactRequestCard } from '../src/features/home/PlayHome';
+test('home: contact card shows only when requests are pending', async () => {
+  await render(<ContactRequestCard count={0} />); expect(screen.queryByTestId('contact-card')).toBeNull();
+  await render(<ContactRequestCard count={2} />); await fireEvent.press(screen.getByText('Review')); expect(mockPush).toHaveBeenCalledWith('/match/contact-requests');
+});

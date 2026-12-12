@@ -1284,5 +1284,25 @@
     "e_PENDING_PARENT": "Waiting for parent",
     "e_CONFIRMED": "Confirmed",
     "e_WITHDRAWN": "Withdrawn"
+  },
+  "sel": {
+    "title": "Contact requests",
+    "intro": "Selectors can ask to contact a player. Nothing is shared until you accept. For a minor, a parent decides.",
+    "none": "No contact requests.",
+    "aSelector": "A selector",
+    "about": "About {{name}}",
+    "minor": "minor",
+    "accepted": "Accepted. They can now see your contact number.",
+    "declined": "Declined",
+    "pending": "{{n}} waiting for your reply",
+    "s_PENDING": "Waiting",
+    "s_ACCEPTED": "Accepted",
+    "s_DECLINED": "Declined",
+    "applyTitle": "Become a selector",
+    "applyBody": "Selectors scout players by rating and form. An admin verifies your organisation first.",
+    "org": "Organisation name",
+    "apply": "Apply",
+    "applied": "Application sent",
+    "appliedBody": "An admin will verify it. Once approved, sign in to the admin web to open the selector workspace."
   }
 }
