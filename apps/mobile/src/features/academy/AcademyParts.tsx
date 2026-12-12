@@ -5,7 +5,7 @@ import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
 import { BottomSheet, Button, Card, Field, Skeleton, Text, formatINR, toast } from '@kv/ui';
 import type { Schemas } from '@kv/api-client';
-import { useAcademyEarnings, useCreateAcademy, useInviteCoach, useMyAcademy, useRemoveCoach, thisMonthIst, validPhone } from '../../api/academy';
+import { useAcademyBatches, useAcademyInvites, useAcademyStudents, useAcademyVenues, useAcademyEarnings, useCreateAcademy, useInviteCoach, useMyAcademy, useRemoveCoach, thisMonthIst, validPhone } from '../../api/academy';
 import { useMe } from '../../api/hooks';
 import { errorCode } from '../../lib/api';
 
@@ -69,3 +69,24 @@ export function CoachRow({ c, academyId, earn }: { c: Schemas['CoachMini']; acad
 
 /** The contract types per-coach earnings rows as a bare object; read the documented fields. */
 export const coachNet = (e: { coaches?: unknown[] } | undefined, id?: string) => (e?.coaches as { coachId?: string; netPaise?: number }[] | undefined)?.find((x) => x.coachId === id)?.netPaise;
+
+/** Owner lists (CC-10): centres, batches, students, pending invites */
+export function AcademyLists({ academyId }: { academyId: string }) {
+  const { t } = useTranslation(); const v = useAcademyVenues(academyId); const b = useAcademyBatches(academyId); const st = useAcademyStudents(academyId); const inv = useAcademyInvites(academyId);
+  const block = (title: string, n: number, loading: boolean, rows: { k: string; a: string; b?: string }[], testID: string) => (
+    <View style={{ gap: 8 }} testID={testID}>
+      <Text variant="h2">{title} ({n})</Text>
+      {loading ? <Skeleton height={56} round={16} /> : rows.length ? rows.map((r) => (
+        <Card key={r.k} style={{ gap: 2 }}><Text weight={700}>{r.a}</Text>{r.b ? <Text variant="sm" color={colors.muted}>{r.b}</Text> : null}</Card>
+      )) : <Text color={colors.muted}>{t('acad.none')}</Text>}
+    </View>
+  );
+  return (
+    <>
+      {block(t('acad.venues'), v.data?.length ?? 0, v.isLoading, (v.data ?? []).map((x) => ({ k: x.id ?? x.name ?? '', a: x.name ?? '', b: x.address })), 'academy-venues')}
+      {block(t('acad.batches'), b.data?.items?.length ?? 0, b.isLoading, (b.data?.items ?? []).map((x) => ({ k: x.id ?? '', a: x.title ?? '', b: `${x.sportCode ?? ''} · ${formatINR(x.feePaise ?? 0)}` })), 'academy-batches')}
+      {block(t('acad.students'), st.data?.items?.length ?? 0, st.isLoading, (st.data?.items ?? []).map((x) => ({ k: x.enrolmentId ?? '', a: x.batchTitle ?? '', b: `${x.coachName ?? ''} · ${x.enrolmentStatus ?? ''}` })), 'academy-students')}
+      {block(t('acad.pending'), inv.data?.length ?? 0, inv.isLoading, (inv.data ?? []).map((x) => ({ k: x.id ?? '', a: x.phone ?? '', b: x.status })), 'academy-invites')}
+    </>
+  );
+}

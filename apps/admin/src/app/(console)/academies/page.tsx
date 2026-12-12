@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { friendly } from '@/lib/messages';
 import { Button, Card, Field } from '@/components/ui';
-import { useAcademyEarnings, useInviteCoach, useMyAcademy, useRemoveAcademyCoach } from '@/lib/queries';
+import { useAcademyBatches, useAcademyInvites, useAcademyStudents, useAcademyVenues, useAcademyEarnings, useInviteCoach, useMyAcademy, useRemoveAcademyCoach } from '@/lib/queries';
 import { inr } from '@/lib/refunds';
 
 const thisMonth = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 7);
@@ -10,6 +10,7 @@ type Row = { coachId?: string; netPaise?: number };
 /** A07 Academy (US-ACAD-01): profile, invite coaches by phone, roster with remove, monthly earnings per coach */
 export default function Page() {
   const a = useMyAcademy(); const [month, setMonth] = useState(thisMonth()); const earn = useAcademyEarnings(a.data?.id, month);
+  const venues = useAcademyVenues(a.data?.id); const batches = useAcademyBatches(a.data?.id); const students = useAcademyStudents(a.data?.id); const invites = useAcademyInvites(a.data?.id);
   const invite = useInviteCoach(); const remove = useRemoveAcademyCoach(); const [phone, setPhone] = useState(''); const [msg, setMsg] = useState<string>(); const [err, setErr] = useState<string>(); const [ask, setAsk] = useState<string>();
   const go = async () => { setErr(undefined); setMsg(undefined); if (!/^[6-9]\d{9}$/.test(phone)) { setErr('Enter a valid 10-digit mobile number'); return; } try { await invite.mutateAsync({ academyId: a.data!.id!, phone }); setMsg('Invite sent'); setPhone(''); } catch (e) { setErr(friendly((e as { code?: string }).code)); } };
   if (a.isLoading) return <p>Loading…</p>;
@@ -33,6 +34,12 @@ export default function Page() {
               {ask === c.id ? <><Button variant="secondary" onClick={() => setAsk(undefined)}>Keep</Button><Button disabled={remove.isPending} onClick={() => remove.mutate({ academyId: a.data!.id!, coachId: c.id! }, { onSuccess: () => setAsk(undefined) })}>Confirm remove</Button></> : <Button variant="secondary" onClick={() => setAsk(c.id)}>Remove</Button>}</span>
           </div>))}
       </Card>
+      <div className="grid grid-cols-2 gap-4" data-testid="academy-lists">
+        <Card className="space-y-1"><h2 className="font-bold">Centres ({venues.data?.length ?? 0})</h2>{(venues.data ?? []).map((x) => <div key={x.id} className="border-t border-border pt-1 text-sm"><b>{x.name}</b> <span className="text-muted">{x.address}</span></div>)}{venues.data?.length ? null : <p className="text-sm text-muted">None yet.</p>}</Card>
+        <Card className="space-y-1"><h2 className="font-bold">Batches ({batches.data?.items?.length ?? 0})</h2>{(batches.data?.items ?? []).map((x) => <div key={x.id} className="border-t border-border pt-1 text-sm"><b>{x.title}</b> <span className="text-muted">{x.sportCode} · {inr(x.feePaise)}</span></div>)}{batches.data?.items?.length ? null : <p className="text-sm text-muted">None yet.</p>}</Card>
+        <Card className="space-y-1"><h2 className="font-bold">Students ({students.data?.items?.length ?? 0})</h2>{(students.data?.items ?? []).map((x) => <div key={x.enrolmentId} className="border-t border-border pt-1 text-sm"><b>{x.batchTitle}</b> <span className="text-muted">{x.coachName} · {x.enrolmentStatus}</span></div>)}{students.data?.items?.length ? null : <p className="text-sm text-muted">None yet.</p>}</Card>
+        <Card className="space-y-1"><h2 className="font-bold">Pending invites ({invites.data?.length ?? 0})</h2>{(invites.data ?? []).map((x) => <div key={x.id} className="border-t border-border pt-1 text-sm"><b>{x.phone}</b> <span className="text-muted">{x.status}</span></div>)}{invites.data?.length ? null : <p className="text-sm text-muted">None pending.</p>}</Card>
+      </div>
     </div>
   );
 }

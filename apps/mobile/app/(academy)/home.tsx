@@ -5,7 +5,7 @@ import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
 import { Avatar, Card, ErrorState, GradientBox, LogoMark, Skeleton, StatTile, Text, formatINR } from '@kv/ui';
 import { Screen } from '../../src/components/Screen';
-import { CreateAcademy, coachNet, EarningsCard, InviteCard, useAcademyView } from '../../src/features/academy/AcademyParts';
+import { CreateAcademy, coachNet, AcademyLists, EarningsCard, InviteCard, useAcademyView } from '../../src/features/academy/AcademyParts';
 import { errorCode } from '../../src/lib/api';
 
 /** Academy owner home (US-ACAD-01): hero, coaches, earnings, invite */
@@ -37,6 +37,7 @@ export default function AcademyHome() {
           ))}
           {ac?.coaches?.length ? null : <Text color={colors.muted}>{t('acad.noCoaches')}</Text>}
           {ac?.id ? <InviteCard academyId={ac.id} /> : null}
+          {ac?.id ? <AcademyLists academyId={ac.id} /> : null}
           <Card onPress={() => router.push('/(academy)/coaches' as never)} accessibilityLabel={t('acad.manage')} style={{ alignItems: 'center' }}><Text weight={700} color={colors.primary}>{t('acad.manage')}</Text></Card>
         </>
       )}
