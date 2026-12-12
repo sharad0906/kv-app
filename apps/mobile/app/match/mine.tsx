@@ -12,7 +12,7 @@ import { errorCode } from '../../src/lib/api';
 /** My matches: participant, scorer or creator; action-needed first */
 export default function MyMatches() {
   const { t } = useTranslation(); const q = useMyMatches(); const all = (q.data?.pages ?? []).flatMap((p) => p.items ?? []);
-  const items = [...all.filter((m) => m.me?.needsMyAction), ...sortMatches(all.filter((m) => !m.me?.needsMyAction))];
+  const items = [...all.filter((m) => m.me?.needsMyAction), ...sortMatches(all.filter((m) => !m.me?.needsMyAction), true)];
   return (
     <Screen onRefresh={() => { void q.refetch(); }} refreshing={q.isRefetching && !q.isFetchingNextPage}>
       <PlayHeader title={t('play.myMatches')} />

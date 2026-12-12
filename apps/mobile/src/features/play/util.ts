@@ -171,11 +171,11 @@ export function matchContext(m: { competitionName?: string | null; roundName?: s
   if (m.competitionName) return [m.competitionName, m.roundName].filter(Boolean).join(' · ');
   return m.sessionName ?? '';
 }
-const rankOf = (s?: string) => (s === 'SCHEDULED' ? 0 : s === 'LIVE' ? 1 : 2);
+const rankOf = (s?: string, liveFirst = false) => (liveFirst ? (s === 'LIVE' ? 0 : s === 'SCHEDULED' ? 1 : 2) : s === 'SCHEDULED' ? 0 : s === 'LIVE' ? 1 : 2);
 /** Upcoming soonest first, then live, then recent results (newest first). */
-export function sortMatches<T extends When>(items: T[]): T[] {
+export function sortMatches<T extends When>(items: T[], liveFirst = false): T[] {
   const t = (x?: string | null, d = Infinity) => (x ? new Date(x).getTime() : d);
-  return [...items].sort((a, b) => rankOf(a.status) - rankOf(b.status) || (rankOf(a.status) === 0 ? t(a.scheduledAt) - t(b.scheduledAt) : rankOf(a.status) === 2 ? t(b.endedAt ?? b.startedAt, 0) - t(a.endedAt ?? a.startedAt, 0) : 0));
+  return [...items].sort((a, b) => rankOf(a.status, liveFirst) - rankOf(b.status, liveFirst) || (a.status === 'SCHEDULED' ? t(a.scheduledAt) - t(b.scheduledAt) : a.status !== 'LIVE' ? t(b.endedAt ?? b.startedAt, 0) - t(a.endedAt ?? a.startedAt, 0) : 0));
 }
 
 // ---- visibility (D-96) ----
@@ -188,3 +188,10 @@ export const visibilityIcon = (v: Visibility): 'eye' | 'users' | 'lock' => (v ==
 /** The creator picked something wider than the server allows (a minor caps PUBLIC at followers). */
 export const visibilityCapped = (m?: { visibility?: string | null; effectiveVisibility?: string | null }): boolean => !!m?.visibility && !!m?.effectiveVisibility && m.visibility !== m.effectiveVisibility;
 export const isPrivateError = (code?: string): boolean => code === 'NOT_FOUND' || code === 'FORBIDDEN';
+
+// ---- Home: live strip excludes my own matches; a single resume-scoring card ----
+const involved = (m: Match): boolean => !!m.me && (m.me.sideNo != null || !!m.me.isScorer || !!m.me.canScore || !!m.me.isCreator);
+/** 'Live now' is for matches to watch: not ones I am playing in, scoring or created. */
+export const liveToWatch = (items?: Match[], mineIds: string[] = []): Match[] => (items ?? []).filter((m) => m.status === 'LIVE' && !involved(m) && !mineIds.includes(m.id!));
+/** The live match I am scoring right now (first one), if any. */
+export const scoringNow = (items?: Match[]): Match | undefined => (items ?? []).find((m) => m.status === 'LIVE' && canScoreMatch(m));

@@ -62,3 +62,20 @@ test('J7 Sneha: every My matches card on Home shows a date', async ({ browser })
   await p.locator('body').evaluate(() => window.scrollTo(0, 0));
   const first = p.getByTestId('match-card').first(); await first.scrollIntoViewIfNeeded(); await p.screenshot({ path: 'shots/after/p2-home-mymatches.png' });
 });
+
+test('J7 Sneha: Live now leaves out my matches, resume card, Play hints', async ({ browser }) => {
+  const t = await tk('9000000001'); const mine = await call(t, 'GET', '/matches?status=LIVE&limit=20'); const live: any[] = mine.items ?? [];
+  const scoring = live.filter((m) => m.me?.canScore || m.me?.isScorer);
+  const p = await mobilePage(browser, t, '/home'); await p.getByText('Playing', { exact: true }).click().catch(() => null); await p.waitForTimeout(1500);
+  // exactly one resume card when I am scoring a live match, none otherwise
+  await expect(p.getByTestId('resume-scoring')).toHaveCount(scoring.length ? 1 : 0);
+  if (scoring.length) await expect(p.getByText("You're scoring")).toBeVisible();
+  // none of my own live matches in the Live now strip
+  const strip = p.getByTestId('live-strip'); if (await strip.count()) expect(await strip.first().innerText()).not.toContain('Sneha');
+  // my live matches sit at the top of My matches with the Live badge
+  const cards = p.getByTestId('match-card'); if (live.length) await expect(cards.first()).toContainText('Live');
+  await p.screenshot({ path: 'shots/after/p2-home-live.png' });
+  await p.goto('/play'); await p.waitForTimeout(1500);
+  await expect(p.getByText('Casual matches with friends, no fixtures')).toBeVisible(); await expect(p.getByText('Brackets and a champion')).toBeVisible();
+  await p.screenshot({ path: 'shots/after/p2-play.png' });
+});

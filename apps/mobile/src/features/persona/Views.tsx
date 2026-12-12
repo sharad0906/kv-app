@@ -21,12 +21,23 @@ export function SportChips({ codes, active, onPick, names }: { codes: string[]; 
 
 /** Scoring is a task, not a persona: a card when I am scoring or nominated to score. */
 export function ScorerTaskCard({ tasks }: { tasks?: Schemas['Me']['scorerTasks'] }) {
-  const { t } = useTranslation(); const m = tasks?.next; if (!tasks?.count || !m) return null; const live = m.status === 'LIVE';
+  const { t } = useTranslation(); const m = tasks?.next; if (!tasks?.count || !m || (m.status === 'LIVE' && !m.me?.isPendingScorer)) return null; const live = m.status === 'LIVE'; /* a live match I am scoring is the Resume card */
   return (
     <Card style={{ gap: 6, backgroundColor: colors.primarySoft, borderColor: colors.primary }} testID="scorer-task">
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Text weight={800}>{t('persona.scoreTask')}{tasks.count > 1 ? ` (${tasks.count})` : ''}</Text><Pill label={t(`play.status.${m.status}`)} tone={live ? 'orange' : 'blue'} /></View>
       <Text variant="sm">{sideName(m.slots, 1)} {t('play.vs')} {sideName(m.slots, 2)}{live ? ` · ${gamesLabel(m.games)}` : ''}</Text>
       <Button compact title={m.me?.isPendingScorer ? t('persona.respond') : live ? t('play.score') : t('play.start')} onPress={() => router.push(m.me?.isPendingScorer ? `/match/${m.id}` : `/match/${m.id}/score` as never)} />
+    </Card>
+  );
+}
+
+/** One card at the top of Home while I am scoring a live match. */
+export function ResumeScoringCard({ match }: { match?: Schemas['Match'] }) {
+  const { t } = useTranslation(); if (!match) return null;
+  return (
+    <Card onPress={() => router.push(`/match/${match.id}/score` as never)} style={{ gap: 4, backgroundColor: colors.primary, borderColor: colors.primary }} testID="resume-scoring" accessibilityLabel={t('persona.resumeScoring')}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Text weight={800} color="#fff">{t('persona.resumeScoring')}</Text><Text weight={800} color="#fff">{t('persona.resume')}</Text></View>
+      <Text variant="sm" color="#fff">{sideName(match.slots, 1)} {t('play.vs')} {sideName(match.slots, 2)} · {gamesLabel(match.games)}</Text>
     </Card>
   );
 }

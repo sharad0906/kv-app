@@ -120,3 +120,13 @@ it('visibility defaults, cap and private error', () => {
   expect(visibilityCapped({ visibility: 'PUBLIC', effectiveVisibility: 'FOLLOWERS' })).toBe(true); expect(visibilityCapped({ visibility: 'PRIVATE', effectiveVisibility: 'PRIVATE' })).toBe(false);
   expect(isPrivateError('NOT_FOUND')).toBe(true); expect(isPrivateError('X')).toBe(false); void bc;
 });
+
+import { liveToWatch, scoringNow } from '../src/features/play/util';
+it('live strip leaves out my matches; resume card finds the one I score', () => {
+  const L = (id: string, me?: object, extra?: object) => ({ id, status: 'LIVE', ready: true, scorer: { mode: 'SELF' }, me, ...extra }) as never;
+  const items = [L('a', { sideNo: 1 }), L('b', { isScorer: true }), L('c', {}), L('d', undefined), L('e', {})];
+  expect(liveToWatch(items, ['e']).map((m: { id: string }) => m.id)).toEqual(['c', 'd']);
+  expect(scoringNow([L('c', {}), L('b', { isScorer: true, canScore: true })])).toMatchObject({ id: 'b' }); expect(scoringNow([L('c', {})])).toBeUndefined();
+  const r = sortMatches([{ status: 'SCHEDULED', scheduledAt: '2026-12-14T00:00:00' }, { status: 'CONFIRMED', endedAt: '2026-12-01T00:00:00' }, { status: 'LIVE' }], true);
+  expect(r.map((x) => x.status)).toEqual(['LIVE', 'SCHEDULED', 'CONFIRMED']);
+});

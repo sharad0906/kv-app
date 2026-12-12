@@ -1072,7 +1072,7 @@
     "startMatch": "Start a match",
     "startSub": "Friendly singles or doubles with live scoring",
     "tournaments": "Tournaments",
-    "tournamentsSub": "Enter and follow tournaments",
+    "tournamentsSub": "Brackets and a champion",
     "liveNow": "Live now",
     "liveSub": "Matches being played right now",
     "myMatches": "My matches",
@@ -1346,7 +1346,7 @@
   "ps": {
     "title": "Play session",
     "start": "Start a session",
-    "startSub": "Play with friends, queue matches, share live scores",
+    "startSub": "Casual matches with friends, no fixtures",
     "startTitle": "Start a session",
     "startBody": "A session groups your matches for a day of play. Invite friends, then queue matches.",
     "name": "Session name",
@@ -1398,6 +1398,8 @@
     "respond": "Respond",
     "firstMatchTitle": "Play your first rated match",
     "firstMatchBody": "Start a friendly match to get your player rating and rank.",
-    "topPlayers": "Top {{sport}} players"
+    "topPlayers": "Top {{sport}} players",
+    "resumeScoring": "You're scoring",
+    "resume": "Resume"
   }
 }

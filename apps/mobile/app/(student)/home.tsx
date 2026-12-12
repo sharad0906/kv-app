@@ -19,8 +19,9 @@ import { dayLabel } from '../../src/features/dashboard/util';
 import { useActivePlayer } from '../../src/store/player';
 import { Badges, BoardTeaser, EnrolledNoSession, FirstCoachHero, Hero, PopularBatches, SectionHead, SessionPager, StatRow, Steps, useNow } from '../../src/features/home/HomeSections';
 import { useMyMatches } from '../../src/api/matches';
+import { scoringNow } from '../../src/features/play/util';
 import { PlayingHome } from '../../src/features/persona/PlayingHome';
-import { ScorerTaskCard, SportChips, ViewSwitch } from '../../src/features/persona/Views';
+import { ResumeScoringCard, ScorerTaskCard, SportChips, ViewSwitch } from '../../src/features/persona/Views';
 import { useMyEnrolments } from '../../src/api/payments';
 import { nextSlotLabel, scheduleLine, startsOnLabel, UNLOCK_SESSIONS, enrolledCodes, nextMatchAt, personasOf, pickView, playedCodes, settleSport } from '../../src/features/persona/persona';
 import { useHomeView } from '../../src/store/view';
@@ -53,11 +54,12 @@ export default function Home() {
   const next = h?.nextSession; const url = mapsUrl(next?.session?.venue?.lat, next?.session?.venue?.lng);
   const att = s?.attendanceThisMonth;
   const unlock = t('home.unlock', { n: UNLOCK_SESSIONS });
-  const names = Object.fromEntries((allSports.data ?? []).map((x) => [x.code, x.name]));
+  const myLive = useMyMatches('LIVE'); const names = Object.fromEntries((allSports.data ?? []).map((x) => [x.code, x.name]));
   return (
     <Screen onRefresh={() => { void q.refetch(); void me.refetch(); void ps.refetch(); }} refreshing={q.isRefetching}>
       <Hero name={me.data?.name?.split(' ')[0] ?? ''} unread={me.data?.unreadNotifications ?? 0} sub={view === 'TRAINING' && (s?.progressRank ?? s?.rank)?.rank ? t('home.heroRank', { n: (s.progressRank ?? s.rank)!.rank, label: (s.progressRank ?? s.rank)!.scopeLabel ?? '' }) : undefined} />
       <PlayerSwitcher />
+      <ResumeScoringCard match={scoringNow([...(myLive.data?.pages ?? []).flatMap((p) => p.items ?? []), ...(me.data?.scorerTasks?.next ? [me.data.scorerTasks.next as never] : [])])} />
       <ScorerTaskCard tasks={me.data?.scorerTasks} />
       {pers.student && pers.player ? <ViewSwitch value={view} onChange={hv.set} /> : null}
       {view === 'PLAYING' ? <PlayingHome me={me.data} playerId={player?.id} sport={playSport} sports={played} onSport={setPSport} /> : (<>

@@ -9,7 +9,7 @@ import { useMyContactRequests } from '../../api/selector';
 import { ConfirmResultCard, ContactRequestCard, LiveNowStrip, PlayerRatingTile } from '../home/PlayHome';
 import { BoardTeaser, SectionHead } from '../home/HomeSections';
 import { MatchCard } from '../play/PlayParts';
-import { awaitingMe, liveOnly, showRatingTile, sortMatches } from '../play/util';
+import { awaitingMe, liveToWatch, showRatingTile, sortMatches } from '../play/util';
 import { SportChips } from './Views';
 import type { Schemas } from '@kv/api-client';
 
@@ -18,12 +18,12 @@ export function PlayingHome({ me, playerId, sport, sports, onSport }: { me?: Sch
   const { t } = useTranslation(); const live = useLiveMatches(8); const submitted = useMyMatches('SUBMITTED'); const mine = useMyMatches(undefined); const contact = useMyContactRequests('PENDING'); const career = useCareer(playerId, sport);
   const board = useLeaderboard({ type: 'PLAYER', sportCode: sport, scope: 'CITY' }, me?.city ? { id: me.city.id, state: me.city.state } : undefined); const rows = (board.data?.pages?.[0]?.items ?? []).slice(0, 3);
   const confirm = awaitingMe((submitted.data?.pages ?? []).flatMap((p) => p.items ?? []));
-  const recentAll = (mine.data?.pages ?? []).flatMap((p) => p.items ?? []).filter((m) => m.status !== 'SUBMITTED'); const recent = sortMatches(recentAll).slice(0, 3);
+  const recentAll = (mine.data?.pages ?? []).flatMap((p) => p.items ?? []).filter((m) => m.status !== 'SUBMITTED'); const recent = sortMatches(recentAll, true).slice(0, 3);
   return (
     <View style={{ gap: 14 }} testID="playing-view">
       <SportChips codes={sports} active={sport} onPick={onSport} />
       <ConfirmResultCard items={confirm} />
-      <LiveNowStrip items={liveOnly(live.data?.items)} />
+      <LiveNowStrip items={liveToWatch(live.data?.items, recentAll.map((m) => m.id!))} />
       {career.isLoading ? <Skeleton height={90} round={16} /> : career.data && showRatingTile(career.data) ? <PlayerRatingTile career={career.data} /> : (
         <Card style={{ gap: 8 }} testID="no-rating"><Text weight={800}>{t('persona.firstMatchTitle')}</Text><Text variant="sm" color={colors.muted}>{t('persona.firstMatchBody')}</Text></Card>)}
       <View style={{ flexDirection: 'row', gap: 10 }}>
