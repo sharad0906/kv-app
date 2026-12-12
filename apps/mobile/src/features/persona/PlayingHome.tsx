@@ -12,6 +12,7 @@ import { BoardTeaser, SectionHead } from '../home/HomeSections';
 import { MatchCard } from '../play/PlayParts';
 import { awaitingMe, showRatingTile, sortMatches } from '../play/util';
 import { SportChips } from './Views';
+import { MATCH_GROUPS, activeMatchGroup, matchGroup, type MatchGroup } from './matchFilter';
 import type { Schemas } from '@kv/api-client';
 import { sportLabel } from '../../lib/sport';
 
@@ -20,8 +21,9 @@ export function PlayingHome({ me, playerId, sport, sports, onSport }: { me?: Sch
   const { t } = useTranslation(); const liveNow = useLiveToWatch(8); const submitted = useMyMatches('SUBMITTED'); const mine = useMyMatches(undefined); const contact = useMyContactRequests('PENDING'); const career = useCareer(playerId, sport);
   const board = useLeaderboard({ type: 'PLAYER', sportCode: sport, scope: 'CITY' }, me?.city ? { id: me.city.id, state: me.city.state } : undefined); const rows = (board.data?.pages?.[0]?.items ?? []).slice(0, 3);
   const confirm = awaitingMe((submitted.data?.pages ?? []).flatMap((p) => p.items ?? []));
-  const recentAll = (mine.data?.pages ?? []).flatMap((p) => p.items ?? []).filter((m) => m.status !== 'SUBMITTED'); const [flt, setFlt] = useState<'LIVE' | 'SCHEDULED' | 'DONE' | undefined>(); const grp = (m: Schemas['Match']) => (m.status === 'LIVE' ? 'LIVE' : m.status === 'SCHEDULED' ? 'SCHEDULED' : 'DONE'); const cnt = (g: string) => recentAll.filter((m) => grp(m) === g).length;
-  const recent = sortMatches(flt ? recentAll.filter((m) => grp(m) === flt) : recentAll, true).slice(0, flt ? 6 : 3);
+  const recentAll = (mine.data?.pages ?? []).flatMap((p) => p.items ?? []).filter((m) => m.status !== 'SUBMITTED'); const [pick, setPick] = useState<MatchGroup>();
+  const counts = { LIVE: 0, SCHEDULED: 0, DONE: 0 } as Record<MatchGroup, number>; for (const m of recentAll) counts[matchGroup(m.status)] += 1;
+  const flt = activeMatchGroup(pick, counts); const recent = flt ? sortMatches(recentAll.filter((m) => matchGroup(m.status) === flt), true).slice(0, 3) : [];
   return (
     <View style={{ gap: 14 }} testID="playing-view">
       <SportChips codes={sports} active={sport} onPick={onSport} />
@@ -36,8 +38,9 @@ export function PlayingHome({ me, playerId, sport, sports, onSport }: { me?: Sch
       </View>
       {career.isLoading ? <Skeleton height={90} round={16} /> : career.data && showRatingTile(career.data) ? <PlayerRatingTile career={career.data} /> : (
         <Card style={{ gap: 8 }} testID="no-rating"><Text weight={800}>{t('persona.firstMatchTitle')}</Text><Text variant="sm" color={colors.muted}>{t('persona.firstMatchBody')}</Text></Card>)}
-      {recentAll.length ? (<><SectionHead title={`${t('play.myMatches')} (${recentAll.length})`} action={t('play.seeAll')} onAction={() => router.push('/match/mine')} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} testID="match-filter">{(['LIVE', 'SCHEDULED', 'DONE'] as const).map((g) => <Chip key={g} label={`${t(`play.flt.${g}`)} (${cnt(g)})`} active={flt === g} onPress={() => setFlt(flt === g ? undefined : g)} />)}</View>{recent.map((m) => <MatchCard key={m.id} m={m} onPress={() => router.push(`/match/${m.id}` as never)} />)}</>) : null}
+      {flt ? (<><SectionHead title={`${t('play.myMatches')} (${recentAll.length})`} action={t('play.seeAll')} onAction={() => router.push('/match/mine')} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} testID="match-filter" accessibilityRole="tablist">{MATCH_GROUPS.map((g) => <Chip key={g} label={`${t(`play.flt.${g}`)} (${counts[g]})`} active={flt === g} disabled={!counts[g]} onPress={() => setPick(g)} />)}</View>
+        {recent.map((m) => <MatchCard key={m.id} m={m} onPress={() => router.push(`/match/${m.id}` as never)} />)}</>) : null}
       <LiveNowStrip items={liveNow.items} />
       {rows.length ? (<><SectionHead title={t('persona.topPlayers', { sport: sportLabel(sport, t) })} action={t('home.seeAll')} onAction={() => router.push('/rankings')} /><BoardTeaser rows={rows} me={board.data?.pages?.[0]?.me} /></>) : null}
     </View>
