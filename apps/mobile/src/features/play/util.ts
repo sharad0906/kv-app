@@ -150,12 +150,21 @@ export const scoringModeOf = (m?: { scoringMode?: string | null; scorer?: { mode
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']; const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const dm = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
 const hm = (d: Date) => { const h = d.getHours(); return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
-type When = { status?: string; scheduledAt?: string | null; startedAt?: string | null; endedAt?: string | null };
-/** 'Mon 14 Dec · 7:00 PM' for upcoming, 'Played 12 Dec' once finished; empty when unscheduled. */
-export function matchWhen(m: When, played = 'Played'): string {
-  if (m.status === 'SCHEDULED') { if (!m.scheduledAt) return ''; const d = new Date(m.scheduledAt); return `${DAYS[d.getDay()]} ${dm(d)} · ${hm(d)}`; }
-  if (m.status === 'LIVE') return '';
-  const iso = m.endedAt ?? m.startedAt ?? m.scheduledAt; return iso ? `${played} ${dm(new Date(iso))}` : '';
+type When = { status?: string; scheduledAt?: string | null; startedAt?: string | null; endedAt?: string | null; createdAt?: string | null };
+export type WhenLabels = { played: string; created: string; liveStarted: string };
+const EN_WHEN: WhenLabels = { played: 'Played', created: 'Created', liveStarted: 'Live \u00b7 started' };
+const dayTime = (d: Date) => `${DAYS[d.getDay()]} ${dm(d)} \u00b7 ${hm(d)}`;
+/**
+ * Always a time line: 'Mon 14 Dec \u00b7 7:00 PM' (scheduled), 'Created Sat 12 Dec \u00b7 3:40 PM' (no schedule),
+ * 'Live \u00b7 started 3:42 PM', 'Played 12 Dec' (finished).
+ */
+export function matchWhen(m: When, l: WhenLabels = EN_WHEN): string {
+  if (m.status === 'SCHEDULED') {
+    if (m.scheduledAt) return dayTime(new Date(m.scheduledAt));
+    return m.createdAt ? `${l.created} ${dayTime(new Date(m.createdAt))}` : '';
+  }
+  if (m.status === 'LIVE') { const iso = m.startedAt ?? m.createdAt; return iso ? `${l.liveStarted} ${hm(new Date(iso))}` : ''; }
+  const iso = m.endedAt ?? m.startedAt ?? m.scheduledAt ?? m.createdAt; return iso ? `${l.played} ${dm(new Date(iso))}` : '';
 }
 /** 'Kochi Open · QF' or the session name. */
 export function matchContext(m: { competitionName?: string | null; roundName?: string | null; sessionName?: string | null }): string {
@@ -175,7 +184,7 @@ export const VISIBILITIES: Visibility[] = ['PUBLIC', 'FOLLOWERS', 'PRIVATE'];
 /** Friendlies default to followers; a tournament match inherits the tournament (public). */
 export const defaultVisibility: Visibility = 'FOLLOWERS';
 export const visibilityOf = (m?: { visibility?: string | null; effectiveVisibility?: string | null }): Visibility => ((m?.effectiveVisibility ?? m?.visibility ?? defaultVisibility) as Visibility);
-export const visibilityGlyph = (v: Visibility): string => (v === 'PUBLIC' ? '\u{1F441}' : v === 'PRIVATE' ? '\u{1F512}' : '\u{1F465}');
+export const visibilityIcon = (v: Visibility): 'eye' | 'users' | 'lock' => (v === 'PUBLIC' ? 'eye' : v === 'PRIVATE' ? 'lock' : 'users');
 /** The creator picked something wider than the server allows (a minor caps PUBLIC at followers). */
 export const visibilityCapped = (m?: { visibility?: string | null; effectiveVisibility?: string | null }): boolean => !!m?.visibility && !!m?.effectiveVisibility && m.visibility !== m.effectiveVisibility;
 export const isPrivateError = (code?: string): boolean => code === 'NOT_FOUND' || code === 'FORBIDDEN';

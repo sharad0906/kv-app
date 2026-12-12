@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { PH, accept, call, finish, mkMatch, mobilePage, playPoints, selfPlayerId, tk, uid, adminPage } from './p2';
+import { accept, call, finish, fresh, mkMatch, mobilePage, playPoints, adminPage } from './p2';
+import { adminTokens } from './helpers';
 
 test('J2 scored friendly with a nominated scorer and handover', async ({ browser }) => {
-  const sneha = await tk(PH.sneha); const anjali = await tk(PH.anjali); const arjun = await tk(PH.arjun); const rohit = await tk(PH.rohit);
-  const ap = await selfPlayerId(anjali);
+  const [SN, AN, AR, RO] = await Promise.all(['Jta', 'Jtb', 'Jtc', 'Jtd'].map((x) => fresh(x))); const sneha = SN.t; const anjali = AN.t; const arjun = AR.t; const rohit = RO.t;
+  const ap = AN.playerId;
   const setup = await mobilePage(browser, sneha, '/match/new'); await expect(setup.getByText("We'll score it ourselves")).toBeVisible({ timeout: 15000 }); await setup.getByText('Someone else scores').click(); await expect(setup.getByText('A person who is not playing keeps the score')).toBeVisible();
-  const m = await mkMatch(sneha, ap, { scorerMode: 'USER', scorerUserId: await uid(arjun), scoringMode: 'DETAILED' });
+  const m = await mkMatch(sneha, ap, { scorerMode: 'USER', scorerUserId: AR.userId, scoringMode: 'DETAILED' });
   await accept(anjali, m.id);
   // scorer sees the nomination and accepts in the UI
   const sc = await mobilePage(browser, arjun, `/match/${m.id}`);
@@ -22,18 +23,18 @@ test('J2 scored friendly with a nominated scorer and handover', async ({ browser
   // a player cannot score a user-scored match
   const pl = await mobilePage(browser, sneha, `/match/${m.id}`); await expect(pl.getByTestId('hub-primary')).toHaveCount(0);
   // handover to Rohit mid-match, he accepts, rallies continue from the same score
-  await call(arjun, 'POST', `/matches/${m.id}/handover`, { userId: await uid(rohit) }); await call(rohit, 'POST', `/matches/${m.id}/scorer/accept`);
+  await call(arjun, 'POST', `/matches/${m.id}/handover`, { userId: RO.userId }); await call(rohit, 'POST', `/matches/${m.id}/scorer/accept`);
   const live = await playPoints(rohit, m.id, [1, 1]); expect(JSON.stringify(live)).toContain('"side1"');
-  const cur = await call(rohit, 'GET', `/matches/${m.id}`); expect(cur.scorer.userId).toBe(await uid(rohit));
+  const cur = await call(rohit, 'GET', `/matches/${m.id}`); expect(cur.scorer.userId).toBe(RO.userId);
   await playPoints(rohit, m.id, Array(8).fill(1)); await call(rohit, 'POST', `/matches/${m.id}/submit`, {});
   await call(anjali, 'POST', `/matches/${m.id}/confirm`); await call(sneha, 'POST', `/matches/${m.id}/confirm`); expect((await call(sneha, 'GET', `/matches/${m.id}`)).status).toBe('CONFIRMED');
 });
 
 test('J4 play session: members, queue, member scorer', async ({ browser }) => {
-  const sneha = await tk(PH.sneha); const arjun = await tk(PH.arjun); const rohit = await tk(PH.rohit); const anjali = await tk(PH.anjali);
+  const [SN, AR, RO, AN] = await Promise.all(['Jta', 'Jtc', 'Jtd', 'Jtb'].map((x) => fresh(x))); const sneha = SN.t; const arjun = AR.t; const rohit = RO.t; const anjali = AN.t;
   const s = await call(sneha, 'POST', '/sessions', { name: `J4 ${Date.now() % 100000}`, sportCode: 'BADMINTON', visibility: 'PRIVATE' });
-  await call(sneha, 'POST', `/sessions/${s.id}/members`, { userId: await uid(arjun) }); await call(arjun, 'PATCH', `/sessions/${s.id}/members/${await uid(arjun)}`, { accept: true });
-  const q = await call(sneha, 'POST', `/sessions/${s.id}/matches`, { sportCode: 'BADMINTON', category: 'SINGLES', format: 'SINGLE_GAME', pointsPerGame: 11, players: [{ playerId: await selfPlayerId(anjali) }], scorerMode: 'USER', scorerUserId: await uid(arjun) });
+  await call(sneha, 'POST', `/sessions/${s.id}/members`, { userId: AR.userId }); await call(arjun, 'PATCH', `/sessions/${s.id}/members/${AR.userId}`, { accept: true });
+  const q = await call(sneha, 'POST', `/sessions/${s.id}/matches`, { sportCode: 'BADMINTON', category: 'SINGLES', format: 'SINGLE_GAME', pointsPerGame: 11, players: [{ playerId: AN.playerId }], scorerMode: 'USER', scorerUserId: AR.userId });
   await call(sneha, 'PATCH', `/sessions/${s.id}/matches`, { matchIds: [q.id] });
   const ui = await mobilePage(browser, sneha, `/play-session/${s.id}`); await expect(ui.getByText(s.name).first()).toBeVisible({ timeout: 15000 });
   await accept(anjali, q.id).catch(() => null); await call(arjun, 'POST', `/matches/${q.id}/scorer/accept`).catch(() => null);
@@ -43,12 +44,12 @@ test('J4 play session: members, queue, member scorer', async ({ browser }) => {
 });
 
 test('J5 dispute then admin resolves', async ({ browser }) => {
-  const sneha = await tk(PH.sneha); const anjali = await tk(PH.anjali); const admin = await tk(PH.admin);
-  const m = await mkMatch(sneha, await selfPlayerId(anjali)); await accept(anjali, m.id); await finish(sneha, m.id);
+  const [SN, AN] = await Promise.all(['Jta', 'Jtb'].map((x) => fresh(x))); const sneha = SN.t; const anjali = AN.t; const admin = await adminTokens();
+  const m = await mkMatch(sneha, AN.playerId); await accept(anjali, m.id); await finish(sneha, m.id);
   const a = await mobilePage(browser, anjali, `/match/${m.id}/confirm`);
   await a.getByTestId('dispute').click(); await a.getByTestId('dispute-reason').fill('Score was wrong'); await a.getByRole('button', { name: /submit|send|dispute/i }).last().click(); await a.waitForTimeout(1500);
   expect((await call(sneha, 'GET', `/matches/${m.id}`)).status).toBe('DISPUTED');
-  const ad = await adminPage(browser, admin, '/disputes'); await expect(ad.getByText(/Sneha|Anjali/).first()).toBeVisible({ timeout: 20000 });
+  const ad = await adminPage(browser, admin, '/disputes'); await expect(ad.getByText(new RegExp(`${SN.first}|${AN.first}`)).first()).toBeVisible({ timeout: 20000 });
   await call(admin, 'POST', `/matches/${m.id}/resolve`, { action: 'CONFIRM', note: 'ok' });
   expect((await call(sneha, 'GET', `/matches/${m.id}`)).status).toBe('CONFIRMED');
 });

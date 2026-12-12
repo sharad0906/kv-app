@@ -51,3 +51,29 @@ export async function mkMatch(t: Tk, opp: string, extra: Record<string, unknown>
 export const accept = (t: Tk, id: string, playerId?: string) => call(t, 'POST', `/matches/${id}/invites/accept`, playerId ? { playerId } : {});
 /** Score side-1 to 11 (single game) then submit. */
 export async function finish(t: Tk, id: string) { await call(t, 'POST', `/matches/${id}/start`).catch(() => null); await playPoints(t, id, Array(11).fill(1)); return call(t, 'POST', `/matches/${id}/submit`, {}); }
+
+// ---- dedicated test users (D-92): journeys never write to demo logins ----
+const LET = 'abcdefghijklmnopqrstuvwxyz';
+const rnd = (n: number) => Array.from({ length: n }, () => LET[Math.floor(Math.random() * LET.length)]).join('');
+let seq = 0;
+export type Fresh = { t: Tk; phone: string; first: string; last: string; name: string; playerId: string; userId: string };
+/** A brand new adult player-only account with a unique, searchable name. */
+export async function fresh(tag = 'Jt'): Promise<Fresh> {
+  const phone = `95${String(Date.now()).slice(-7)}${seq++ % 10}`; const first = `${tag}${rnd(4)}`; const last = `Zq${rnd(5)}`;
+  await post('/auth/otp', { phone }); const r = await post('/auth/verify', { phone, otp: '123456' }); expect(r.ok, `verify ${phone}`).toBe(true);
+  const t = (await r.json()) as Tk;
+  await call(t, 'POST', '/me/roles', { role: 'STUDENT', playerOnly: true, selfPlayer: { firstName: first, lastName: last, dob: '1995-05-05', gender: 'MALE', sports: [{ sportCode: 'BADMINTON' }] } });
+  const me = await meOf(t); const pid = (me.players as { id: string; isSelf: boolean }[]).find((p) => p.isSelf)!.id;
+  return { t, phone, first, last, name: `${first} ${last}`, playerId: pid, userId: me.id };
+}
+/** A fresh selector (applies, then the admin verifies). */
+export async function freshSelector(admin: Tk): Promise<Fresh> {
+  const f = await fresh('Jsel'); await call(f.t, 'POST', '/selector/apply', { orgName: 'Test Org' });
+  await call(admin, 'POST', `/admin/selectors/${f.userId}/verify`, { approve: true });
+  const t = await post('/auth/refresh', { refreshToken: f.t.refreshToken }); f.t = (await t.json()) as Tk; return f;
+}
+
+/** A confirmed single-game friendly so both players get a rating (and show up in selector search). */
+export async function ratedPair(a: Fresh, b: Fresh) {
+  const m = await mkMatch(a.t, b.playerId); await accept(b.t, m.id); await finish(a.t, m.id); await call(b.t, 'POST', `/matches/${m.id}/confirm`); return m;
+}

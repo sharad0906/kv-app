@@ -106,6 +106,9 @@ import { matchWhen, matchContext, sortMatches } from '../src/features/play/util'
 it('match card date, context and ordering', () => {
   expect(matchWhen({ status: 'SCHEDULED', scheduledAt: '2026-12-14T19:00:00' })).toBe('Mon 14 Dec · 7:00 PM');
   expect(matchWhen({ status: 'CONFIRMED', endedAt: '2026-12-12T10:00:00' })).toBe('Played 12 Dec');
+  expect(matchWhen({ status: 'SCHEDULED', createdAt: '2026-12-12T15:40:00' })).toBe('Created Sat 12 Dec \u00b7 3:40 PM');
+  expect(matchWhen({ status: 'LIVE', startedAt: '2026-12-12T15:42:00' })).toBe('Live \u00b7 started 3:42 PM');
+  expect(matchWhen({ status: 'LIVE' })).toBe('');
   expect(matchContext({ competitionName: 'Kochi Open', roundName: 'QF' })).toBe('Kochi Open · QF'); expect(matchContext({ sessionName: 'Sunday doubles' })).toBe('Sunday doubles');
   const r = sortMatches([{ status: 'CONFIRMED', endedAt: '2026-12-01T00:00:00' }, { status: 'LIVE' }, { status: 'SCHEDULED', scheduledAt: '2026-12-20T00:00:00' }, { status: 'SCHEDULED', scheduledAt: '2026-12-14T00:00:00' }, { status: 'CONFIRMED', endedAt: '2026-12-10T00:00:00' }]);
   expect(r.map((x) => x.status + (x.scheduledAt ?? x.endedAt ?? '').slice(5, 10))).toEqual(['SCHEDULED12-14', 'SCHEDULED12-20', 'LIVE', 'CONFIRMED12-10', 'CONFIRMED12-01']);
