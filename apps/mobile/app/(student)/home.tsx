@@ -17,7 +17,7 @@ import { useMySessions } from '../../src/api/sessions';
 import { istDate } from '../../src/lib/time';
 import { dayLabel } from '../../src/features/dashboard/util';
 import { useActivePlayer } from '../../src/store/player';
-import { Badges, BoardTeaser, FirstCoachHero, Hero, Illustrated, PopularBatches, QuickActions, RecoCarousel, SectionHead, SessionPager, StatRow, Steps, useNow } from '../../src/features/home/HomeSections';
+import { Badges, BoardTeaser, FirstCoachHero, Hero, PopularBatches, QuickActions, SectionHead, SessionPager, StatRow, Steps, useNow } from '../../src/features/home/HomeSections';
 import { skillGain } from '../../src/features/home/sport';
 import { ratingTile } from '../../src/features/player/assessment';
 import { mapsUrl } from '../../src/features/sessions/util';
@@ -73,8 +73,6 @@ export default function Home() {
               { label: t('home.statRank'), value: s?.rank?.rank ? `#${s.rank.rank}` : '–', sub: s?.rank ? t('home.statRankSub', { label: s.rank.scopeLabel ?? '' }) : t('home.noStat'), icon: 'trophy', tone: colors.accent },
             ]} />
           ) : null}
-          <SectionHead title={t('home.coachesNear')} action={t('home.seeAll')} onAction={() => router.push('/discover')} />
-          {h?.recommended?.length ? <RecoCarousel items={h.recommended} /> : <Illustrated title={t('home.noRecoTitle')} body={t('home.noRecoBody')} cta={t('home.find')} onCta={() => router.push('/discover')} />}
           {firstRun && h?.recommended?.length ? (<><SectionHead title={t('home.popular')} /><PopularBatches items={h.recommended} /></>) : null}
           {firstRun ? (<><SectionHead title={t('home.how')} /><Steps items={[{ title: t('home.how1'), body: t('home.how1b') }, { title: t('home.how2'), body: t('home.how2b') }, { title: t('home.how3'), body: t('home.how3b') }]} /></>) : null}
           {sport ? (
