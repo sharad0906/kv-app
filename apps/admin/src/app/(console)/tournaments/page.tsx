@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import type { Schemas } from '@kv/api-client';
 import { friendly } from '@/lib/messages';
-import { Button, Card, Field } from '@/components/ui';
+import { Button, Card, Field, Hero, Icon, IconChip, Pill, RankBadge, SectionTitle, humanize, pickClass, td, th, tr } from '@/components/ui';
 import { useAdminUsers } from '@/lib/queries';
 import { useCompEntries, useCompetition, useCompetitionAdmin, useCompetitions, useCompFixture } from '@/lib/queries2';
 import { CATEGORIES, NEXT, buildCompetition, canCancel, addScorer, canGenerate, catLabel, confirmedCount, emptyForm, scoreLine, sideNames, type CompForm } from '@/lib/phase2';
@@ -16,7 +16,7 @@ function Builder({ onDone }: { onDone: (id: string) => void }) {
   const go = async () => { const r = buildCompetition(f); if (!r.body) { setErr(r.error); return; } setErr(undefined); try { const c = await create.mutateAsync(r.body); setF(emptyForm()); onDone(c.id); } catch (e) { setErr(friendly(code(e))); } };
   return (
     <Card className="space-y-3" >
-      <h2 className="text-lg font-extrabold">New tournament</h2>
+      <SectionTitle>New tournament</SectionTitle>
       <p className="text-sm text-muted">Badminton. No entry fees.</p>
       <Field label="Name" value={f.name} onChange={(e) => set({ name: e.target.value })} />
       <Field label="Venue" value={f.venueName} onChange={(e) => set({ venueName: e.target.value })} />
@@ -44,12 +44,14 @@ function Fixture({ id, category }: { id: string; category: Schemas['MatchCategor
   const q = useCompFixture(id, category); const f = q.data; if (!f) return <p className="text-sm text-muted">{q.isLoading ? 'Loading…' : 'Fixture not drawn yet.'}</p>;
   return (
     <div className="space-y-2" aria-label={`Fixture ${catLabel(category)}`}>
-      {f.table?.length ? <table className="w-full text-sm"><thead><tr className="text-left text-muted"><th>#</th><th>Team</th><th>P</th><th>W</th><th>GD</th><th>PD</th></tr></thead><tbody>{f.table.map((r) => <tr key={r.entryId}><td>{r.rank}</td><td>{r.label}</td><td>{r.played}</td><td>{r.wins}</td><td>{r.gameDiff}</td><td>{r.pointDiff}</td></tr>)}</tbody></table> : null}
-      <div className="flex gap-4 overflow-x-auto">
-        {(f.rounds ?? []).map((r) => (
-          <div key={r.roundNo} className="min-w-52 space-y-2"><div className="text-sm font-bold">{r.name}</div>
-            {(r.matches ?? []).map((m) => <div key={m.id} className="rounded-md border border-line p-2 text-sm"><div>{sideNames(m, 1)}</div><div>{sideNames(m, 2)}</div><div className="text-xs text-muted">{m.status} {scoreLine(m)}</div></div>)}
-          </div>))}
+      {f.table?.length ? <table className="w-full rounded-xl bg-card text-sm"><thead><tr><th className={`${th} pl-3`}>#</th><th className={th}>Team</th><th className={th}>P</th><th className={th}>W</th><th className={th}>GD</th><th className={th}>PD</th></tr></thead><tbody>{f.table.map((r) => <tr key={r.entryId} className={tr}><td className={`${td} w-14 pl-3`}><RankBadge rank={r.rank} /></td><td className={`${td} font-semibold`}>{r.label}</td><td className={td}>{r.played}</td><td className={td}>{r.wins}</td><td className={td}>{r.gameDiff}</td><td className={td}>{r.pointDiff}</td></tr>)}</tbody></table> : null}
+      <div className="flex gap-4 overflow-x-auto pb-1">
+        {(f.rounds ?? []).map((r, ri, all) => { const final = f.fixtureType !== 'ROUND_ROBIN' && ri === all.length - 1; return (
+          <div key={r.roundNo} className="flex min-w-56 flex-col gap-2"><div className="flex items-center gap-1.5 text-sm font-extrabold">{final ? <span className="text-accent"><Icon name="trophy" size={15} /></span> : null}{r.name}</div>
+            <div className="flex flex-1 flex-col justify-around gap-2">
+              {(r.matches ?? []).map((m) => <div key={m.id} className={`space-y-1.5 rounded-xl border p-3 text-sm ${final ? 'border-[#1B2A63] bg-[#1B2A63] text-white' : 'border-hairline bg-card'}`}><Pill status={m.status} /><div className={m.winnerSide === 1 ? 'font-extrabold' : ''}>{sideNames(m, 1)}</div><div className={m.winnerSide === 2 ? 'font-extrabold' : ''}>{sideNames(m, 2)}</div>{scoreLine(m) ? <div className={`text-xs ${final ? 'text-[#AEB9DD]' : 'text-muted'}`}>{scoreLine(m)}</div> : null}</div>)}
+            </div>
+          </div>); })}
       </div>
     </div>
   );
@@ -62,14 +64,14 @@ function Detail({ id }: { id: string }) {
   const run = async (fn: () => Promise<unknown>) => { setErr(undefined); try { await fn(); } catch (e) { setErr(friendly(code(e))); } };
   return (
     <Card className="space-y-4">
-      <div><h2 className="text-lg font-extrabold">{c.name}</h2><p className="text-sm text-muted">{c.status} · {[c.venueName, c.startsOn, c.endsOn].filter(Boolean).join(' · ')} · by {c.organiserName}</p></div>
+      <Hero className="space-y-1"><div className="flex items-center justify-between gap-3"><h2 className="text-xl font-extrabold">{c.name}</h2><Pill status={c.status} /></div><p className="text-sm text-[#AEB9DD]">{[c.venueName, c.startsOn, c.endsOn].filter(Boolean).join(' · ')} · by {c.organiserName}</p></Hero>
       <div className="flex flex-wrap gap-2">
         {nx ? <Button onClick={() => void run(() => patch.mutateAsync({ id, body: { status: nx.to } }))} disabled={patch.isPending}>{nx.label}</Button> : null}
         {canCancel(c.status) ? <Button variant="secondary" onClick={() => void run(() => patch.mutateAsync({ id, body: { status: 'CANCELLED' } }))} disabled={patch.isPending}>Cancel tournament</Button> : null}
         <Button variant="secondary" onClick={() => void run(() => patch.mutateAsync({ id, body: { funCommentary: !c.funCommentary } }))}>Fun commentary: {c.funCommentary ? 'on' : 'off'}</Button>
       </div>
       <div className="space-y-2">
-        <h3 className="font-bold">Scorers</h3>
+        <SectionTitle as="h3" count={c.scorerUserIds?.length || undefined}>Scorers</SectionTitle>
         <p className="text-sm text-muted">Assigned: {c.scorerUserIds?.length ?? 0}. A scorer is auto-assigned to each match from this list; scorers must not play in the match.</p>
         <Field label="Find a person by name or phone" value={find} onChange={(e) => setFind(e.target.value)} />
         {find.trim().length >= 2 ? <ul className="space-y-1 text-sm" aria-label="Matching users">{found.isLoading ? <li className="text-muted">Searching…</li> : !(found.data ?? []).length ? <li className="text-muted">No users found.</li> : (found.data ?? []).map((u) => (
@@ -78,13 +80,13 @@ function Detail({ id }: { id: string }) {
         <Button variant="secondary" disabled={!scorers || patch.isPending} onClick={() => void run(() => patch.mutateAsync({ id, body: { scorerUserIds: scorers!.map((x) => x.id) } }))}>Save scorers{scorers ? ` (${scorers.length})` : ''}</Button>
       </div>
       {c.categories.map((cat) => { const n = confirmedCount(entries, cat.category!); const ce = entries.filter((e) => e.category === cat.category); return (
-        <div key={cat.category} className="space-y-2 rounded-md border border-line p-3">
-          <div className="flex items-center justify-between"><h3 className="font-bold">{catLabel(cat.category)} <span className="text-sm font-normal text-muted">{cat.fixtureType} · {n} confirmed / {ce.length} entries</span></h3>
+        <div key={cat.category} className="space-y-3 rounded-xl border border-hairline bg-subtle p-4">
+          <div className="flex items-center justify-between"><h3 className="text-[18px] font-extrabold">{catLabel(cat.category)} <span className="text-sm font-normal text-muted">{humanize(cat.fixtureType)} · {n} confirmed / {ce.length} entries</span></h3>
             <div className="flex gap-2">
               {canGenerate(c.status, cat, n) ? <Button onClick={() => void run(() => generate.mutateAsync({ id, body: { category: cat.category!, fixtureType: cat.fixtureType } }))} disabled={generate.isPending}>Generate fixture</Button> : null}
               {cat.fixtureGenerated ? <Button variant="secondary" onClick={() => setOpen(open === cat.category ? undefined : cat.category)}>{open === cat.category ? 'Hide fixture' : 'View fixture'}</Button> : null}
             </div></div>
-          <ul className="text-sm">{ce.map((e) => <li key={e.id} className="flex justify-between"><span>{e.seed ? `#${e.seed} ` : ''}{(e.players ?? []).map((p) => p.displayName).join(' / ')}</span><span className="text-muted">{e.status}</span></li>)}</ul>
+          <ul className="divide-y divide-hairline rounded-xl border border-hairline bg-card text-sm">{ce.map((e) => <li key={e.id} className="flex items-center justify-between px-3 py-2"><span>{e.seed ? `#${e.seed} ` : ''}{(e.players ?? []).map((p) => p.displayName).join(' / ')}</span><Pill status={e.status} /></li>)}</ul>
           {open === cat.category ? <Fixture id={id} category={cat.category!} /> : null}
         </div>); })}
       {err ? <p role="alert" className="text-sm font-semibold text-danger">{err}</p> : null}
@@ -97,12 +99,12 @@ export default function Page() {
   const q = useCompetitions(); const items = (q.data?.pages ?? []).flatMap((p) => p.items ?? []); const [sel, setSel] = useState<string>(); const [creating, setCreating] = useState(false);
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between"><h1 className="text-[22px] font-extrabold">A08 · Tournaments</h1><Button onClick={() => { setCreating(true); setSel(undefined); }}>New tournament</Button></div>
+      <div className="flex items-center justify-between"><h1 className="text-[26px] font-extrabold tracking-tight">A08 · Tournaments</h1><Button onClick={() => { setCreating(true); setSel(undefined); }}>New tournament</Button></div>
       <div className="grid gap-4 md:grid-cols-[1fr_1.6fr]">
         <div className="space-y-2">
           {q.isLoading ? <p className="text-muted">Loading…</p> : q.isError ? <p role="alert" className="text-danger">{friendly(code(q.error))}</p> : !items.length ? <p className="text-muted">No tournaments yet.</p> : items.map((c) => (
-            <button key={c.id} onClick={() => { setSel(c.id); setCreating(false); }} aria-label={`Tournament ${c.name}`} className={`block min-h-11 w-full rounded-md border p-3 text-left ${c.id === sel ? 'border-primary bg-primary-soft' : 'border-line bg-card'}`}>
-              <div className="font-bold">{c.name}</div><div className="text-sm text-muted">{c.status} · {c.categories.map((x) => catLabel(x.category)).join(', ')}</div>
+            <button key={c.id} onClick={() => { setSel(c.id); setCreating(false); }} aria-label={`Tournament ${c.name}`} className={pickClass(c.id === sel)}>
+              <div className="flex items-center gap-3"><IconChip icon="trophy" tone="peach" /><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><span className="truncate font-bold">{c.name}</span><Pill status={c.status} /></div><div className="text-sm text-muted">{c.categories.map((x) => catLabel(x.category)).join(', ')}</div></div></div>
             </button>))}
         </div>
         <div>{creating ? <Builder onDone={(id) => { setCreating(false); setSel(id); }} /> : sel ? <Detail id={sel} /> : <p className="text-muted">Select a tournament or create one.</p>}</div>

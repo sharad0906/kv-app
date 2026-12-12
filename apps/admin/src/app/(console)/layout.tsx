@@ -40,10 +40,10 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
       </aside>
       <div className="flex-1">
         <header className="flex h-14 items-center justify-between border-b border-line bg-card px-6">
-          <span className="text-sm text-muted">{me.data?.name ?? me.data?.phoneMasked}</span>
+          <span className="flex items-center gap-2.5 text-sm font-semibold"><span className="inline-flex size-9 items-center justify-center rounded-full bg-primary-soft text-xs font-extrabold text-primary" aria-hidden>{(me.data?.name ?? 'A').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}</span>{me.data?.name ?? me.data?.phoneMasked}</span>
           <Button variant="secondary" className="h-10" onClick={() => { signOut(); router.replace('/login'); }}>{t.signOut}</Button>
         </header>
-        <main className="p-6">{children}</main>
+        <main className="p-8">{children}</main>
       </div>
     </div>
   );

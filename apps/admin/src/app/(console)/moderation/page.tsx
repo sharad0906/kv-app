@@ -2,12 +2,12 @@
 import { useState } from 'react';
 import type { Schemas } from '@kv/api-client';
 import { friendly, t } from '@/lib/messages';
-import { Button, Card, Field } from '@/components/ui';
+import { Button, Card, Field, IconChip, PageTitle, Pill, chipClass, humanize } from '@/components/ui';
 import { useAdminReports, useAdminReviews, useCities, useModerateReview, useResolveReport, useSportRequests } from '@/lib/queries';
 import { groupDemand, reportDecision, reviewDecision, stars } from '@/lib/moderation';
 
 const Tabs = <T extends string>({ value, onChange, items, label }: { value: T; onChange: (v: T) => void; items: { k: T; label: string }[]; label: string }) => (
-  <div role="tablist" aria-label={label} className="flex flex-wrap gap-2">{items.map((x) => <button key={x.k} role="tab" aria-selected={x.k === value} onClick={() => onChange(x.k)} className={`min-h-11 rounded-full border px-4 text-sm font-semibold ${x.k === value ? 'border-primary bg-primary text-white' : 'border-line bg-card'}`}>{x.label}</button>)}</div>
+  <div role="tablist" aria-label={label} className="flex flex-wrap gap-2">{items.map((x) => <button key={x.k} role="tab" aria-selected={x.k === value} onClick={() => onChange(x.k)} className={chipClass(x.k === value)}>{x.label}</button>)}</div>
 );
 const errMsg = (e: unknown) => friendly((e as { code?: string }).code);
 
@@ -16,7 +16,7 @@ function ReviewRow({ r }: { r: Schemas['Review'] }) {
   const go = async (status: 'PUBLISHED' | 'HIDDEN') => { const d = reviewDecision(status, note); if (!d.body) { setErr(d.error); return; } setErr(undefined); try { await m.mutateAsync({ reviewId: r.id!, ...d.body }); } catch (e) { setErr(errMsg(e)); } };
   return (
     <Card className="space-y-2">
-      <div className="flex justify-between"><span aria-label={`${r.stars} stars`} className="text-accent">{stars(r.stars)}</span><span className="text-xs font-bold text-muted">{r.status}</span></div>
+      <div className="flex justify-between"><span aria-label={`${r.stars} stars`} className="text-accent">{stars(r.stars)}</span><Pill status={r.status} /></div>
       <p className="text-sm">{r.body ?? <em className="text-muted">No text</em>}</p>
       <p className="text-xs text-muted">{r.authorLabel} · {r.createdAt?.slice(0, 10)}{r.coachReply ? ` · coach replied` : ''}</p>
       <Field label="Moderation note (required to hide)" value={note} onChange={(e) => setNote(e.target.value)} />
@@ -40,7 +40,7 @@ function ReportRow({ r, open }: { r: Schemas['Report']; open: boolean }) {
   const go = async (status: 'ACTIONED' | 'DISMISSED') => { const d = reportDecision(status, note); if (!d.body) { setErr(d.error); return; } setErr(undefined); try { await m.mutateAsync({ reportId: r.id!, ...d.body }); } catch (e) { setErr(errMsg(e)); } };
   return (
     <Card className="space-y-2">
-      <div className="flex justify-between"><span className="font-bold">{r.targetType}</span><span className="text-xs text-muted">{r.createdAt?.slice(0, 10)} · {r.status}</span></div>
+      <div className="flex items-center justify-between"><span className="font-bold">{humanize(r.targetType)}</span><span className="flex items-center gap-2 text-xs text-muted">{r.createdAt?.slice(0, 10)} <Pill status={r.status} /></span></div>
       <p className="text-sm">{r.reason}</p><p className="break-all text-xs text-muted">Target {r.targetId}</p>
       {open ? <>
         <Field label="Resolution note" value={note} onChange={(e) => setNote(e.target.value)} />
@@ -63,7 +63,7 @@ function Demand() {
   const q = useSportRequests(); const cities = useCities(); const name = (id?: string) => cities.data?.find((c) => c.id === id)?.name ?? 'Any city';
   const groups = groupDemand(q.data ?? [], name);
   return q.isLoading ? <p className="text-muted">Loading…</p> : q.isError ? ((q.error as { code?: string }).code === 'NOT_FOUND' ? <Card><p className="text-muted">The sport demand summary is not available on this server yet.</p></Card> : <p role="alert" className="text-danger">{errMsg(q.error)}</p>) : !groups.length ? <Card><p className="text-muted">No sport requests yet.</p></Card> : (
-    <div className="space-y-2">{groups.map((g) => <Card key={g.sport}><div className="flex justify-between"><span className="font-bold">{g.sport}</span><span className="font-extrabold">{g.total}</span></div><p className="text-sm text-muted">{g.cities.map((c) => `${c.city} ${c.count}`).join(' · ')}</p></Card>)}</div>
+    <div className="space-y-2">{groups.map((g) => <Card key={g.sport}><div className="flex items-center justify-between"><span className="flex items-center gap-3 font-bold"><IconChip icon="users" />{humanize(g.sport)}</span><span className="text-xl font-extrabold text-primary">{g.total}</span></div><p className="text-sm text-muted">{g.cities.map((c) => `${c.city} ${c.count}`).join(' · ')}</p></Card>)}</div>
   );
 }
 
@@ -72,7 +72,7 @@ export default function Page() {
   const [tab, setTab] = useState<'reviews' | 'reports' | 'demand'>('reviews');
   return (
     <div className="space-y-4">
-      <h1 className="text-[22px] font-extrabold">A05 · {t.nav.moderation}</h1>
+      <PageTitle>A05 · {t.nav.moderation}</PageTitle>
       <Tabs label="Moderation area" value={tab} onChange={setTab} items={[{ k: 'reviews', label: 'Reviews' }, { k: 'reports', label: 'Reports' }, { k: 'demand', label: 'Sport requests' }]} />
       {tab === 'reviews' ? <Reviews /> : tab === 'reports' ? <Reports /> : <Demand />}
     </div>

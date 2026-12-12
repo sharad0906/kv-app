@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { friendly, t } from '@/lib/messages';
-import { Button, Card, Field } from '@/components/ui';
+import { Button, Card, Field, PageTitle, SectionTitle } from '@/components/ui';
 import { emptySport, toBody, toForm, validateSport, type SportForm } from '@/lib/sportForm';
 import { CONFIG_DEFAULTS, parseConfigValue } from '@/lib/configKeys';
 import { useCities, useForceEnable, useSaveConfig, useSaveSport, useSports } from '@/lib/queries';
@@ -21,7 +21,7 @@ function SportEditor({ initial, isNew, onDone }: { initial: SportForm; isNew: bo
   const rm = (k: 'skills' | 'attributes' | 'venueTypes', i: number) => up(k, f[k].filter((_, j) => j !== i) as never);
   return (
     <Card className="space-y-4">
-      <h2 className="text-base font-bold">{isNew ? 'New sport' : f.name}</h2>
+      <SectionTitle>{isNew ? 'New sport' : f.name}</SectionTitle>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Code" value={f.code} disabled={!isNew} onChange={(e) => up('code', e.target.value.toUpperCase())} error={errs.code} />
         <Field label="Name" value={f.name} onChange={(e) => up('name', e.target.value)} error={errs.name} />
@@ -107,7 +107,7 @@ function ConfigEditor() {
   };
   return (
     <Card className="space-y-3">
-      <h2 className="text-base font-bold">Config keys</h2>
+      <SectionTitle>Config keys</SectionTitle>
       <p className="text-xs text-muted">Every change is audit-logged. Values are JSON.</p>
       {Object.keys(CONFIG_DEFAULTS).map((k) => (
         <div key={k} className="flex items-end gap-2">
@@ -126,7 +126,7 @@ export default function SportsAdmin() {
   const initial = sel === '__new' ? emptySport() : found ? toForm(found) : undefined;
   return (
     <div className="space-y-4">
-      <h1 className="text-[22px] font-extrabold">A04 · {t.nav.sports}</h1>
+      <PageTitle>A04 · {t.nav.sports}</PageTitle>
       {sports.isLoading ? <p role="status" className="text-muted">{t.loading}</p> : sports.isError ? (
         <Card><p role="alert">{msg(sports.error)}</p><Button variant="secondary" onClick={() => sports.refetch()}>{t.retry}</Button></Card>
       ) : (
