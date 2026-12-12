@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Linking, Share, View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
@@ -17,7 +17,7 @@ import { useMySessions } from '../../src/api/sessions';
 import { istDate } from '../../src/lib/time';
 import { dayLabel } from '../../src/features/dashboard/util';
 import { useActivePlayer } from '../../src/store/player';
-import { Badges, BoardTeaser, FirstCoachHero, Hero, PopularBatches, QuickActions, SectionHead, SessionPager, StatRow, Steps, useNow } from '../../src/features/home/HomeSections';
+import { Badges, BoardTeaser, FirstCoachHero, Hero, PopularBatches, SectionHead, SessionPager, StatRow, Steps, useNow } from '../../src/features/home/HomeSections';
 import { skillGain } from '../../src/features/home/sport';
 import { ratingTile } from '../../src/features/player/assessment';
 import { mapsUrl } from '../../src/features/sessions/util';
@@ -54,12 +54,6 @@ export default function Home() {
               <Button compact variant="accent" title={t('home.payNow')} onPress={() => router.push({ pathname: '/pay/[ref]', params: { ref: e.id!, kind: 'enrolment', go: '1' } })} />
             </Card>
           ))}
-          <QuickActions items={[
-            { key: 'trial', label: t('home.qaTrial'), icon: 'calendar', tone: colors.primary, onPress: () => router.push('/discover') },
-            { key: 'checkin', label: t('home.qaCheckIn'), icon: 'qr', tone: colors.success, onPress: () => router.push('/checkin' as never) },
-            { key: 'find', label: t('home.find'), icon: 'search', tone: colors.accent, onPress: () => router.push('/discover') },
-            { key: 'invite', label: t('home.qaInvite'), icon: 'share', tone: colors.primarySoft, dark: true, onPress: () => { void Share.share({ message: t('home.inviteText') }).catch(() => undefined); } },
-          ]} />
           {firstRun ? <FirstCoachHero title={t('home.firstTitle')} body={t('home.firstBody')} cta={t('home.find')} onCta={() => router.push('/discover')} /> : (
             <SessionPager cards={cards} now={now} chip={lastChip} showPlayer={(me.data?.players?.length ?? 0) >= 2} sportName={(c) => allSports.data?.find((x) => x.code === c)?.name}
               onDirections={(c) => { const u = mapsUrl(c.session?.venue?.lat, c.session?.venue?.lng); if (u) void Linking.openURL(u); }}

@@ -237,7 +237,7 @@ export function SessionPager({ cards, now, chip, showPlayer, sportName, onDirect
         onScroll={(e) => setI(Math.max(0, Math.min(cards.length - 1, Math.round(e.nativeEvent.contentOffset.x / step))))} contentContainerStyle={{ gap: 12, paddingRight: 16 }}>
         {cards.map((c, k) => (
           <SessionCard key={`${c.session?.id}-${c.player?.id}`} s={c} now={now} width={w} first={k === 0} sportName={sportName?.(c.session?.sportCode)} showPlayer={showPlayer}
-            onDirections={mapsUrl(c.session?.venue?.lat, c.session?.venue?.lng) ? () => onDirections(c) : undefined} onCheckIn={c.canCheckIn ? () => onCheckIn(c) : undefined} onChat={c.coach?.id ? () => onChat(c) : undefined} />
+            onDirections={mapsUrl(c.session?.venue?.lat, c.session?.venue?.lng) ? () => onDirections(c) : undefined} onCheckIn={c.canCheckIn && c.session?.startsAt && new Date(c.session.startsAt).toDateString() === new Date(now).toDateString() ? () => onCheckIn(c) : undefined} onChat={c.coach?.id ? () => onChat(c) : undefined} />
         ))}
       </ScrollView>
       {cards.length > 1 ? (
