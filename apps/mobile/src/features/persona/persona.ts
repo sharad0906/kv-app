@@ -40,3 +40,24 @@ export function boardSports(type: 'PROGRESS' | 'PLAYER' | 'COACH' | 'ACADEMY', a
 }
 /** Keep the current sport if allowed, else the first allowed one. */
 export const settleSport = (current: string | undefined, allowed: string[]) => (current && allowed.includes(current) ? current : allowed[0]);
+
+const IST = 330 * 60_000; const DAY = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const t12 = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+type Slot = { weekday: number; startTime: string };
+/** "Tue 7:00 AM · Thu 6:00 AM" from a batch's weekly schedule (ISO weekdays). */
+export const scheduleLine = (sched?: Slot[]): string => [...(sched ?? [])].sort((a, b) => a.weekday - b.weekday || a.startTime.localeCompare(b.startTime)).map((x) => `${DAY[x.weekday] ?? ''} ${t12(x.startTime)}`).join(' · ');
+/** Next weekly slot after now (IST): "Today · 7:00 AM", "Tomorrow · ..." or "Thu · 6:00 AM". */
+export function nextSlotLabel(sched: Slot[] | undefined, nowMs = Date.now()): string | null {
+  if (!sched?.length) return null; const n = new Date(nowMs + IST); const nowMin = n.getUTCHours() * 60 + n.getUTCMinutes(); const today = ((n.getUTCDay() + 6) % 7) + 1;
+  for (let off = 0; off < 8; off++) {
+    const wd = ((today - 1 + off) % 7) + 1; const times = sched.filter((x) => x.weekday === wd).map((x) => x.startTime).sort();
+    const hit = times.find((tm) => off > 0 || Number(tm.slice(0, 2)) * 60 + Number(tm.slice(3, 5)) > nowMin); if (!hit) continue;
+    return `${off === 0 ? 'Today' : off === 1 ? 'Tomorrow' : DAY[wd]} · ${t12(hit)}`;
+  }
+  return null;
+}
+/** "Starts on 24 Aug" when the batch has not started yet, else null. */
+export function startsOnLabel(startDate?: string | null, todayIso = new Date(Date.now() + IST).toISOString().slice(0, 10)): string | null {
+  if (!startDate || startDate <= todayIso) return null; return new Date(`${startDate}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+}
+export const UNLOCK_SESSIONS = 4;

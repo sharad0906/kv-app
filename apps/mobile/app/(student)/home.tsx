@@ -17,11 +17,12 @@ import { useMySessions } from '../../src/api/sessions';
 import { istDate } from '../../src/lib/time';
 import { dayLabel } from '../../src/features/dashboard/util';
 import { useActivePlayer } from '../../src/store/player';
-import { Badges, BoardTeaser, FirstCoachHero, Hero, PopularBatches, SectionHead, SessionPager, StatRow, Steps, useNow } from '../../src/features/home/HomeSections';
+import { Badges, BoardTeaser, EnrolledNoSession, FirstCoachHero, Hero, PopularBatches, SectionHead, SessionPager, StatRow, Steps, useNow } from '../../src/features/home/HomeSections';
 import { useMyMatches } from '../../src/api/matches';
 import { PlayingHome } from '../../src/features/persona/PlayingHome';
 import { ScorerTaskCard, SportChips, ViewSwitch } from '../../src/features/persona/Views';
-import { enrolledCodes, nextMatchAt, personasOf, pickView, playedCodes, settleSport } from '../../src/features/persona/persona';
+import { useMyEnrolments } from '../../src/api/payments';
+import { nextSlotLabel, scheduleLine, startsOnLabel, UNLOCK_SESSIONS, enrolledCodes, nextMatchAt, personasOf, pickView, playedCodes, settleSport } from '../../src/features/persona/persona';
 import { useHomeView } from '../../src/store/view';
 import { skillGain } from '../../src/features/home/sport';
 import { ratingTile } from '../../src/features/player/assessment';
@@ -45,11 +46,13 @@ export default function Home() {
   // one carousel: next session first, then the rest of the upcoming ones (deduped)
   const cards = [...(h?.nextSession?.session ? [h.nextSession] : []), ...upItems].filter((x, i, a) => a.findIndex((y) => y.session?.id === x.session?.id && y.player?.id === x.player?.id) === i).slice(0, 6);
   const last = (past.data?.pages?.[0]?.items ?? [])[0]; const lastChip = last?.session?.startsAt && last.attendance === 'PRESENT' ? t('home.lastAttended', { title: last.session.title, day: dayLabel(istDate(last.session.startsAt)) }) : undefined;
-  const firstRun = !q.isLoading && !up.isLoading && cards.length === 0;
+  const enr = useMyEnrolments(); const myEnr = (enr.data ?? []).filter((e) => (e.status === 'ACTIVE' || e.status === 'UPCOMING' as never) && (!own || e.batch?.sportCode === own)); const e0 = myEnr[0];
+  const firstRun = !q.isLoading && !up.isLoading && !enr.isLoading && cards.length === 0 && enrolled.length === 0 && !e0;
   const board = useLeaderboard({ type: 'PROGRESS', sportCode: sport, scope }, me.data?.city ? { id: me.data.city.id, state: me.data.city.state } : undefined);
   const rows = (board.data?.pages?.[0]?.items ?? []).slice(0, 3);
   const next = h?.nextSession; const url = mapsUrl(next?.session?.venue?.lat, next?.session?.venue?.lng);
   const att = s?.attendanceThisMonth;
+  const unlock = t('home.unlock', { n: UNLOCK_SESSIONS });
   const names = Object.fromEntries((allSports.data ?? []).map((x) => [x.code, x.name]));
   return (
     <Screen onRefresh={() => { void q.refetch(); void me.refetch(); void ps.refetch(); }} refreshing={q.isRefetching}>
@@ -68,7 +71,8 @@ export default function Home() {
               <Button compact variant="accent" title={t('home.payNow')} onPress={() => router.push({ pathname: '/pay/[ref]', params: { ref: e.id!, kind: 'enrolment', go: '1' } })} />
             </Card>
           ))}
-          {firstRun ? <FirstCoachHero title={t('home.firstTitle')} body={t('home.firstBody')} cta={t('home.find')} onCta={() => router.push('/discover')} /> : (
+          {!cards.length && e0 && !firstRun ? <EnrolledNoSession title={e0.batch?.title ?? ''} sport={names[e0.batch?.sportCode ?? '']} schedule={scheduleLine(e0.batch?.schedule)} starts={startsOnLabel(e0.batch?.startDate)} next={nextSlotLabel(e0.batch?.schedule)} /> : null}
+          {firstRun ? <FirstCoachHero title={t('home.firstTitle')} body={t('home.firstBody')} cta={t('home.find')} onCta={() => router.push('/discover')} /> : !cards.length ? null : (
             <SessionPager cards={cards} now={now} chip={lastChip} showPlayer={(me.data?.players?.length ?? 0) >= 2} sportName={(c) => allSports.data?.find((x) => x.code === c)?.name}
               onDirections={(c) => { const u = mapsUrl(c.session?.venue?.lat, c.session?.venue?.lng); if (u) void Linking.openURL(u); }}
               onCheckIn={(c) => router.push({ pathname: '/checkin', params: { sessionId: c.session?.id } } as never)}
@@ -76,9 +80,9 @@ export default function Home() {
           )}
           {sport ? (
             <StatRow items={[
-              { label: t('home.statAtt'), value: att?.held ? `${Math.round(((att.attended ?? 0) / att.held) * 100)}%` : '–', sub: att?.held ? t('home.statAttOf', { a: att.attended ?? 0, h: att.held }) : t('home.statAttSub'), icon: 'calendar', tone: colors.primary },
-              { label: t('home.statRating'), value: rt.value, sub: skillGain(s?.latestAssessment?.scores) > 0 ? t('home.statRatingUp', { n: skillGain(s?.latestAssessment?.scores) }) : t('home.statRatingSub', { sport }), icon: 'badge', tone: colors.success },
-              { label: t('home.statRank', { state: me.data?.city?.state ?? '' }), value: (s?.progressRank ?? s?.rank)?.rank ? `#${(s.progressRank ?? s.rank)!.rank}` : '–', sub: (s?.progressRank ?? s?.rank) ? (s.progressRank ?? s.rank)!.segmentLabel ?? sport : t('home.noStat'), icon: 'trophy', tone: colors.accent },
+              { label: t('home.statAtt'), value: att?.held ? `${Math.round(((att.attended ?? 0) / att.held) * 100)}%` : '–', sub: att?.held ? t('home.statAttOf', { a: att.attended ?? 0, h: att.held }) : t('home.statAttSub'), icon: 'calendar', tone: colors.primary, ...(att?.held ? {} : { locked: unlock }) },
+              { label: t('home.statRating'), value: rt.value, sub: skillGain(s?.latestAssessment?.scores) > 0 ? t('home.statRatingUp', { n: skillGain(s?.latestAssessment?.scores) }) : t('home.statRatingSub', { sport }), icon: 'badge', tone: colors.success, ...(rt.value === '–' ? { locked: unlock } : {}) },
+              { label: t('home.statRank', { state: me.data?.city?.state ?? '' }), value: (s?.progressRank ?? s?.rank)?.rank ? `#${(s.progressRank ?? s.rank)!.rank}` : '–', sub: (s?.progressRank ?? s?.rank) ? (s.progressRank ?? s.rank)!.segmentLabel ?? sport : t('home.noStat'), icon: 'trophy', tone: colors.accent, ...((s?.progressRank ?? s?.rank)?.rank ? {} : { locked: unlock }) },
             ]} />
           ) : null}
           {firstRun && h?.recommended?.length ? (<><SectionHead title={t('home.popular')} /><PopularBatches items={h.recommended} /></>) : null}

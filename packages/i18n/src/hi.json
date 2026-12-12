@@ -748,7 +748,12 @@
     "statAttOf": "{{h}} में से {{a}} सेशन",
     "statRatingUp": "▲ इस महीने {{n}} स्किल अंक",
     "heroRank": "प्रोग्रेस रैंक #{{n}} · {{label}}",
-    "titleWith": "{{title}} · {{coach}} के साथ"
+    "titleWith": "{{title}} · {{coach}} के साथ",
+    "yourBatch": "आपका बैच",
+    "startsOn": "{{date}} से शुरू",
+    "nextSlot": "अगला: {{when}}",
+    "noUpcoming": "अभी कोई आगामी सेशन तय नहीं",
+    "unlock": "{{n}} सेशन के बाद खुलेगा"
   },
   "dash": {
     "morning": "सुप्रभात",

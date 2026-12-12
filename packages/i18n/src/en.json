@@ -748,7 +748,12 @@
     "statAttOf": "{{a}} of {{h}} sessions",
     "statRatingUp": "▲ {{n}} skill points this month",
     "heroRank": "Progress rank #{{n}} · {{label}}",
-    "titleWith": "{{title}} · with {{coach}}"
+    "titleWith": "{{title}} · with {{coach}}",
+    "yourBatch": "Your batch",
+    "startsOn": "Starts on {{date}}",
+    "nextSlot": "Next: {{when}}",
+    "noUpcoming": "No upcoming sessions scheduled yet",
+    "unlock": "Unlocks after {{n}} sessions"
   },
   "dash": {
     "morning": "Good morning",

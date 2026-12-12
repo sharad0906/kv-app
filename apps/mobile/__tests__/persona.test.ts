@@ -32,3 +32,17 @@ describe('board sports', () => {
   });
   it('settles the selected sport', () => { expect(settleSport('CRICKET', ['VOLLEYBALL', 'CRICKET'])).toBe('CRICKET'); expect(settleSport('BADMINTON', ['VOLLEYBALL', 'CRICKET'])).toBe('VOLLEYBALL'); expect(settleSport(undefined, [])).toBeUndefined(); });
 });
+
+import { nextSlotLabel, scheduleLine, startsOnLabel } from '../src/features/persona/persona';
+describe('enrolled batch without sessions', () => {
+  const sched = [{ weekday: 4, startTime: '06:00' }, { weekday: 2, startTime: '07:00' }];
+  it('lists the weekly slots', () => { expect(scheduleLine(sched)).toBe('Tue 7:00 AM · Thu 6:00 AM'); expect(scheduleLine(undefined)).toBe(''); });
+  it('finds the next slot in IST', () => {
+    const tue = Date.parse('2026-12-14T00:00:00Z'); // Mon 14 Dec 2026 05:30 IST -> next is Tue 7:00 AM
+    expect(nextSlotLabel(sched, tue)).toBe('Tomorrow · 7:00 AM');
+    expect(nextSlotLabel(sched, Date.parse('2026-12-15T00:30:00Z'))).toBe('Today · 7:00 AM'); // Tue 06:00 IST
+    expect(nextSlotLabel(sched, Date.parse('2026-12-15T02:00:00Z'))).toBe('Thu · 6:00 AM'); // Tue 07:30 IST
+    expect(nextSlotLabel([], tue)).toBeNull();
+  });
+  it('shows a start date only for batches in the future', () => { expect(startsOnLabel('2026-12-20', '2026-12-12')).toBe('20 Dec'); expect(startsOnLabel('2026-08-24', '2026-12-12')).toBeNull(); expect(startsOnLabel(null)).toBeNull(); });
+});

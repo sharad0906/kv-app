@@ -58,14 +58,14 @@ export function SectionHead({ title, action, onAction }: { title: string; action
   );
 }
 
-export function StatRow({ items }: { items: { label: string; value: string; sub?: string; icon: 'calendar' | 'trophy' | 'badge'; tone: string }[] }) {
+export function StatRow({ items }: { items: { label: string; value: string; sub?: string; icon: 'calendar' | 'trophy' | 'badge'; tone: string; locked?: string }[] }) {
   return (
     <View style={{ flexDirection: 'row', gap: 10 }}>
       {items.map((i) => (
         <Card key={i.label} style={{ flex: 1, padding: 12, gap: 4 }} accessibilityLabel={`${i.label} ${i.value}`}>
           <View style={{ width: 28, height: 4, borderRadius: 2, backgroundColor: i.tone }} />
           <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: i.tone, alignItems: 'center', justifyContent: 'center' }}><Icon name={i.icon} size={16} color="#fff" /></View>
-          <Text size={30} weight={800} color={i.tone} style={{ lineHeight: 36 }}>{i.value}</Text>
+          {i.locked ? <View style={{ minHeight: 52, gap: 2 }} testID="stat-locked"><Icon name="lock" size={16} color={colors.muted} /><Text variant="label" weight={700} color={colors.muted}>{i.locked}</Text></View> : <Text size={30} weight={800} color={i.tone} style={{ lineHeight: 36 }}>{i.value}</Text>}
           <Text variant="label" weight={600} color={colors.muted}>{i.label}</Text>
           {i.sub ? <Text variant="label" color={colors.muted}>{i.sub}</Text> : null}
         </Card>
@@ -247,5 +247,18 @@ export function SessionPager({ cards, now, chip, showPlayer, sportName, onDirect
       ) : null}
       {chip ? <Text variant="xs" color={colors.muted} testID="last-attended">{chip}</Text> : null}
     </View>
+  );
+}
+
+/** Enrolled but no session rows yet (or the batch starts later): shows the batch, its weekly slots and the next slot / start date. */
+export function EnrolledNoSession({ title, sport, schedule, starts, next }: { title: string; sport?: string; schedule: string; starts?: string | null; next?: string | null }) {
+  const { t } = useTranslation();
+  return (
+    <Card style={{ gap: 6 }} testID="enrolled-card">
+      <Text variant="label" weight={700} color={colors.muted}>{t('home.yourBatch')}{sport ? ` · ${sport}` : ''}</Text>
+      <Text size={18} weight={800}>{title}</Text>
+      <Text weight={700} color={colors.primary}>{starts ? t('home.startsOn', { date: starts }) : next ? t('home.nextSlot', { when: next }) : t('home.noUpcoming')}</Text>
+      {schedule ? <Text variant="sm" color={colors.muted}>{schedule}</Text> : null}
+    </Card>
   );
 }
