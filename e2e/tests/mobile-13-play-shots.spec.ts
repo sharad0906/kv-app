@@ -28,8 +28,20 @@ async function stub(page: Page, state: { match: object }) {
   await page.route(/\/v1\/match-players\/(search|recent)/, (r) => json(r, [{ playerId: 'p2', displayName: 'Arjun K.', initials: 'AK', cityName: 'Kochi', rating: 1040 }, { playerId: 'p3', displayName: 'Divya N.', initials: 'DN', cityName: 'Kochi', rating: 987 }]));
   await page.route(/\/v1\/players\/[^/]+\/career/, (r) => json(r, { playerId: 'p1', sportCode: 'BADMINTON', matches: 6, wins: 4, losses: 2, ratedMatches: 6, provisional: true, rating: 1058, winRate: 0.67 }));
 }
+const city = { id: '11111111-1111-4111-8111-111111111111', name: 'Kochi', state: 'Kerala', lat: 9.93, lng: 76.26 };
+const me = { id: '22222222-2222-4222-8222-222222222222', name: 'Sneha Menon', language: 'en', city, roles: ['STUDENT'], lastActiveRole: 'STUDENT', kycStatus: 'NOT_STARTED', sportCodes: ['BADMINTON'], coachId: null, academyId: null, unreadNotifications: 0, unreadMessages: 0,
+  players: [{ id: 'p1', displayName: 'Sneha Menon', isSelf: true, sports: [{ sportCode: 'BADMINTON' }] }] };
+/** The real API is used when it is up; otherwise only auth, /me and reference data are stubbed too. */
+async function stubAuth(page: Page) {
+  const up = await fetch('http://localhost:3200/v1/sports').then((r) => r.ok).catch(() => false); if (up) return false;
+  await page.route(/\/v1\/auth\/otp/, (r) => json(r, { resendAfterSeconds: 30 }, 202));
+  await page.route(/\/v1\/auth\/(verify|refresh)/, (r) => json(r, { accessToken: 'a', refreshToken: 'r', expiresIn: 900, isNewUser: false }));
+  await page.route(/\/v1\/me$/, (r) => json(r, me)); await page.route(/\/v1\/cities/, (r) => json(r, [city]));
+  await page.route(/\/v1\/sports/, (r) => json(r, [{ code: 'BADMINTON', name: 'Badminton', abbr: 'BD', color: '#1747D1', enabled: true, availableInCity: true, cityCoachCount: 5, skills: [] }]));
+  return true;
+}
 async function openAs(page: Page, state: { match: object }) {
-  await stub(page, state); await page.goto('/');
+  await stubAuth(page); await stub(page, state); await page.goto('/');
   await page.getByRole('button', { name: 'Continue with mobile number' }).click();
   await page.getByLabel('Date of birth (DD/MM/YYYY)').fill('01011990'); await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await signIn(page, '9000000001'); await page.waitForTimeout(2500);
@@ -42,7 +54,7 @@ test('p2-A screens', async ({ page }) => {
   await page.getByRole('tab', { name: 'Play', exact: true }).last().click(); await page.waitForTimeout(1200);
   await expect(page.getByTestId('play-start')).toBeVisible(); await page.screenshot({ path: `${OUT}/p2-play-tab.png`, fullPage: true });
   await page.getByTestId('play-start').click(); await page.waitForTimeout(800);
-  await page.getByTestId('slot-0').click(); await page.getByText('Arjun K.').first().click(); await page.waitForTimeout(500);
+  await page.getByTestId('slot-0').click(); await page.getByText('Recent', { exact: true }).click(); await page.getByTestId('player-result').first().click(); await page.waitForTimeout(500);
   await page.screenshot({ path: `${OUT}/p2-match-setup.png`, fullPage: true });
   await page.goto(`/match/${MID}/confirm`); await page.waitForTimeout(1500); await page.screenshot({ path: `${OUT}/p2-confirm.png`, fullPage: true });
   await page.goto(`/match/${MID}`); await page.waitForTimeout(1500); await page.screenshot({ path: `${OUT}/p2-summary.png`, fullPage: true });

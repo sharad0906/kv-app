@@ -57,8 +57,8 @@ export default function NewMatch() {
       <SegmentedControl value={format} onChange={setFormat} options={(['SINGLE_GAME', 'BEST_OF_3', 'BEST_OF_5'] as const).map((f) => ({ value: f, label: t(`play.${f}`) }))} />
       <Text weight={800}>{t('play.points')}</Text>
       <SegmentedControl<'11' | '15' | '21'> value={`${pts}`} onChange={(v) => setPts(Number(v) as 11 | 15 | 21)} options={(['11', '15', '21'] as const).map((p) => ({ value: p, label: p }))} />
-      <Toggle value={deuce} onChange={setDeuce} label={t('play.deuce')} />
-      <Toggle value={fun} onChange={setFun} label={t('play.fun')} />
+      {([[t('play.deuce'), deuce, setDeuce], [t('play.fun'), fun, setFun]] as const).map(([label, v, set]) => (
+        <View key={label} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}><Text style={{ flex: 1 }}>{label}</Text><Toggle value={v} onChange={set} label={label} /></View>))}
       <Text variant="sm" color={colors.muted}>{t('play.funMinor')}</Text>
       <Text weight={800}>{t('play.players')}</Text>
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Icon name="user" color={colors.primary} /><Text weight={700}>{me.data?.name ?? t('play.you')}</Text><Text variant="sm" color={colors.muted}>({t('play.you')})</Text></Card>
