@@ -34,6 +34,7 @@ describe('selector search and access', () => {
   });
   it('selector sees only the workspace, admin never sees it, academy admin sees tournaments', () => {
     expect(allowedHrefs({ roles: ['SELECTOR'] }, hrefs)).toEqual(['/selector']); expect(allowedHrefs({ roles: ['PLATFORM_ADMIN'] }, hrefs)).not.toContain('/selector');
+    expect(allowedHrefs({ roles: ['ACADEMY_ADMIN', 'SELECTOR'] }, hrefs)).toEqual(['/academies', '/tournaments', '/selector']); expect(landingFor({ roles: ['ACADEMY_ADMIN', 'SELECTOR'] })).toBe('/selector');
     expect(allowedHrefs({ roles: ['ACADEMY_ADMIN'] }, hrefs)).toEqual(['/academies', '/tournaments']); expect(canUseConsole({ roles: ['SELECTOR'] })).toBe(true); expect(canUseConsole({ roles: ['STUDENT'] })).toBe(false); expect(landingFor({ roles: ['SELECTOR'] })).toBe('/selector');
   });
 });

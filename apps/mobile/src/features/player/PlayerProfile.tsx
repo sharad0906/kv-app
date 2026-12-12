@@ -18,6 +18,7 @@ export function PlayerProfile({ player, coach, defaultSport }: { player: Pick<Sc
   useEffect(() => { if (!sport && sports[0]?.sportCode) setSport(sports[0].sportCode); }, [sports, sport]);
   const q = usePlayerSport(player.id, sport); const hist = usePlayerAssessments(player.id, sport, 6); const s = q.data; const rt = ratingTile(s);
   const la = s?.latestAssessment; const top = topSkill(la?.scores); const rows = (hist.data?.pages ?? []).flatMap((p) => p.items ?? []);
+  const playsBadminton = [...sports, ...(player.sports ?? [])].some((x) => x.sportCode === 'BADMINTON');
   const goAssess = () => router.push({ pathname: '/assess/[playerId]', params: { playerId: player.id!, sportCode: sport!, name: player.displayName ?? '' } });
   return (
     <View style={{ gap: 14 }}>
@@ -62,10 +63,10 @@ export function PlayerProfile({ player, coach, defaultSport }: { player: Pick<Sc
               {rows.slice(1).map((a) => <Card key={a.id} style={{ gap: 4 }}><Text weight={700}>{a.periodMonth?.slice(0, 7)} · {t('player.by', { name: a.coach?.displayName })}</Text><Text variant="xs" color={colors.muted}>{a.scores?.map((x) => `${x.label} ${x.score}`).join(' · ')}</Text></Card>)}
             </View>
           ) : null}
-          {!coach && sport === 'BADMINTON' && player.id ? <PlayerSection playerId={player.id} sportCode={sport} /> : null}
           {coach ? <Button title={t('stud.assess')} testID="assess-cta" onPress={goAssess} /> : null}
         </>
       ) : null}
+      {!coach && player.id && playsBadminton ? <PlayerSection playerId={player.id} sportCode="BADMINTON" /> : null}
     </View>
   );
 }
