@@ -22,6 +22,7 @@ export default function Play() {
   return (
     <Screen>
       <Text variant="h1">{t('play.title')}</Text>
+      <Text variant="xs" color={colors.muted} testID="badminton-note">{t('play.badmintonNow')}</Text>
       {rows.map((r) => (
         <Card key={r.key} onPress={() => router.push(r.href as never)} accessibilityLabel={r.title} testID={`play-${r.key}`}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 14, ...(r.primary ? { backgroundColor: colors.primary, borderColor: colors.primary } : {}) }}>

@@ -3,23 +3,23 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
-import { Button, Card, Pill, Text } from '@kv/ui';
+import { Button, Card, Icon, IconChip, SectionTitle, Text } from '@kv/ui';
 import type { Schemas } from '@kv/api-client';
 import { gamesLabel, hoursLeft, sideName, type Match } from '../play/util';
 import { MatchScoreCard } from '../play/MatchScoreCard';
 
 /** Live card: the shared scorecard with the live testID. */
-export const LiveCard = ({ m, width }: { m: Match; width: number }) => <MatchScoreCard m={m} width={width} testID="live-card" onPress={() => router.push(`/match/${m.id}/live` as never)} />;
+export function LiveCard({ m, width }: { m: Match; width: number }) {
+  const { t } = useTranslation();
+  return <MatchScoreCard m={m} width={width} testID="live-card" watch={t('play.watchLive')} onPress={() => router.push(`/match/${m.id}/live` as never)} />;
+}
 
 /** "Live now": full content width like every other Home card; several live matches page with dots (no peeking card). */
 export function LiveNowStrip({ items }: { items: Match[] }) {
   const { t } = useTranslation(); const [w, setW] = useState(0); const [i, setI] = useState(0); if (!items.length) return null;
   return (
     <View style={{ gap: 8 }} testID="live-strip" onLayout={(e) => setW(Math.round(e.nativeEvent.layout.width))}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text variant="h2">{t('play.liveStrip')}</Text>
-        <Pressable onPress={() => router.push('/match/live-now')} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}><Text variant="sm" weight={700} color={colors.primary}>{t('play.seeAll')}</Text></Pressable>
-      </View>
+      <SectionTitle title={t('play.liveNear')} action={t('play.seeAll')} onAction={() => router.push('/match/live-now')} />
       {(
         <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEnabled={items.length > 1} testID="live-pager"
           onMomentumScrollEnd={(e) => setI(Math.round(e.nativeEvent.contentOffset.x / (w || 1)))} style={w ? { width: w } : undefined}>
@@ -33,41 +33,67 @@ export function LiveNowStrip({ items }: { items: Match[] }) {
   );
 }
 
-/** Home "Confirm result" card for matches awaiting my confirmation. */
+/** "Needs your action": one card with a count, holding the confirm-result and contact-request rows. */
+export function NeedsActionCard({ children, count }: { children: React.ReactNode; count: number }) {
+  const { t } = useTranslation(); if (!count) return null;
+  return (
+    <View style={{ gap: 10 }} testID="needs-action">
+      <SectionTitle title={t('play.needsAction')} count={count} />
+      <Card style={{ padding: 0 }}>{children}</Card>
+    </View>
+  );
+}
+const rowStyle = { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 } as const;
+const Divider = () => <View style={{ height: 1, backgroundColor: colors.hairline, marginHorizontal: 14 }} />;
+
+/** Home "Confirm result" row for matches awaiting my confirmation. */
 export function ConfirmResultCard({ items }: { items: Match[] }) {
   const { t } = useTranslation(); const m = items[0]; if (!m) return null; const hrs = hoursLeft(m.deadlineAt);
   return (
-    <Card style={{ gap: 6, backgroundColor: colors.accentSoft, borderColor: colors.accent }} testID="confirm-card">
-      <Text weight={800}>{t('play.needsConfirm')}{items.length > 1 ? ` (${items.length})` : ''}</Text>
-      <Text variant="sm">{t('play.needsConfirmBody', { a: sideName(m.slots, 1), b: sideName(m.slots, 2), score: gamesLabel(m.games) })}</Text>
-      {hrs ? <Text variant="xs" color={colors.muted}>{t('play.hoursLeft', { n: hrs })}</Text> : null}
-      <Button compact variant="accent" title={t('play.review')} onPress={() => router.push(`/match/${m.id}/confirm` as never)} />
-    </Card>
+    <View style={rowStyle} testID="confirm-card">
+      <IconChip icon="check" tone="peach" />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text weight={800}>{t('play.needsConfirm')}{items.length > 1 ? ` (${items.length})` : ''}</Text>
+        <Text variant="xs" color={colors.muted} numberOfLines={2}>{t('play.needsConfirmBody', { a: sideName(m.slots, 1), b: sideName(m.slots, 2), score: gamesLabel(m.games) })}</Text>
+        {hrs ? <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.accentSoft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, marginTop: 2 }}><Icon name="clock" size={12} color={colors.warningText} /><Text variant="label" weight={800} color={colors.warningText}>{t('play.hoursLeft', { n: hrs })}</Text></View> : null}
+      </View>
+      <Button compact title={t('play.review')} onPress={() => router.push(`/match/${m.id}/confirm` as never)} />
+    </View>
   );
 }
 
-/** Player rating tile: separate from the coach Progress score (D-80). */
+/** Split card: player rating (left) and win rate with a rankings link (right). Separate from the coach Progress score (D-80). */
 export function PlayerRatingTile({ career }: { career: Schemas['PlayerCareer'] }) {
   const { t } = useTranslation();
   return (
-    <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }} accessibilityLabel={`${t('play.tile')} ${career.rating}`} testID="player-rating-tile">
-      <View style={{ flex: 1 }}>
-        <Text variant="label" weight={600} color={colors.muted}>{t('play.tile')}</Text>
-        <Text size={30} weight={800} color={colors.primary}>{career.rating}</Text>
-        <Text variant="label" color={colors.muted}>{t('play.tileSub', { n: career.ratedMatches })}{career.provisional ? ` · ${t('play.tileProv')}` : ''}</Text>
+    <Card style={{ flexDirection: 'row', alignItems: 'stretch', gap: 14 }} accessibilityLabel={`${t('play.tile')} ${career.rating}`} testID="player-rating-tile">
+      <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Text variant="xs" weight={600} color={colors.muted}>{t('play.tile')}</Text><View style={{ backgroundColor: colors.primarySoft, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 }} testID="sport-label"><Text variant="label" weight={800} color={colors.primary}>{t('play.badmintonOnly')}</Text></View></View>
+        <Text size={32} weight={800} color={colors.primary}>{career.rating}</Text>
+        <Text variant="label" color={colors.muted}>{t('play.tileSub', { n: career.ratedMatches })}{career.provisional ? ` \u00b7 ${t('play.tileProv')}` : ''}</Text>
       </View>
-      <View style={{ alignItems: 'flex-end' }}><Text variant="label" color={colors.muted}>{t('play.statsFor')}</Text><Text weight={800}>{Math.round((career.winRate ?? 0) * 100)}%</Text></View>
+      <View style={{ width: 1, backgroundColor: colors.hairline }} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text variant="xs" weight={600} color={colors.muted}>{t('play.statsFor')}</Text>
+        <Text size={32} weight={800}>{Math.round((career.winRate ?? 0) * 100)}%</Text>
+        <Pressable onPress={() => router.push('/rankings')} accessibilityRole="link" style={{ minHeight: 24 }}><Text variant="xs" weight={800} color={colors.primary}>{t('play.seeRankings')} {'\u203a'}</Text></Pressable>
+      </View>
     </Card>
   );
 }
 
-/** Home card: selectors asked to contact me (or my child). */
+/** Home row: selectors asked to contact me (or my child). */
 export function ContactRequestCard({ count }: { count: number }) {
   const { t } = useTranslation(); if (!count) return null;
   return (
-    <Card style={{ gap: 6 }} testID="contact-card">
-      <Text weight={800}>{t('sel.title')} ({count})</Text><Text variant="sm" color={colors.muted}>{t('sel.pending', { n: count })}</Text>
-      <Button compact variant="secondary" title={t('play.review')} onPress={() => router.push('/match/contact-requests')} />
-    </Card>
+    <View style={rowStyle} testID="contact-card">
+      <IconChip icon="userplus" tone="blue" />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text weight={800}>{t('sel.title')}{count > 1 ? ` (${count})` : ''}</Text>
+        <Text variant="xs" color={colors.muted}>{t('sel.pending', { n: count })}</Text>
+      </View>
+      <Button compact variant="secondary" title={t('play.view')} onPress={() => router.push('/match/contact-requests')} />
+    </View>
   );
 }
+export { Divider as ActionDivider };

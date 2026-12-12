@@ -4,8 +4,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
-import { Button, Card, Chip, Icon, Radio, SegmentedControl, Text, Toggle, toast } from '@kv/ui';
+import { Button, Card, Chip, Icon, Radio, SegmentedControl, Text, Toggle, toast, sportIcon } from '@kv/ui';
 import type { Schemas } from '@kv/api-client';
+import { SportScope } from '../../src/features/play/SportScope';
 import { Screen } from '../../src/components/Screen';
 import { PlayHeader } from '../../src/features/play/Header';
 import { PlayerPicker } from '../../src/features/play/PlayParts';
@@ -52,7 +53,7 @@ export default function NewMatch() {
     <Screen footer={<Button flex title={t('play.create')} loading={create.isPending} onPress={submit} testID="create-match" />}>
       <PlayHeader title={t('play.setupTitle')} />
       <Text weight={800}>{t('play.sport')}</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{(all.length ? all : [{ code: sportCode, name: sportCode }]).map((s) => <Chip key={s.code} label={s.name ?? s.code} active={s.code === sportCode} onPress={() => setSport(s.code)} />)}</View>
+      <SportScope sports={(sports.data ?? []).map((x) => ({ code: x.code, name: x.name }))} onPick={setSport} />
       <Text weight={800}>{t('play.type')}</Text>
       <SegmentedControl<Category> value={category} onChange={(c) => { setCategory(c); setPicks({}); }} options={(['SINGLES', 'DOUBLES', 'MIXED_DOUBLES'] as const).map((c) => ({ value: c, label: t(`play.${c}`) }))} />
       <Text weight={800}>{t('play.format')}</Text>

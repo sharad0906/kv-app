@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
-import { BottomSheet, Button, Card, Checkbox, Chip, Field, Icon, Pill, SegmentedControl, Text, toast } from '@kv/ui';
+import { BottomSheet, Button, Card, Checkbox, Chip, Field, Icon, Pill, SegmentedControl, Text, toast, sportIcon } from '@kv/ui';
 import { Screen } from '../../src/components/Screen';
 import { useAddRole, useMe, useSports } from '../../src/api/hooks';
 import { useCreateChild, useGrantConsents, usePlayers, useStartKyc } from '../../src/api/family';
@@ -87,7 +87,7 @@ export default function AddChild() {
       <SegmentedControl value={f.gender ?? ('' as never)} onChange={(g) => setF({ ...f, gender: g })} options={(['MALE', 'FEMALE', 'OTHER'] as const).map((g) => ({ value: g, label: t(`gender.${g}`) }))} />
       {errs.gender ? <Text variant="xs" color={colors.danger}>{t('family.req')}</Text> : null}
       <Text variant="xs" weight={600} color={colors.muted}>{t('family.sports')}</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{(sports.data ?? []).map((s) => <Chip key={s.code} label={s.name} active={f.sports.includes(s.code)} onPress={() => setF({ ...f, sports: f.sports.includes(s.code) ? f.sports.filter((c) => c !== s.code) : [...f.sports, s.code] })} />)}</View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{(sports.data ?? []).map((s) => <Chip key={s.code} icon={sportIcon(s.code)} label={s.name} active={f.sports.includes(s.code)} onPress={() => setF({ ...f, sports: f.sports.includes(s.code) ? f.sports.filter((c) => c !== s.code) : [...f.sports, s.code] })} />)}</View>
       {errs.sports ? <Text variant="xs" color={colors.danger}>{t('family.pickSport')}</Text> : null}
       <Card style={{ gap: 12, borderColor: '#BFD0FA' }}>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><Icon name="shield" color={colors.primary} /><Text weight={700}>{t('family.consentTitle')}</Text></View>

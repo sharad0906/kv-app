@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@kv/i18n';
 import { Button, Field, SegmentedControl, Text, toast } from '@kv/ui';
 import { colors } from '@kv/theme';
+import { useMe, useSports } from '../../src/api/hooks';
+import { SportScope } from '../../src/features/play/SportScope';
 import { Screen } from '../../src/components/Screen';
 import { PlayHeader } from '../../src/features/play/Header';
 import { useCreatePlaySession } from '../../src/api/playSessions';
@@ -11,12 +13,13 @@ import { errorCode } from '../../src/lib/api';
 
 /** Start a session: name, venue, private or public. Members and matches are added on the session screen. */
 export default function NewSession() {
-  const { t } = useTranslation(); const [name, setName] = useState(''); const [venue, setVenue] = useState(''); const [vis, setVis] = useState<'PRIVATE' | 'PUBLIC'>('PRIVATE'); const create = useCreatePlaySession();
+  const { t } = useTranslation(); const me = useMe(); const sports = useSports(me.data?.city?.id); const [name, setName] = useState(''); const [venue, setVenue] = useState(''); const [vis, setVis] = useState<'PRIVATE' | 'PUBLIC'>('PRIVATE'); const create = useCreatePlaySession();
   return (
     <Screen footer={<Button flex title={t('ps.create')} disabled={name.trim().length < 2} loading={create.isPending} testID="create-session"
       onPress={() => create.mutate({ name: name.trim(), sportCode: 'BADMINTON' as never, visibility: vis, ...(venue.trim() ? { venue: venue.trim() } : {}), startsAt: new Date().toISOString() }, { onSuccess: (s) => router.replace(`/play-session/${s.id}` as never), onError: (e) => toast(errorMessage(errorCode(e), t), 'error') })} />}>
       <PlayHeader title={t('ps.startTitle')} />
       <Text variant="sm" color={colors.muted}>{t('ps.startBody')}</Text>
+      <SportScope sports={(sports.data ?? []).map((x) => ({ code: x.code, name: x.name }))} />
       <Field label={t('ps.name')} value={name} onChangeText={setName} maxLength={80} testID="session-name" />
       <Field label={t('ps.venue')} value={venue} onChangeText={setVenue} maxLength={80} />
       <Text weight={800}>{t('ps.visibility')}</Text>

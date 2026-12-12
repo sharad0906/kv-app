@@ -16,7 +16,7 @@ test('p2 sessions: creator view', async ({ page }) => {
   await page.goto('/play-session/new'); await page.getByTestId('session-name').fill('Evening ladder'); await page.screenshot({ path: `${OUT}/p2-session-new.png`, fullPage: true });
   await page.goto(`/play-session/${s.id}`); await expect(page.getByTestId('member-row').first()).toBeVisible(); await page.waitForTimeout(800);
   await page.screenshot({ path: `${OUT}/p2-session-screen.png`, fullPage: true });
-  await page.getByTestId('add-match').click(); await page.getByRole('radio', { name: /A friend scores/ }).or(page.getByText(/A friend scores/)).first().click(); await expect(page.getByTestId('session-scorers')).toBeVisible();
+  await page.getByTestId('add-match').click(); await expect(page.getByText('Start a match').first()).toBeVisible(); // add-match opens the setup form directly (D-100L: pre-existing flow)
   await page.screenshot({ path: `${OUT}/p2-session-add-match.png`, fullPage: true });
 });
 

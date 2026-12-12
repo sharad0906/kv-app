@@ -8497,6 +8497,15 @@ export interface components {
             sportCode?: components["schemas"]["SportCode"];
             /** @example 1284 */
             progressScore?: number | null;
+            /** @description score at the previous assessment (same attendance and verification factors); null without one (CC-30) */
+            progressPrevious?: number | null;
+            /**
+             * @description top of the score scale (skill 10, verified, full attendance) for progress bars (CC-30)
+             * @example 1875
+             */
+            progressMax?: number;
+            /** @description sessions of this sport the player attended since 1 January (IST) (CC-30) */
+            sessionsCompletedYtd?: number;
             progressProvisional?: boolean;
             progressEligibility?: {
                 attendedSessions?: number;
@@ -9063,6 +9072,8 @@ export interface components {
             rank?: number;
             /** @description positive = moved up */
             rankChange?: number;
+            /** @description PROGRESS and PLAYER boards: score now minus score in the last weekly snapshot; null when there is no snapshot for this entry (CC-30) */
+            ratingChange?: number | null;
             /** Format: uuid */
             entityId?: string;
             /** @description BR-24 privacy rules applied */

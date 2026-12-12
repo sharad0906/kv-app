@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
-import { Avatar, BottomSheet, Button, Card, Chip, EmptyState, ErrorState, Pill, Skeleton, Text } from '@kv/ui';
+import { Avatar, BottomSheet, Button, Card, Chip, EmptyState, ErrorState, Pill, Skeleton, Text, sportIcon } from '@kv/ui';
 import { useCoachStudents, type CoachStudent, type StudentFilters } from '../../src/api/dashboard';
 import { useCoachBatches } from '../../src/api/schedule';
 import { useCoachSelf } from '../../src/api/coach';
@@ -42,7 +42,7 @@ export default function Students() {
         </ScrollView>
         {sports.length > 1 || (batches.data?.length ?? 0) > 1 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-            {sports.length > 1 ? sports.map((s) => <Chip key={s.sportCode} label={sportLabel(s.sportCode, t)} active={f.sportCode === s.sportCode} onPress={() => setF({ ...f, sportCode: f.sportCode === s.sportCode ? undefined : s.sportCode })} />) : null}
+            {sports.length > 1 ? sports.map((s) => <Chip key={s.sportCode} icon={sportIcon(s.sportCode)} label={sportLabel(s.sportCode, t)} active={f.sportCode === s.sportCode} onPress={() => setF({ ...f, sportCode: f.sportCode === s.sportCode ? undefined : s.sportCode })} />) : null}
             {(batches.data ?? []).map((b) => <Chip key={b.id} label={b.title} active={f.batchId === b.id} onPress={() => setF({ ...f, batchId: f.batchId === b.id ? undefined : b.id })} />)}
           </ScrollView>
         ) : null}

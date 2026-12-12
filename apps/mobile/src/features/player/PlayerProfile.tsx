@@ -7,7 +7,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
-import { Avatar, Button, Card, EmptyState, ErrorState, Pill, Skeleton, SkillBar, StatTile, Text } from '@kv/ui';
+import { ChangeChip, Chip, Icon, sportIcon, Avatar, Button, Card, EmptyState, ErrorState, Pill, Skeleton, SkillBar, StatTile, Text } from '@kv/ui';
 import type { Schemas } from '@kv/api-client';
 import { usePlayerAssessments, usePlayerSport } from '../../api/players';
 import { deltaView, ratingTile, topSkill } from './assessment';
@@ -20,6 +20,7 @@ export function PlayerProfile({ player, coach, own, defaultSport }: { player: Pi
   const { t } = useTranslation(); const sports = (player as { enrolledSports?: { sportCode?: string }[] }).enrolledSports ?? player.sports ?? []; const [sport, setSport] = useState<string | undefined>(defaultSport ?? sports[0]?.sportCode);
   useEffect(() => { if (!sport && sports[0]?.sportCode) setSport(sports[0].sportCode); }, [sports, sport]);
   const q = usePlayerSport(player.id, sport); const hist = usePlayerAssessments(player.id, sport, 6); const s = q.data; const rt = ratingTile(s);
+  const rk = s?.progressRank ?? s?.rank; const att = { attended: s?.attendanceThisMonth?.attended ?? 0, held: s?.attendanceThisMonth?.held ?? 0 }; const SC = (s as unknown as { sessionsCompletedYtd?: number | null } | undefined)?.sessionsCompletedYtd;
   const la = s?.latestAssessment; const top = topSkill(la?.scores); const rows = (hist.data?.pages ?? []).flatMap((p) => p.items ?? []);
   const both = !!own?.student && !!own?.player; const neither = !!own && !own.student && !own.player;
   const showTraining = !own || own.student || neither; const showPlaying = !coach && !!own?.player; const [pSport, setPSport] = useState<string | undefined>(); const playSport = own ? settleSport(pSport, own.played) : undefined;
@@ -38,16 +39,35 @@ export function PlayerProfile({ player, coach, own, defaultSport }: { player: Pi
       {both ? <Text variant="h2" testID="training-head">{t('persona.training')}</Text> : null}
       {sports.length ? (
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }} accessibilityRole="tablist">
-          {sports.map((x) => <Pressable key={x.sportCode} onPress={() => setSport(x.sportCode)} accessibilityRole="tab" accessibilityState={{ selected: sport === x.sportCode }} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, borderRadius: 22, backgroundColor: sport === x.sportCode ? colors.primary : colors.card, borderWidth: 1, borderColor: colors.border }}><Text weight={600} color={sport === x.sportCode ? '#fff' : colors.ink}>{sportLabel(x.sportCode, t)}</Text></Pressable>)}
+          {sports.map((x) => <Chip key={x.sportCode} icon={sportIcon(x.sportCode)} label={sportLabel(x.sportCode, t)} active={sport === x.sportCode} onPress={() => setSport(x.sportCode)} />)}
         </View>
       ) : <EmptyState icon="ball" title={t('player.noSports')} body={coach ? undefined : t('player.noSportsBody')} actionLabel={coach ? undefined : t('home.find')} onAction={coach ? undefined : () => router.push('/discover')} />}
       {sport && q.isLoading ? <><Skeleton height={90} round={16} /><Skeleton height={220} round={16} /></> : sport && q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : sport ? (
         <>
-          <Text variant="h2" testID="progress-head">{t('play.progressTitle')}</Text>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            <View style={{ flex: 1 }}><StatTile label={t('player.rating', { sport: sportLabel(sport, t) })} value={rt.value} sub={rt.sub === 'prov' ? t('player.provisional') : rt.sub === 'pending' ? t('player.ratingPending') : undefined} /></View>
-            <View style={{ flex: 1 }}><StatTile label={(s?.progressRank ?? s?.rank) ? `${sportText((s.progressRank ?? s.rank)!.scopeLabel, t)} · ${sportLabel(sport, t)}` : t('player.rank')} value={(s?.progressRank ?? s?.rank) ? `#${(s.progressRank ?? s.rank)!.rank}` : '–'} sub={(s?.progressRank ?? s?.rank)?.segmentLabel} /></View>
-            <View style={{ flex: 1 }}><StatTile label={t('player.attendance')} value={`${s?.attendanceThisMonth?.attended ?? 0}/${s?.attendanceThisMonth?.held ?? 0}`} sub={t('player.thisMonth')} /></View>
+          {(() => { const x = s as unknown as { progressPrevious?: number | null; progressMax?: number | null; sessionsCompletedYtd?: number | null } | undefined; const cur = s?.progressScore ?? s?.rating; const prev = x?.progressPrevious; const max = x?.progressMax;
+            if (cur == null) return null; const diff = prev != null ? cur - prev : null; const pct = max ? Math.round((cur / max) * 100) : null;
+            return (
+              <Card style={{ gap: 10 }} testID="progress-card">
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} testID="progress-head"><Text weight={800}>{t('player.progressScore')}</Text><Icon name="info" size={16} color={colors.muted} /></View>
+                <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}><Text size={34} weight={800} color={colors.primary}>{cur.toLocaleString('en-IN')}</Text>{max ? <Text color={colors.muted} style={{ marginBottom: 6 }}>/ {max.toLocaleString('en-IN')}</Text> : null}</View>
+                  {diff != null ? <ChangeChip value={diff} /> : null}
+                </View>
+                {pct != null ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><View style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: 'hidden' }}><View style={{ width: `${Math.min(100, pct)}%`, height: '100%', backgroundColor: colors.primary }} /></View><Text variant="sm" weight={800}>{pct}%</Text></View> : null}
+                <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.hairline, paddingTop: 10, gap: 8 }}>
+                  {la?.createdAt ? <View style={{ flex: 1 }}><Text variant="label" color={colors.muted}>{t('player.lastAssessed')}</Text><Text variant="sm" weight={700}>{dayLabel(la.createdAt.slice(0, 10))}</Text></View> : null}
+                  {prev != null ? <View style={{ flex: 1 }}><Text variant="label" color={colors.muted}>{t('player.prevScore')}</Text><Text variant="sm" weight={700}>{prev.toLocaleString('en-IN')}</Text></View> : null}
+                  {diff != null ? <View style={{ flex: 1 }}><Text variant="label" color={colors.muted}>{t('lb.change')}</Text><Text variant="sm" weight={700} color={diff >= 0 ? colors.successText : colors.danger}>{diff > 0 ? '+' : ''}{diff}</Text></View> : null}
+                </View>
+              </Card>); })()}
+          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'stretch' }} testID="profile-tiles">
+            <Card style={{ flex: 1, gap: 2, padding: 12 }} testID="tile-rank"><Icon name="trophy" size={18} color={colors.primary} />
+              <Text size={22} weight={800} color={colors.primary}>{rk ? `#${rk.rank}` : '\u2013'}</Text><Text variant="xs" weight={700}>{t('lb.ranking')}</Text>
+              {rk ? <Text variant="label" color={colors.muted}>{sportText(rk.scopeLabel, t)} {'\u00b7'} {sportLabel(sport, t)}</Text> : null}{rk?.segmentLabel ? <Text variant="label" color={colors.muted}>{rk.segmentLabel}</Text> : null}</Card>
+            <Card style={{ flex: 1, gap: 2, padding: 12 }} testID="tile-attendance"><Icon name="calcheck" size={18} color={colors.primary} />
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}><Text size={22} weight={800} color={colors.primary}>{att.attended}/{att.held}</Text><Ring pct={att.held ? Math.round((att.attended / att.held) * 100) : 0} /></View>
+              <Text variant="xs" weight={700}>{t('player.attendance')}</Text><Text variant="label" color={colors.muted}>{t('player.thisMonth')}</Text></Card>
+            {SC != null ? <Card style={{ flex: 1, gap: 2, padding: 12 }} testID="tile-sessions"><Icon name="trendup" size={18} color={colors.primary} /><Text size={22} weight={800} color={colors.primary}>{SC}</Text><Text variant="xs" weight={700}>{t('player.sessionsDone')}</Text><Text variant="label" color={colors.muted}>{t('player.ytd')}</Text></Card> : null}
           </View>
           {rt.sub === 'pending' ? <Text variant="xs" color={colors.muted} testID="rating-pending">{t('player.pendingBody', { n: (rt as { attended?: number }).attended ?? 0, a: (rt as { hasAssessment?: boolean }).hasAssessment ? t('common.done') : t('player.noAssessment') })}</Text> : null}
           <Card style={{ gap: 10 }}>
@@ -56,9 +76,10 @@ export function PlayerProfile({ player, coach, own, defaultSport }: { player: Pi
               {la ? <Text variant="label" weight={600} color={colors.muted}>{la.createdAt ? dayLabel(la.createdAt.slice(0, 10)) : ''} · {t('player.by', { name: la.coach?.displayName })}</Text> : null}
             </View>
             {!la ? <Text variant="sm" color={colors.muted}>{t('player.noAssessmentYet')}</Text> : la.scores?.map((x) => (
-              <View key={x.skillCode} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <View style={{ flex: 1 }}><SkillBar label={x.label ?? x.skillCode ?? ''} value={x.score ?? 0} highlight={x.skillCode === top} /></View>
-                {(() => { const dv = deltaView(x.delta, x.previous); return <Text variant="xs" weight={700} style={{ width: 16 }} color={dv?.tone === 'up' ? colors.success : dv?.tone === 'down' ? colors.danger : colors.muted} accessibilityLabel={dv ? (dv.label ?? t('player.noChange')) : undefined} testID={`delta-${x.skillCode}`}>{dv?.mark ?? ''}</Text>; })()}
+              <View key={x.skillCode} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderBottomWidth: 1, borderBottomColor: colors.hairline, paddingBottom: 6 }} testID="skill-row">
+                <View style={{ flex: 1 }}><SkillBar label={x.label ?? x.skillCode ?? ''} value={x.score ?? 0} highlight={x.skillCode === top} hideValue /></View>
+                <Text variant="sm" weight={800} style={{ width: 48, textAlign: 'right' }}>{x.score ?? 0} / 10</Text>
+                <View style={{ width: 52 }}><ChangeChip value={x.delta ?? (x.previous != null ? (x.score ?? 0) - x.previous : null)} /></View>
               </View>
             ))}
             {la?.note ? <Text variant="xs" color={colors.muted}>“{la.note}”</Text> : null}
@@ -78,6 +99,16 @@ export function PlayerProfile({ player, coach, own, defaultSport }: { player: Pi
         <SportChips codes={own!.played} active={playSport} onPick={setPSport} />
         <PlayerSection playerId={player.id} sportCode={playSport} />
       </>) : null}
+    </View>
+  );
+}
+
+/** Small attendance ring (percent in the middle). */
+function Ring({ pct }: { pct: number }) {
+  const d = 40; const on = Math.max(0, Math.min(100, pct));
+  return (
+    <View style={{ width: d, height: d, borderRadius: d / 2, borderWidth: 4, borderColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', borderTopColor: on > 0 ? colors.primary : colors.primarySoft, borderRightColor: on > 25 ? colors.primary : colors.primarySoft, borderBottomColor: on > 50 ? colors.primary : colors.primarySoft, borderLeftColor: on > 75 ? colors.primary : colors.primarySoft }} accessibilityLabel={`${on}%`}>
+      <Text size={10} weight={800}>{on}%</Text>
     </View>
   );
 }

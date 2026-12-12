@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@kv/i18n';
 import { ApiError, type Schemas } from '@kv/api-client';
-import { BottomSheet, Button, Chip, Field, SegmentedControl, Text, toast } from '@kv/ui';
+import { BottomSheet, Button, Chip, Field, SegmentedControl, Text, toast, sportIcon } from '@kv/ui';
 import { colors } from '@kv/theme';
 import { TimeField } from '../../components/TimeField';
 import { useCreateSlots, useTimeOff } from '../../api/schedule';
@@ -63,7 +63,7 @@ export function SlotSheet({ visible, onClose, initialTab = 'slot', date, sports,
       <SegmentedControl value={tab} onChange={(v) => { setTab(v); setErr(undefined); }} options={[{ value: 'slot', label: t('sched.addSlot') }, { value: 'off', label: t('sched.timeOff') }]} />
       {tab === 'slot' ? (
         <>
-          <Row>{sports.map((s) => <Chip key={s.code} label={s.name} active={sport === s.code} onPress={() => setSport(s.code)} />)}</Row>
+          <Row>{sports.map((s) => <Chip key={s.code} icon={sportIcon(s.code)} label={s.name} active={sport === s.code} onPress={() => setSport(s.code)} />)}</Row>
           <Row>{venues.map((v) => <Chip key={v.id} label={v.name} active={venue === v.id} onPress={() => setVenue(v.id)} />)}</Row>
           <Field label={t('sched.date')} value={d} onChangeText={setD} keyboardType="number-pad" maxLength={10} />
           <TimeField label={t('batch.time')} value={time} onChange={setTime} />

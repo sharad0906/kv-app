@@ -3,7 +3,7 @@ import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
-import { Avatar, Button, Card, GradientBox, Icon, LogoMark, Text } from '@kv/ui';
+import { Avatar, Button, Card, ChangeChip, LeaderHeader, RankBadge, GradientBox, Icon, LogoMark, Text } from '@kv/ui';
 import type { Schemas } from '@kv/api-client';
 import { countdown, countdownKey } from './countdown';
 import { feeLabel } from '../discover/format';
@@ -18,18 +18,16 @@ export const useNow = (ms = 30000) => { const [n, setN] = useState(Date.now()); 
 export function Hero({ name, unread, sub }: { name: string; unread: number; sub?: string }) {
   const { t } = useTranslation();
   return (
-    <GradientBox style={{ padding: 14, gap: 8 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><LogoMark size={32} /><Text weight={800} color="#fff">Whistle-Up</Text></View>
-        <Pressable onPress={() => router.push('/notifications')} accessibilityRole="button" accessibilityLabel={t('notif.bell', { n: unread })} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="bell" size={20} color="#fff" />{unread > 0 ? <View style={{ position: 'absolute', top: 10, right: 11, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.accent }} /> : null}
-        </Pressable>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: colors.heroNavy, alignItems: 'center', justifyContent: 'center' }}><LogoMark size={30} /></View>
+      <View style={{ flex: 1 }}>
+        <Text variant="xs" color={colors.muted} numberOfLines={1}>{sub ?? t(`dash.${greetingPart()}`)}</Text>
+        <Text size={20} weight={800} numberOfLines={1} testID="home-greeting">{t('home.hi', { name })}</Text>
       </View>
-      <View style={{ gap: 2 }}>
-        <Text size={24} weight={800} color="#fff" testID="home-greeting">{t('home.hi', { name })}</Text>
-        <Text variant="sm" color="#DCE6F8">{sub ?? t(`dash.${greetingPart()}`)}</Text>
-      </View>
-    </GradientBox>
+      <Pressable onPress={() => router.push('/notifications')} accessibilityRole="button" accessibilityLabel={t('notif.bell', { n: unread })} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="bell" size={20} color={colors.ink} />{unread > 0 ? <View style={{ position: 'absolute', top: 9, right: 10, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.card }} /> : null}
+      </Pressable>
+    </View>
   );
 }
 
@@ -53,8 +51,8 @@ export function Illustrated({ title, body, cta, onCta }: { title: string; body?:
 export function SectionHead({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-      <Text variant="h2">{title}</Text>
-      {action ? <Pressable onPress={onAction} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}><Text variant="sm" weight={700} color={colors.primary}>{action}</Text></Pressable> : null}
+      <Text size={18} weight={800} accessibilityRole="header">{title}</Text>
+      {action ? <Pressable onPress={onAction} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}><Text variant="sm" weight={800} color={colors.primary}>{action}</Text></Pressable> : null}
     </View>
   );
 }
@@ -100,19 +98,21 @@ export function RecoCarousel({ items }: { items: Schemas['CoachCard'][] }) {
 }
 
 export function BoardTeaser({ rows, me }: { rows: Schemas['LeaderboardEntry'][]; me?: Schemas['LeaderboardEntry'] | null }) {
+  const { t } = useTranslation();
   const pinned = me && !rows.some((r) => r.entityId === me.entityId) ? me : null;
-  const medal = ['#F5B301', '#9AA5B8', '#C27B3C'];
+    const Row = ({ r, pin }: { r: Schemas['LeaderboardEntry']; pin?: boolean }) => (
+    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingHorizontal: 8, backgroundColor: r.isMe || pin ? colors.primarySoft : undefined, borderWidth: r.isMe || pin ? 1 : 0, borderColor: colors.primary, borderRadius: 12, borderBottomWidth: r.isMe || pin ? 1 : 1, borderBottomColor: r.isMe || pin ? colors.primary : colors.hairline }} testID={pin ? 'board-me' : undefined}>
+      <View style={{ width: 48 }}><RankBadge rank={r.rank} me={pin || r.isMe} /></View>
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}><Avatar name={r.displayName ?? ''} uri={r.avatarUrl} size={36} /><Text weight={r.isMe || pin ? 700 : 500} style={{ flex: 1 }} numberOfLines={1}>{r.displayName}</Text></View>
+      <Text weight={600} style={{ minWidth: 52, textAlign: 'right' }}>{r.score}</Text>
+      <View style={{ width: 84, alignItems: 'flex-end' }}><ChangeChip value={r.ratingChange ?? r.rankChange} /></View>
+    </View>
+  );
   return (
-    <Card style={{ gap: 6, paddingVertical: 8 }}>
-      {rows.map((r, i) => (
-        <View key={r.entityId} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, backgroundColor: r.isMe ? colors.primarySoft : undefined, borderRadius: 12, paddingHorizontal: 6 }}>
-          <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: medal[i] ?? colors.border, alignItems: 'center', justifyContent: 'center' }}><Text variant="xs" weight={800} color="#fff">{r.rank}</Text></View>
-          <Avatar name={r.displayName ?? ''} uri={r.avatarUrl} size="sm" />
-          <Text weight={600} style={{ flex: 1 }} numberOfLines={1}>{r.displayName}</Text>
-          <Text weight={800} color={colors.primary}>{r.score}</Text>
-        </View>
-      ))}
-      {pinned ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, backgroundColor: colors.primarySoft, borderRadius: 12, paddingHorizontal: 6 }} testID="board-me"><View style={{ minWidth: 26, height: 26, borderRadius: 13, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Text variant="xs" weight={800} color="#fff">{pinned.rank}</Text></View><Text weight={700} style={{ flex: 1 }} numberOfLines={1}>{pinned.displayName}</Text><Text weight={800} color={colors.primary}>{pinned.score}</Text></View> : null}
+    <Card style={{ gap: 2, paddingVertical: 10, paddingHorizontal: 8 }} testID="board-teaser">
+      <LeaderHeader player={t('play.colPlayer')} rating={t('lb.rating')} change={t('lb.change')} vsWeek={t('lb.vsWeek')} />
+      {rows.map((r) => <Row key={r.entityId} r={r} />)}
+      {pinned ? <Row r={pinned} pin /> : null}
     </Card>
   );
 }

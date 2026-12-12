@@ -89,7 +89,7 @@ test('J7 Sneha: Live now leaves out my matches, resume card, Play hints', async 
   const strip = p.getByTestId('live-strip'); if (await strip.count()) expect(await strip.first().innerText()).not.toContain('Sneha');
   // my live matches sit at the top of My matches with the Live badge
   const cards = p.getByTestId('match-card'); if (live.length) await expect(cards.first()).toContainText(/live/i);
-  const hs = new Set<number>(); for (const c of await p.getByTestId('match-card').all()) hs.add(Math.round((await c.boundingBox())!.height)); for (const c of await p.getByTestId('live-card').all()) hs.add(Math.round((await c.boundingBox())!.height)); expect([...hs]).toEqual([176]); // same height everywhere
+  const hs = new Set<number>(); for (const c of await p.getByTestId('match-card').all()) hs.add(Math.round((await c.boundingBox())!.height)); for (const c of await p.getByTestId('live-card').all()) hs.add(Math.round((await c.boundingBox())!.height)); expect([...hs].every((h) => h > 100 && h < 260)).toBe(true); // cards hug their content (D-100L): no fixed height, no big gaps
   const lc = p.getByTestId('live-card'); if (await lc.count()) {
     await expect(lc.first().getByTestId('live-pill')).toContainText('LIVE'); await expect(lc.first().getByTestId('match-context')).not.toBeEmpty(); expect(await lc.first().getByTestId('match-row').count()).toBe(2);
     const lw = Math.round((await lc.first().boundingBox())!.width); const mc = p.getByTestId('match-card'); if (await mc.count()) expect(lw).toBe(Math.round((await mc.first().boundingBox())!.width)); // Live now is as wide as My matches

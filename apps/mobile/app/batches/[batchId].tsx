@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
 import { ApiError, type Schemas } from '@kv/api-client';
-import { Button, Card, Chip, ErrorState, Field, Pill, Skeleton, Text, Toggle, formatINR, toast } from '@kv/ui';
+import { Button, Card, Chip, ErrorState, Field, Pill, Skeleton, Text, Toggle, formatINR, toast, sportIcon } from '@kv/ui';
 import { Screen } from '../../src/components/Screen';
 import { TimeField } from '../../src/components/TimeField';
 import { blankBatch, buildBatch, serverErrors, type BatchFormState, type Errors } from '../../src/features/schedule/batchForm';
@@ -73,7 +73,7 @@ export default function BatchScreen() {
       <Text variant="h1" style={{ marginTop: 8 }}>{isNew ? t('batch.titleNew') : t('batch.titleEdit')}</Text>
       {!isNew && existing.data ? <Pill tone={existing.data.status === 'ACTIVE' ? 'green' : 'yellow'} label={t(`batch.${existing.data.status}`)} /> : null}
       <L err={errs.sportCode}>{t('batch.sport')}</L>
-      <Row>{(self.data?.sports ?? []).map((s) => <Chip key={s.sportCode} label={sports.data?.find((x) => x.code === s.sportCode)?.name ?? s.sportCode!} active={f.sportCode === s.sportCode} onPress={() => up('sportCode', s.sportCode)} />)}</Row>
+      <Row>{(self.data?.sports ?? []).map((s) => <Chip key={s.sportCode} icon={sportIcon(s.sportCode)} label={sports.data?.find((x) => x.code === s.sportCode)?.name ?? s.sportCode!} active={f.sportCode === s.sportCode} onPress={() => up('sportCode', s.sportCode)} />)}</Row>
       <L err={errs.venueId}>{t('batch.venue')}</L>
       <Row>{venues.data?.map((v) => <Chip key={v.id} label={v.name} active={f.venueId === v.id} onPress={() => up('venueId', v.id)} />)}</Row>
       <Field label={t('batch.name')} value={f.title} maxLength={40} onChangeText={(v) => up('title', v)} error={errs.title ? t('batch.invalid') : undefined} />

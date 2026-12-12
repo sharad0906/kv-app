@@ -57,7 +57,7 @@ export default function Discover() {
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         <SportChip label={t('disc.all')} active={!f.sportCode} onPress={() => { set({ sportCode: undefined }); }} />
-        {ordered.map((s) => <SportChip key={s.code} label={s.name} color={s.color} active={f.sportCode === s.code} onPress={() => set({ sportCode: s.code })} />)}
+        {ordered.map((s) => <SportChip key={s.code} code={s.code} label={s.name} color={s.color} active={f.sportCode === s.code} onPress={() => set({ sportCode: s.code })} />)}
       </ScrollView>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {quick(t('disc.nearMe'), f.sort === 'DISTANCE', () => set({ sort: f.sort === 'DISTANCE' ? 'RELEVANCE' : 'DISTANCE' }))}

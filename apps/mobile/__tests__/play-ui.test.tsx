@@ -45,7 +45,7 @@ test('deep links reach matches and invites', async () => {
 import { ContactRequestCard } from '../src/features/home/PlayHome';
 test('home: contact card shows only when requests are pending', async () => {
   await render(<ContactRequestCard count={0} />); expect(screen.queryByTestId('contact-card')).toBeNull();
-  await render(<ContactRequestCard count={2} />); await fireEvent.press(screen.getByText('Review')); expect(mockPush).toHaveBeenCalledWith('/match/contact-requests');
+  await render(<ContactRequestCard count={2} />); await fireEvent.press(screen.getByText('View')); expect(mockPush).toHaveBeenCalledWith('/match/contact-requests');
 });
 
 import { ResumeScoringCard, ScorerTaskCard, SportChips, ViewSwitch } from '../src/features/persona/Views';

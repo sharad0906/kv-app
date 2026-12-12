@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { colors, radius } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
 import type { Schemas } from '@kv/api-client';
-import { Button, Chip, ErrorState, Field, Icon, Skeleton, Text, toast } from '@kv/ui';
+import { Button, Chip, ErrorState, Field, Icon, Skeleton, Text, toast, sportIcon } from '@kv/ui';
 import { Screen } from '../../src/components/Screen';
 import { MapPin, type LatLng } from '../../src/components/MapPin';
 import { useSaveVenue, useVenue } from '../../src/api/coach';
@@ -76,7 +76,7 @@ export default function VenueScreen() {
       <Text variant="xs" weight={600} color={colors.muted}>{t('venue.sports')}</Text>
       {sports.data?.filter((s) => s.enabled !== false).map((s) => (
         <View key={s.code} style={{ gap: 8 }}>
-          <Chip label={s.name} active={!!sel[s.code]} onPress={() => setSel((x) => (x[s.code] ? Object.fromEntries(Object.entries(x).filter(([k]) => k !== s.code)) : { ...x, [s.code]: s.venueTypes?.[0]?.code ?? '' }))} />
+          <Chip icon={sportIcon(s.code)} label={s.name} active={!!sel[s.code]} onPress={() => setSel((x) => (x[s.code] ? Object.fromEntries(Object.entries(x).filter(([k]) => k !== s.code)) : { ...x, [s.code]: s.venueTypes?.[0]?.code ?? '' }))} />
           {sel[s.code] !== undefined ? <Row>{s.venueTypes?.map((vt) => <Chip key={vt.code} label={vt.label ?? vt.code ?? ''} active={sel[s.code] === vt.code} onPress={() => setSel((x) => ({ ...x, [s.code]: vt.code! }))} />)}</Row> : null}
         </View>
       ))}

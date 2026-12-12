@@ -62,9 +62,9 @@ export const Field = forwardRef<ComponentRef<typeof TextInput>, FieldProps>(func
 });
 
 const s = StyleSheet.create({
-  tabs: { flexDirection: 'row', backgroundColor: colors.segment, borderRadius: radius.md, padding: 4, gap: 4 },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 36, borderRadius: 9 },
-  tabOn: { backgroundColor: colors.card },
+  tabs: { flexDirection: 'row', backgroundColor: colors.segment, borderRadius: radius.lg, padding: 4, gap: 4 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 40, borderRadius: radius.md },
+  tabOn: { backgroundColor: colors.card, shadowColor: '#0F172A', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
   toggle: { width: 40, height: 24, borderRadius: 99, padding: 3, justifyContent: 'center' },
   knob: { width: 18, height: 18, borderRadius: 9, backgroundColor: colors.card },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.border },

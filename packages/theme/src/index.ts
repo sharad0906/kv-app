@@ -12,6 +12,8 @@ export const colors = {
   danger: c.status.danger, dangerSoft: c.status.dangerSoft, star: c.status.star,
   // Pill yellow text is specified as a literal in design-tokens.json (components.Pill.tones.yellow)
   pillYellowText: '#B45309',
+  // home redesign (D-100L): dark scoring hero, soft card edge, soft icon chips
+  heroNavy: '#1B2A63', heroNavyRaised: '#27387A', heroOnMuted: '#AEB9DD', hairline: '#EAEEF5',
   sheetShadow: 'rgba(15,23,42,0.12)',
   overlay: 'rgba(15,23,42,0.45)',
 } as const;

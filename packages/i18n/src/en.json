@@ -880,6 +880,11 @@
     "thisMonth": "This month",
     "pendingBody": "Progress score unlocks after 4 attended sessions and a first assessment. Attended: {{n}}. Assessment: {{a}}.",
     "noAssessment": "not yet",
+    "progressScore": "Progress score",
+    "lastAssessed": "Last assessment",
+    "prevScore": "Previous score",
+    "sessionsDone": "Sessions completed",
+    "ytd": "Year to date",
     "skills": "{{sport}} skills",
     "by": "by {{name}}",
     "noAssessmentYet": "No assessment yet. Your coach assesses skills once a month.",
@@ -1244,6 +1249,22 @@
     "tileProv": "Provisional",
     "tileNone": "Play your first rated match",
     "liveStrip": "Live now",
+    "flt": { "LIVE": "Live", "SCHEDULED": "Scheduled", "DONE": "Completed" },
+    "comingSoon": "Coming soon",
+    "badmintonNow": "Badminton for now · more sports coming soon",
+    "badmintonOnly": "Badminton",
+    "needsAction": "Needs your action",
+    "liveNear": "Live near you",
+    "watchLive": "Watch live",
+    "colPlayer": "Player",
+    "colGames": "Games",
+    "colPoints": "Points",
+    "view": "View",
+    "liveBadge": "LIVE",
+    "seeRankings": "See rankings",
+    "gameOf": "Game {{n}} of {{max}}",
+    "contactBody": "{{n}} player waiting for your reply",
+    "contactBodyN": "{{n}} players waiting for your reply",
     "statsFor": "Win rate",
     "playerTitle": "Player",
     "progressTitle": "Progress (coach assessment)",
@@ -1403,6 +1424,12 @@
     "reopen": "Reopen session",
     "again": "Start again with same group"
   },
+  "lb": {
+    "vsWeek": "(vs last week)",
+    "ranking": "Ranking",
+    "rating": "Rating",
+    "change": "Change"
+  },
   "persona": {
     "training": "Training",
     "playing": "Playing",
@@ -1412,7 +1439,8 @@
     "firstMatchBody": "Start a friendly match to get your player rating and rank.",
     "topPlayers": "Top {{sport}} players",
     "resumeScoring": "You're scoring",
-    "resume": "Resume"
+    "resume": "Resume",
+    "resumeBtn": "Resume scoring"
   },
   "sportNames": {
     "CRICKET": "Cricket",

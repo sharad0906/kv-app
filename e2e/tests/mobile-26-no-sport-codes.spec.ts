@@ -3,7 +3,7 @@ import { mobilePage, tk } from './p2';
 
 /** Rendered-screen guard: no UPPER_SNAKE sport code (or any all-caps token) in visible text on Home, Play, Profile or Rankings. */
 const CAPS = /\b[A-Z]{3,}(_[A-Z]+)*\b/g;
-const ALLOWED = new Set(['LIVE', 'OTP', 'UPI', 'KYC', 'INR', 'GST', 'PDF', 'FAQ']); // product words, never a sport
+const ALLOWED = new Set(['LIVE', 'OTP', 'UPI', 'KYC', 'INR', 'GST', 'PDF', 'FAQ', 'PLAYER', 'GAMES', 'POINTS']); // + score-table column labels // product words, never a sport
 async function caps(p: Page): Promise<string[]> { const txt = await p.locator('body').innerText(); return [...new Set((txt.match(CAPS) ?? []).filter((w) => !ALLOWED.has(w)))]; }
 
 for (const phone of ['9000000001', '9000000004', '9000000010', '9000000003']) {
