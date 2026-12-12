@@ -1,4 +1,4 @@
-import { buildAssessment, clamp, deltaMark, prefill, ratingTile, skillList, step, topSkill } from '../src/features/player/assessment';
+import { buildAssessment, clamp, deltaMark, deltaView, prefill, ratingTile, skillList, step, topSkill } from '../src/features/player/assessment';
 
 const skills = skillList([{ code: 'SERVE', label: 'Serve' }, { code: 'SET', label: 'Set' }], [{ code: 'JUMP', label: 'Jump serve' }]);
 const base = { playerId: 'p', sportCode: 'VOLLEYBALL', skills, note: '' };
@@ -15,6 +15,7 @@ describe('assessment form', () => {
     expect(prefill({ periodMonth: '2026-12-01', scores: [{ skillCode: 'SERVE', score: 6 }] }, '2026-12')).toEqual({ SERVE: 6 });
     expect(prefill({ periodMonth: '2026-11-01', scores: [{ skillCode: 'SERVE', score: 6 }] }, '2026-12')).toEqual({});
     expect([deltaMark(2), deltaMark(-1), deltaMark(0)]).toEqual(['▲', '▼', '']);
+    expect([deltaView(2, 5)?.mark, deltaView(-1, 5)?.mark, deltaView(0, 6)?.mark, deltaView(null, null)]).toEqual(['▲', '▼', '–', null]);
     expect(topSkill([{ skillCode: 'A', score: 4 }, { skillCode: 'B', score: 8 }])).toBe('B');
   });
   it('shows a provisional rating or pending progress', () => {

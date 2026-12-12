@@ -7,7 +7,7 @@ import { errorMessage } from '@kv/i18n';
 import { Avatar, Button, Card, EmptyState, ErrorState, Pill, Skeleton, SkillBar, StatTile, Text } from '@kv/ui';
 import type { Schemas } from '@kv/api-client';
 import { usePlayerAssessments, usePlayerSport } from '../../api/players';
-import { deltaMark, ratingTile, topSkill } from './assessment';
+import { deltaView, ratingTile, topSkill } from './assessment';
 import { errorCode } from '../../lib/api';
 import { dayLabel } from '../dashboard/util';
 
@@ -50,7 +50,7 @@ export function PlayerProfile({ player, coach, defaultSport }: { player: Pick<Sc
             {!la ? <Text variant="sm" color={colors.muted}>{t('player.noAssessmentYet')}</Text> : la.scores?.map((x) => (
               <View key={x.skillCode} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <View style={{ flex: 1 }}><SkillBar label={x.label ?? x.skillCode ?? ''} value={x.score ?? 0} highlight={x.skillCode === top} /></View>
-                <Text variant="xs" weight={700} style={{ width: 16 }} color={(x.delta ?? 0) > 0 ? colors.success : colors.danger} accessibilityLabel={x.delta ? `${x.delta > 0 ? '+' : ''}${x.delta}` : undefined}>{deltaMark(x.delta)}</Text>
+                {(() => { const dv = deltaView(x.delta, x.previous); return <Text variant="xs" weight={700} style={{ width: 16 }} color={dv?.tone === 'up' ? colors.success : dv?.tone === 'down' ? colors.danger : colors.muted} accessibilityLabel={dv ? (dv.label ?? t('player.noChange')) : undefined} testID={`delta-${x.skillCode}`}>{dv?.mark ?? ''}</Text>; })()}
               </View>
             ))}
             {la?.note ? <Text variant="xs" color={colors.muted}>“{la.note}”</Text> : null}

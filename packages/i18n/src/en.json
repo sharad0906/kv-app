@@ -863,6 +863,7 @@
     "noSports": "No sports yet",
     "rating": "{{sport}} progress score",
     "provisional": "Provisional",
+    "noChange": "No change",
     "ratingPending": "After 4 sessions",
     "rank": "Progress rank",
     "attendance": "Attendance",

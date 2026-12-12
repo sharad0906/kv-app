@@ -22,6 +22,9 @@ export function prefill(latest?: Schemas['Assessment'] | null, month = new Date(
   if (!latest || !(latest.periodMonth ?? '').startsWith(month)) return {};
   return Object.fromEntries((latest.scores ?? []).filter((s) => s.skillCode).map((s) => [s.skillCode!, s.score ?? 0]));
 }
+/** Skill change arrow: previous missing -> nothing; 0 -> grey dash; up green; down red. */
+export const deltaView = (delta?: number | null, previous?: number | null): { mark: string; tone: 'up' | 'down' | 'flat'; label?: string } | null =>
+  delta == null || previous == null ? null : delta > 0 ? { mark: '▲', tone: 'up', label: `+${delta}` } : delta < 0 ? { mark: '▼', tone: 'down', label: `${delta}` } : { mark: '–', tone: 'flat' };
 export const deltaMark = (d?: number | null) => (d ? (d > 0 ? '▲' : '▼') : '');
 /** Highest-scoring skill gets the accent colour (as in S07). */
 export const topSkill = (scores: { skillCode?: string; score?: number }[] = []) => scores.reduce<{ skillCode?: string; score?: number } | undefined>((m, s) => ((s.score ?? 0) > (m?.score ?? -1) ? s : m), undefined)?.skillCode;
