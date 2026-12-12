@@ -7,7 +7,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
-import { ChangeChip, Chip, Icon, sportIcon, Avatar, Button, Card, EmptyState, ErrorState, Pill, Skeleton, SkillBar, StatTile, Text } from '@kv/ui';
+import { ChangeChip, Chip, Icon, PartHeader, sportIcon, Avatar, Button, Card, EmptyState, ErrorState, Pill, Skeleton, SkillBar, StatTile, Text } from '@kv/ui';
 import type { Schemas } from '@kv/api-client';
 import { usePlayerAssessments, usePlayerSport } from '../../api/players';
 import { deltaView, ratingTile, topSkill } from './assessment';
@@ -36,7 +36,7 @@ export function PlayerProfile({ player, coach, own, defaultSport }: { player: Pi
         </View>
       </Card>
       {showTraining ? (<>
-      {both ? <Text variant="h2" testID="training-head">{t('persona.training')}</Text> : null}
+      {both ? <PartHeader first title={t('persona.training')} icon="calcheck" testID="training-head" /> : null}
       {sports.length ? (
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }} accessibilityRole="tablist">
           {sports.map((x) => <Chip key={x.sportCode} icon={sportIcon(x.sportCode)} label={sportLabel(x.sportCode, t)} active={sport === x.sportCode} onPress={() => setSport(x.sportCode)} />)}
@@ -95,7 +95,7 @@ export function PlayerProfile({ player, coach, own, defaultSport }: { player: Pi
       ) : null}
       </>) : null}
       {showPlaying && player.id && playSport ? (<>
-        {both ? <Text variant="h2" testID="playing-head">{t('persona.playing')}</Text> : null}
+        {both ? <PartHeader title={t('persona.playing')} icon="swords" tone="peach" testID="playing-head" /> : null}
         <SportChips codes={own!.played} active={playSport} onPick={setPSport} />
         <PlayerSection playerId={player.id} sportCode={playSport} />
       </>) : null}

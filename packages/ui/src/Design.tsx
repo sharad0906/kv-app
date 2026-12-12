@@ -107,3 +107,23 @@ export function LeaderHeader({ player, rating, change, vsWeek }: { player: strin
     </View>
   );
 }
+
+/**
+ * Part divider: a full-width tinted band with an icon chip and a heavy title. Sits one level above SectionTitle
+ * and splits a screen into big parts (Profile: Training | Playing). Hairline + space above unless `first`.
+ */
+export function PartHeader({ title, icon, tone = 'blue', sub, first, testID }: { title: string; icon: IconName; tone?: 'blue' | 'peach'; sub?: string; first?: boolean; testID?: string }) {
+  const [bg, fg] = tone === 'peach' ? [colors.accentSoft, colors.accent] : [colors.primarySoft, colors.primary];
+  return (
+    <View style={{ gap: 14, marginTop: first ? 0 : 10 }}>
+      {first ? null : <View style={{ height: 1, backgroundColor: colors.border }} />}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: bg, borderRadius: radius.xl, borderLeftWidth: 5, borderLeftColor: fg, paddingVertical: 10, paddingHorizontal: 12 }} testID={testID} accessibilityRole="header">
+        <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: fg, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={18} color="#fff" /></View>
+        <View style={{ flex: 1 }}>
+          <Text size={20} weight={800} color={colors.ink}>{title}</Text>
+          {sub ? <Text variant="xs" weight={600} color={colors.muted}>{sub}</Text> : null}
+        </View>
+      </View>
+    </View>
+  );
+}
