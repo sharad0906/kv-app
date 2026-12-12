@@ -42,16 +42,16 @@ export function RankingsScreen({ mine }: { mine?: string[] }) {
             <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#fff' }} /><Text variant="xs" weight={700} color="#fff">{sport?.name ?? '…'} ▾</Text>
           </Pressable>
         </View>
-        <SegmentedControl<LbType> value={sel.type} onChange={(type) => set({ type })} options={(['COACH', 'PLAYER', 'ACADEMY'] as const).map((k) => ({ value: k, label: t(`rank.${k}`) }))} />
+        <SegmentedControl<LbType> value={sel.type} onChange={(type) => set({ type })} options={(['COACH', 'PROGRESS', 'PLAYER', 'ACADEMY'] as const).map((k) => ({ value: k, label: t(`rank.${k}`) }))} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           {scopes.map((s) => <Chip key={s.k} label={s.label} active={sel.scope === s.k} onPress={() => set({ scope: s.k })} />)}
-          {sel.type === 'PLAYER' ? <>
+          {sel.type === 'PROGRESS' ? <>
             <Chip label={t('rank.women')} active={sel.gender === 'FEMALE'} onPress={() => set({ gender: sel.gender === 'FEMALE' ? undefined : 'FEMALE' })} />
             <Chip label={t('rank.men')} active={sel.gender === 'MALE'} onPress={() => set({ gender: sel.gender === 'MALE' ? undefined : 'MALE' })} />
             {AGE_BANDS.map((a) => <Chip key={a} label={a === 'OPEN' ? t('rank.open') : a.replace('U', 'U-')} active={sel.ageBand === a} onPress={() => set({ ageBand: sel.ageBand === a ? undefined : a })} />)}
           </> : null}
         </ScrollView>
-        {q.isLoading || sports.isLoading ? <><Skeleton height={150} round={16} /><Skeleton height={180} round={16} /></> : q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : !items.length ? <EmptyState icon="trophy" title={t('rank.empty')} body={t('rank.emptyBody')} /> : (
+        {sel.type === 'PLAYER' ? <EmptyState icon="trophy" title={t('rank.playersSoonTitle')} body={t('rank.playersSoon')} /> : q.isLoading || sports.isLoading ? <><Skeleton height={150} round={16} /><Skeleton height={180} round={16} /></> : q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : !items.length ? <EmptyState icon="trophy" title={t('rank.empty')} body={t('rank.emptyBody')} /> : (
           <>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 12, paddingTop: 8 }} testID="podium">
               {top.map((e) => {
@@ -75,7 +75,7 @@ export function RankingsScreen({ mine }: { mine?: string[] }) {
             {q.hasNextPage ? <Button variant="secondary" title={t('sess.loadMore')} loading={q.isFetchingNextPage} onPress={() => { void q.fetchNextPage(); }} /> : null}
           </>
         )}
-        <Text variant="label" color={colors.muted} style={{ textAlign: 'center' }}>{d?.formulaNote ?? t('rank.formula')}</Text>
+        {sel.type === 'PLAYER' ? null : <Text variant="label" color={colors.muted} style={{ textAlign: 'center' }}>{d?.formulaNote ?? t(sel.type === 'PROGRESS' ? 'rank.progressNote' : 'rank.formula')}</Text>}
       </ScrollView>
       <BottomSheet visible={pick} onClose={() => setPick(false)} title={t('rank.sport')} closeLabel={t('common.close')}>
         {(sports.data ?? []).map((s) => <Button key={s.code} variant={s.code === sel.sportCode ? 'primary' : 'secondary'} title={s.name} onPress={() => { set({ sportCode: s.code }); setPick(false); }} />)}

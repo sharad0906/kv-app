@@ -38,7 +38,7 @@ export function PlayerProfile({ player, coach, defaultSport }: { player: Pick<Sc
         <>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <View style={{ flex: 1 }}><StatTile label={t('player.rating', { sport })} value={rt.value} sub={rt.sub === 'prov' ? t('player.provisional') : rt.sub === 'pending' ? t('player.ratingPending') : undefined} /></View>
-            <View style={{ flex: 1 }}><StatTile label={s?.rank ? `${s.rank.scopeLabel} · ${sport}` : t('player.rank')} value={s?.rank ? `#${s.rank.rank}` : '–'} sub={s?.rank?.segmentLabel} /></View>
+            <View style={{ flex: 1 }}><StatTile label={(s?.progressRank ?? s?.rank) ? `${(s.progressRank ?? s.rank)!.scopeLabel} · ${sport}` : t('player.rank')} value={(s?.progressRank ?? s?.rank) ? `#${(s.progressRank ?? s.rank)!.rank}` : '–'} sub={(s?.progressRank ?? s?.rank)?.segmentLabel} /></View>
             <View style={{ flex: 1 }}><StatTile label={t('player.attendance')} value={`${s?.attendanceThisMonth?.attended ?? 0}/${s?.attendanceThisMonth?.held ?? 0}`} sub={t('player.thisMonth')} /></View>
           </View>
           {rt.sub === 'pending' ? <Text variant="xs" color={colors.muted} testID="rating-pending">{t('player.pendingBody', { n: (rt as { attended?: number }).attended ?? 0, a: (rt as { hasAssessment?: boolean }).hasAssessment ? t('common.done') : t('player.noAssessment') })}</Text> : null}

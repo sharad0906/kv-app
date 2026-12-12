@@ -3616,7 +3616,7 @@ export interface paths {
         get: {
             parameters: {
                 query: {
-                    type: "COACH" | "PLAYER" | "ACADEMY";
+                    type: "COACH" | "PROGRESS" | "PLAYER" | "ACADEMY";
                     sportCode: components["schemas"]["SportCode"];
                     scope: "CITY" | "STATE" | "INDIA";
                     cityId?: string;
@@ -5577,6 +5577,12 @@ export interface components {
                 sportCode?: components["schemas"]["SportCode"];
                 level?: components["schemas"]["Level"];
                 attributes?: Record<string, never>;
+                /** @description Progress score (D-80) */
+                progressScore?: number | null;
+                /**
+                 * @deprecated
+                 * @description Deprecated alias of progressScore
+                 */
                 rating?: number | null;
                 coachName?: string | null;
             }[];
@@ -5586,12 +5592,38 @@ export interface components {
         PlayerSportSummary: {
             sportCode?: components["schemas"]["SportCode"];
             /** @example 1284 */
+            progressScore?: number | null;
+            progressProvisional?: boolean;
+            progressEligibility?: {
+                attendedSessions?: number;
+                hasAssessment?: boolean;
+            };
+            progressRank?: {
+                /** @example 37 */
+                rank?: number;
+                /** @example STATE */
+                scope?: string;
+                /** @example Kerala */
+                scopeLabel?: string;
+                /** @example Women U-23 */
+                segmentLabel?: string;
+            } | null;
+            /**
+             * @deprecated
+             * @description Deprecated alias of progressScore
+             */
             rating?: number | null;
+            /** @deprecated */
             ratingProvisional?: boolean;
+            /** @deprecated */
             ratingEligibility?: {
                 attendedSessions?: number;
                 hasAssessment?: boolean;
             };
+            /**
+             * @deprecated
+             * @description Deprecated alias of progressRank
+             */
             rank?: {
                 /** @example 37 */
                 rank?: number;
@@ -6106,7 +6138,9 @@ export interface components {
         };
         Leaderboard: {
             /** @enum {string} */
-            type?: "COACH" | "PLAYER" | "ACADEMY";
+            type?: "COACH" | "PROGRESS" | "PLAYER" | "ACADEMY";
+            /** @description true only for type PLAYER */
+            comingSoon?: boolean;
             sportCode?: components["schemas"]["SportCode"];
             /** @example Kochi */
             scopeLabel?: string;

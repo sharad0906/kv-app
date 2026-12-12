@@ -25,7 +25,8 @@ export function prefill(latest?: Schemas['Assessment'] | null, month = new Date(
 export const deltaMark = (d?: number | null) => (d ? (d > 0 ? '▲' : '▼') : '');
 /** Highest-scoring skill gets the accent colour (as in S07). */
 export const topSkill = (scores: { skillCode?: string; score?: number }[] = []) => scores.reduce<{ skillCode?: string; score?: number } | undefined>((m, s) => ((s.score ?? 0) > (m?.score ?? -1) ? s : m), undefined)?.skillCode;
-export function ratingTile(s?: { rating?: number | null; ratingProvisional?: boolean; ratingEligibility?: { attendedSessions?: number; hasAssessment?: boolean } }) {
-  if (s?.rating != null) return { value: s.rating.toLocaleString('en-IN'), sub: s.ratingProvisional ? 'prov' : 'rated' } as const;
-  return { value: '–', sub: 'pending', attended: s?.ratingEligibility?.attendedSessions ?? 0, hasAssessment: !!s?.ratingEligibility?.hasAssessment } as const;
+export function ratingTile(s?: { progressScore?: number | null; progressProvisional?: boolean; progressEligibility?: { attendedSessions?: number; hasAssessment?: boolean }; rating?: number | null; ratingProvisional?: boolean; ratingEligibility?: { attendedSessions?: number; hasAssessment?: boolean } }) {
+  const score = s?.progressScore ?? s?.rating; const prov = s?.progressProvisional ?? s?.ratingProvisional; const el = s?.progressEligibility ?? s?.ratingEligibility;
+  if (score != null) return { value: score.toLocaleString('en-IN'), sub: prov ? 'prov' : 'rated' } as const;
+  return { value: '–', sub: 'pending', attended: el?.attendedSessions ?? 0, hasAssessment: !!el?.hasAssessment } as const;
 }

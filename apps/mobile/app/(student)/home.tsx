@@ -43,7 +43,7 @@ export default function Home() {
   const att = s?.attendanceThisMonth;
   return (
     <Screen onRefresh={() => { void q.refetch(); void me.refetch(); void ps.refetch(); }} refreshing={q.isRefetching}>
-      <Hero name={me.data?.name?.split(' ')[0] ?? ''} unread={me.data?.unreadNotifications ?? 0} sub={s?.rank?.rank ? t('home.heroRank', { n: s.rank.rank, label: s.rank.scopeLabel ?? '' }) : undefined} />
+      <Hero name={me.data?.name?.split(' ')[0] ?? ''} unread={me.data?.unreadNotifications ?? 0} sub={(s?.progressRank ?? s?.rank)?.rank ? t('home.heroRank', { n: (s.progressRank ?? s.rank)!.rank, label: (s.progressRank ?? s.rank)!.scopeLabel ?? '' }) : undefined} />
       <PlayerSwitcher />
       {q.isLoading ? <><Skeleton height={130} round={20} /><Skeleton height={96} round={16} /><Skeleton height={150} round={16} /></> : q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : (
         <>
@@ -64,7 +64,7 @@ export default function Home() {
             <StatRow items={[
               { label: t('home.statAtt'), value: att?.held ? `${Math.round(((att.attended ?? 0) / att.held) * 100)}%` : '–', sub: att?.held ? t('home.statAttOf', { a: att.attended ?? 0, h: att.held }) : t('home.statAttSub'), icon: 'calendar', tone: colors.primary },
               { label: t('home.statRating'), value: rt.value, sub: skillGain(s?.latestAssessment?.scores) > 0 ? t('home.statRatingUp', { n: skillGain(s?.latestAssessment?.scores) }) : t('home.statRatingSub', { sport }), icon: 'badge', tone: colors.success },
-              { label: t('home.statRank'), value: s?.rank?.rank ? `#${s.rank.rank}` : '–', sub: s?.rank ? t('home.statRankSub', { label: s.rank.scopeLabel ?? '' }) : t('home.noStat'), icon: 'trophy', tone: colors.accent },
+              { label: t('home.statRank', { state: me.data?.city?.state ?? '' }), value: (s?.progressRank ?? s?.rank)?.rank ? `#${(s.progressRank ?? s.rank)!.rank}` : '–', sub: (s?.progressRank ?? s?.rank) ? (s.progressRank ?? s.rank)!.segmentLabel ?? sport : t('home.noStat'), icon: 'trophy', tone: colors.accent },
             ]} />
           ) : null}
           {firstRun && h?.recommended?.length ? (<><SectionHead title={t('home.popular')} /><PopularBatches items={h.recommended} /></>) : null}
