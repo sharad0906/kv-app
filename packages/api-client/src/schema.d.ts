@@ -9134,6 +9134,11 @@ export interface components {
              * @description null until an invitee joins
              */
             playerId?: string | null;
+            /**
+             * Format: uuid
+             * @description owner account of the player; only shown to the organiser, the scorer and participants (use it to exclude players from the scorer picker)
+             */
+            userId?: string | null;
             /** @description BR-24: minors show initials unless public consent */
             displayName?: string;
             initials?: string;

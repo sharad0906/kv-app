@@ -96,7 +96,7 @@ export default function ScorerPad() {
           <CourtGrid value={{ row: last.zoneRow, col: last.zoneCol }} onPick={(zoneRow, zoneCol) => patch({ zoneRow, zoneCol })} />
         </Card>
       ) : null}
-      <HandoverSheet open={handOpen} onClose={() => setHandOpen(false)} items={m.sessionId ? eligibleScorers(sess.data, [meId]) : null} busy={sc.handover.isPending}
+      <HandoverSheet open={handOpen} onClose={() => setHandOpen(false)} items={m.sessionId ? eligibleScorers(sess.data, [meId, ...(m.slots ?? []).map((x) => x.userId)]) : null} busy={sc.handover.isPending}
         onPick={(userId) => sc.handover.mutate(userId, { onSuccess: () => { setHandOpen(false); toast(t('ps.handoverSent'), 'success'); }, onError: err })} />
       <SubmitSheet open={submitOpen} onClose={() => setSubmitOpen(false)} match={m} busy={act.submit.isPending}
         onSubmit={(b) => act.submit.mutate(b, { onSuccess: () => { setSubmitOpen(false); toast(t('play.submitted'), 'success'); router.replace(`/match/${id}` as never); }, onError: err })} />
