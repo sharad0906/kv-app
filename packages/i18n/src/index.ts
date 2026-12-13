@@ -9,7 +9,11 @@ export type Lang = 'en' | 'hi';
 export function initI18n(lng: Lang = 'en') {
   if (!i18next.isInitialized) {
     void i18next.use(initReactI18next).init({ resources, lng, fallbackLng: 'en', interpolation: { escapeValue: false }, returnNull: false, initAsync: false });
-  } else if (i18next.language !== lng) void i18next.changeLanguage(lng);
+  } else {
+    // Hot reload: refresh the bundles so newly added strings resolve instead of showing raw keys.
+    (Object.keys(resources) as Lang[]).forEach((l) => i18next.addResourceBundle(l, 'translation', resources[l].translation, true, true));
+    if (i18next.language !== lng) void i18next.changeLanguage(lng);
+  }
   return i18next;
 }
 

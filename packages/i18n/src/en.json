@@ -910,6 +910,8 @@
     "emptyBodyPROGRESS": "Progress rankings fill up as coaches assess players.",
     "emptyBodyPLAYER": "Player rankings fill up as people play confirmed matches. Players appear after 5 rated matches.",
     "emptyBodyACADEMY": "Academy rankings appear once academies of this sport in your area are listed.",
+    "playerSoonFor": "{{sport}} player rankings are coming soon",
+    "playerSoonBody": "Player rankings come from scored matches. Match scoring is live for Badminton first; {{sport}} is next.",
     "onlyTop": "Only the top three so far.",
     "formula": "Separate leaderboards for every sport. Coach Score = reviews 35% · retention 25% · student improvement 20% · verification 10% · responsiveness 10%. Updated nightly.",
     "PROGRESS": "Progress",

@@ -35,12 +35,13 @@ export function nextMatchAt(items: Pick<Schemas['Match'], 'status' | 'scheduledA
 }
 /** Sports selectable on a board: Progress over enrolled sports, Players over played sports; neither persona -> browse all. */
 /** Sports a leaderboard type may show. Own sports = enrolled, then played, then the sports chosen at onboarding (Me.sportCodes).
- * PLAYER boards are badminton-only (match scoring is badminton-only); PROGRESS uses enrolled sports, else chosen; COACH/ACADEMY use own sports, else every sport. */
+ * PROGRESS uses enrolled sports, else chosen; COACH/ACADEMY/PLAYER use own sports, else every sport. PLAYER boards only exist for
+ * PLAYER_BOARD_SPORTS (match scoring is badminton-only): other sports show a 'coming soon' state, never someone else's sport. */
+export const PLAYER_BOARD_SPORTS = ['BADMINTON'];
 export function boardSports(type: 'PROGRESS' | 'PLAYER' | 'COACH' | 'ACADEMY', all: string[], enrolled: string[], played: string[], chosen: string[] = []): string[] {
   const ok = (xs: string[]) => [...new Set(xs)].filter((c) => all.includes(c));
-  if (type === 'PLAYER') return ok(['BADMINTON']);
   if (type === 'PROGRESS') { const e = ok(enrolled); return e.length ? e : ok(chosen).length ? ok(chosen) : all; }
-  const own = ok([...enrolled, ...played, ...chosen]); return own.length ? own : all;
+  const own = ok(type === 'PLAYER' ? [...played, ...enrolled, ...chosen] : [...enrolled, ...played, ...chosen]); return own.length ? own : all;
 }
 /** Keep the current sport if allowed, else the first allowed one. */
 export const settleSport = (current: string | undefined, allowed: string[]) => (current && allowed.includes(current) ? current : allowed[0]);

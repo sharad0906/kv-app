@@ -9,7 +9,7 @@ import { Avatar, ChangeChip, LeaderHeader, RankBadge, initials, BottomSheet, But
 import type { Schemas } from '@kv/api-client';
 import { useMe, useSports } from '../../api/hooks';
 import { useLeaderboard } from '../../api/rankings';
-import { boardSports, enrolledCodes, playedCodes } from '../persona/persona';
+import { PLAYER_BOARD_SPORTS, boardSports, enrolledCodes, playedCodes } from '../persona/persona';
 import { AGE_BANDS, changeMark, pinnedMe, podium, type LbType, type Scope, type Sel } from './util';
 import { errorCode } from '../../lib/api';
 
@@ -31,9 +31,11 @@ export function RankingsScreen({ mine }: { mine?: string[] }) {
   const { t } = useTranslation(); const me = useMe(); const sports = useSports(me.data?.city?.id);
   const [sel, setSel] = useState<Sel>({ type: 'COACH', scope: 'CITY' }); const [pick, setPick] = useState(false);
   const allCodes = (sports.data ?? []).map((x) => x.code); const chosen = (me.data?.sportCodes ?? []) as string[]; const allowed = boardSports(sel.type, allCodes, mine ?? enrolledCodes(me.data), playedCodes(me.data), chosen);
-  useEffect(() => { const pref = [...(mine ?? enrolledCodes(me.data)), ...playedCodes(me.data), ...chosen]; const c = sel.sportCode && allowed.includes(sel.sportCode) ? sel.sportCode : (pref.find((x) => allowed.includes(x)) ?? allowed[0]); if (c && c !== sel.sportCode) setSel((x) => ({ ...x, sportCode: c })); }, [allowed.join(','), sel.type, sel.sportCode]); // eslint-disable-line react-hooks/exhaustive-deps
+  // allowed is already in preference order (own sports first), so default to its first entry
+  useEffect(() => { const c = sel.sportCode && allowed.includes(sel.sportCode) ? sel.sportCode : allowed[0]; if (c && c !== sel.sportCode) setSel((x) => ({ ...x, sportCode: c })); }, [allowed.join(','), sel.type, sel.sportCode]); // eslint-disable-line react-hooks/exhaustive-deps
   const openPlayer = (e: Entry) => router.push({ pathname: '/player/[id]', params: { id: e.entityId!, name: e.displayName ?? '', sportCode: sel.sportCode ?? 'BADMINTON' } } as never);
-  const city = me.data?.city; const q = useLeaderboard(sel, city); const d = q.data?.pages[0];
+  const soon = sel.type === 'PLAYER' && !!sel.sportCode && !PLAYER_BOARD_SPORTS.includes(sel.sportCode);
+  const city = me.data?.city; const q = useLeaderboard(soon ? { ...sel, sportCode: undefined } : sel, city); const d = q.data?.pages[0];
   const items = (q.data?.pages ?? []).flatMap((p) => p.items ?? []); const { rest } = podium(items); const pinned = pinnedMe(d?.me, items);
   const sport = sports.data?.find((s) => s.code === sel.sportCode); const set = (p: Partial<Sel>) => setSel((s) => ({ ...s, ...p }));
   const scopes: { k: Scope; label: string }[] = [{ k: 'CITY', label: city?.name ?? t('rank.city') }, { k: 'STATE', label: city?.state ?? t('rank.state') }, { k: 'INDIA', label: t('rank.india') }];
@@ -47,15 +49,15 @@ export function RankingsScreen({ mine }: { mine?: string[] }) {
           </Pressable>
         </View>
         <SegmentedControl<LbType> value={sel.type} onChange={(type) => set({ type })} options={(['COACH', 'PROGRESS', 'PLAYER', 'ACADEMY'] as const).map((k) => ({ value: k, label: t(`rank.${k}`) }))} />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        {soon ? null : <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           {scopes.map((s) => <Chip key={s.k} label={s.label} active={sel.scope === s.k} onPress={() => set({ scope: s.k })} />)}
-          {sel.type === 'PROGRESS' || sel.type === 'PLAYER' ? <>
+          {!soon && (sel.type === 'PROGRESS' || sel.type === 'PLAYER') ? <>
             <Chip label={t('rank.women')} active={sel.gender === 'FEMALE'} onPress={() => set({ gender: sel.gender === 'FEMALE' ? undefined : 'FEMALE' })} />
             <Chip label={t('rank.men')} active={sel.gender === 'MALE'} onPress={() => set({ gender: sel.gender === 'MALE' ? undefined : 'MALE' })} />
             {AGE_BANDS.map((a) => <Chip key={a} label={a === 'OPEN' ? t('rank.open') : a.replace('U', 'U-')} active={sel.ageBand === a} onPress={() => set({ ageBand: sel.ageBand === a ? undefined : a })} />)}
           </> : null}
-        </ScrollView>
-        {q.isLoading || sports.isLoading ? <><Skeleton height={150} round={16} /><Skeleton height={180} round={16} /></> : q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : !items.length ? <EmptyState icon="trophy" title={t('rank.empty')} body={t(`rank.emptyBody${sel.type}`)} /> : (
+        </ScrollView>}
+        {soon ? <EmptyState icon="trophy" title={t('rank.playerSoonFor', { sport: sport?.name ?? '' })} body={t('rank.playerSoonBody', { sport: sport?.name ?? '' })} /> : q.isLoading || sports.isLoading ? <><Skeleton height={150} round={16} /><Skeleton height={180} round={16} /></> : q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : !items.length ? <EmptyState icon="trophy" title={t('rank.empty')} body={t(`rank.emptyBody${sel.type}`)} /> : (
           <>
             <View style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 4, overflow: 'hidden' }}>
               <LeaderHeader player={t('play.colPlayer')} rating={t('lb.rating')} change={t('lb.change')} vsWeek={t('lb.vsWeek')} />
@@ -67,7 +69,7 @@ export function RankingsScreen({ mine }: { mine?: string[] }) {
             {q.hasNextPage ? <Button variant="secondary" title={t('sess.loadMore')} loading={q.isFetchingNextPage} onPress={() => { void q.fetchNextPage(); }} /> : null}
           </>
         )}
-        <Text variant="label" color={colors.muted} style={{ textAlign: 'center' }}>{d?.formulaNote ?? t(sel.type === 'PROGRESS' ? 'rank.progressNote' : sel.type === 'PLAYER' ? 'rank.playerNote' : 'rank.formula')}</Text>
+        {soon ? null : <Text variant="label" color={colors.muted} style={{ textAlign: 'center' }}>{d?.formulaNote ?? t(sel.type === 'PROGRESS' ? 'rank.progressNote' : sel.type === 'PLAYER' ? 'rank.playerNote' : 'rank.formula')}</Text>}
       </ScrollView>
       <BottomSheet visible={pick} onClose={() => setPick(false)} title={t('rank.sport')} closeLabel={t('common.close')}>
         {(sports.data ?? []).filter((s) => allowed.includes(s.code)).map((s) => <Button key={s.code} variant={s.code === sel.sportCode ? 'primary' : 'secondary'} title={s.name} onPress={() => { set({ sportCode: s.code }); setPick(false); }} />)}

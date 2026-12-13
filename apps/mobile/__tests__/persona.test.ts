@@ -26,14 +26,14 @@ describe('home view', () => {
 });
 describe('board sports', () => {
   const all = ['VOLLEYBALL', 'CRICKET', 'BADMINTON'];
-  it('Progress over enrolled, Players are badminton-only, Coaches over own sports', () => {
-    expect(boardSports('PROGRESS', all, ['VOLLEYBALL', 'CRICKET'], ['BADMINTON'])).toEqual(['VOLLEYBALL', 'CRICKET']); expect(boardSports('PLAYER', all, ['VOLLEYBALL'], ['BADMINTON'])).toEqual(['BADMINTON']);
-    expect(boardSports('PLAYER', all, ['VOLLEYBALL'], [])).toEqual(['BADMINTON']); expect(boardSports('PLAYER', ['VOLLEYBALL'], [], [])).toEqual([]);
+  it('Progress over enrolled, Players and Coaches over own sports', () => {
+    expect(boardSports('PROGRESS', all, ['VOLLEYBALL', 'CRICKET'], ['BADMINTON'])).toEqual(['VOLLEYBALL', 'CRICKET']); expect(boardSports('PLAYER', all, ['VOLLEYBALL'], ['BADMINTON'])).toEqual(['BADMINTON', 'VOLLEYBALL']);
+    expect(boardSports('PLAYER', all, ['VOLLEYBALL'], [])).toEqual(['VOLLEYBALL']);
     expect(boardSports('COACH', all, ['VOLLEYBALL'], ['BADMINTON'])).toEqual(['VOLLEYBALL', 'BADMINTON']);
   });
   it('a new student with no enrolments or matches sees only the sports they chose (no Football/Cricket fallback)', () => {
     expect(boardSports('COACH', all, [], [], ['VOLLEYBALL'])).toEqual(['VOLLEYBALL']); expect(boardSports('ACADEMY', all, [], [], ['VOLLEYBALL'])).toEqual(['VOLLEYBALL']);
-    expect(boardSports('PROGRESS', all, [], [], ['VOLLEYBALL'])).toEqual(['VOLLEYBALL']); expect(boardSports('PLAYER', all, [], [], ['VOLLEYBALL'])).toEqual(['BADMINTON']);
+    expect(boardSports('PROGRESS', all, [], [], ['VOLLEYBALL'])).toEqual(['VOLLEYBALL']); expect(boardSports('PLAYER', all, [], [], ['VOLLEYBALL'])).toEqual(['VOLLEYBALL']);
     expect(boardSports('COACH', all, [], [], [])).toEqual(all);
   });
   it('settles the selected sport', () => { expect(settleSport('CRICKET', ['VOLLEYBALL', 'CRICKET'])).toBe('CRICKET'); expect(settleSport('BADMINTON', ['VOLLEYBALL', 'CRICKET'])).toBe('VOLLEYBALL'); expect(settleSport(undefined, [])).toBeUndefined(); });
