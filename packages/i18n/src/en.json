@@ -911,7 +911,7 @@
     "emptyBodyPLAYER": "Player rankings fill up as people play confirmed matches. Players appear after 5 rated matches.",
     "emptyBodyACADEMY": "Academy rankings appear once academies of this sport in your area are listed.",
     "playerSoonFor": "{{sport}} player rankings are coming soon",
-    "playerSoonBody": "Player rankings come from scored matches. Match scoring is live for Badminton first; {{sport}} is next.",
+    "playerSoonBody": "Player rankings come from scored matches. Match scoring is live for Badminton and Volleyball; {{sport}} is next.",
     "onlyTop": "Only the top three so far.",
     "formula": "Separate leaderboards for every sport. Coach Score = reviews 35% · retention 25% · student improvement 20% · verification 10% · responsiveness 10%. Updated nightly.",
     "PROGRESS": "Progress",
@@ -1593,6 +1593,15 @@
     "pos_MIDDLE_BLOCKER": "Mid smasher",
     "pos_OPPOSITE": "Opposite",
     "pos_DEFENSIVE_SPECIALIST": "Defensive specialist",
-    "pos_LIBERO": "Libero"
+    "pos_LIBERO": "Libero",
+    "awards": "Awards",
+    "highlights": "Highlights",
+    "quickNoAwards": "Score in Detailed mode to get awards",
+    "award_MVP": "MVP",
+    "award_BEST_SMASHER": "Best smasher",
+    "award_BEST_BLOCKER": "Best blocker",
+    "award_BEST_DEFENDER": "Best defender",
+    "award_BEST_LIBERO": "Best libero",
+    "award_BEST_SETTER": "Best setter"
   }
 }

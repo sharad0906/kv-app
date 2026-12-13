@@ -15,6 +15,7 @@ import { useScorerActions } from '../../../src/api/playSessions';
 import { useActivePlayer } from '../../../src/store/player';
 import { errorCode } from '../../../src/lib/api';
 import { sportLabel } from '../../../src/lib/sport';
+import { AwardsStrip } from '../../../src/features/volleyball/Awards';
 
 /** Match hub + summary: setup status, accept/start/score/confirm actions, then the final summary with commentary */
 export default function MatchHub() {
@@ -80,6 +81,7 @@ export default function MatchHub() {
             <View key={d.playerId} style={{ flexDirection: 'row', justifyContent: 'space-between' }} testID="rating-delta"><Text>{s?.displayName ?? ''}</Text><Text weight={800} color={(d.delta ?? 0) >= 0 ? colors.success : colors.danger}>{d.before} → {d.after} ({(d.delta ?? 0) >= 0 ? '+' : ''}{d.delta ?? 0})</Text></View>); })}</>) : null}
         </>
       ) : null}
+      {final && m.sportCode === 'VOLLEYBALL' ? <AwardsStrip matchId={m.id} mode={(m as { scoringMode?: 'QUICK' | 'DETAILED' }).scoringMode} /> : null}
       {started ? (<><SectionTitle title={t('play.commentary')} /><LangSwitch value={locale} onChange={setLocale} /><Card><CommentaryList lines={lines} empty={t('play.noCommentary')} /></Card></>) : null}
     </Screen>
   );
