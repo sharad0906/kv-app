@@ -30,8 +30,8 @@ const Row = ({ e, me, onOpen }: { e: Entry; me?: boolean; onOpen?: (e: Entry) =>
 export function RankingsScreen({ mine }: { mine?: string[] }) {
   const { t } = useTranslation(); const me = useMe(); const sports = useSports(me.data?.city?.id);
   const [sel, setSel] = useState<Sel>({ type: 'COACH', scope: 'CITY' }); const [pick, setPick] = useState(false);
-  const allCodes = (sports.data ?? []).map((x) => x.code); const allowed = boardSports(sel.type, allCodes, mine ?? enrolledCodes(me.data), playedCodes(me.data));
-  useEffect(() => { const pref = [...(mine ?? enrolledCodes(me.data)), ...playedCodes(me.data)]; const c = sel.sportCode && allowed.includes(sel.sportCode) ? sel.sportCode : (pref.find((x) => allowed.includes(x)) ?? allowed[0]); if (c && c !== sel.sportCode) setSel((x) => ({ ...x, sportCode: c })); }, [allowed.join(','), sel.type, sel.sportCode]); // eslint-disable-line react-hooks/exhaustive-deps
+  const allCodes = (sports.data ?? []).map((x) => x.code); const chosen = (me.data?.sportCodes ?? []) as string[]; const allowed = boardSports(sel.type, allCodes, mine ?? enrolledCodes(me.data), playedCodes(me.data), chosen);
+  useEffect(() => { const pref = [...(mine ?? enrolledCodes(me.data)), ...playedCodes(me.data), ...chosen]; const c = sel.sportCode && allowed.includes(sel.sportCode) ? sel.sportCode : (pref.find((x) => allowed.includes(x)) ?? allowed[0]); if (c && c !== sel.sportCode) setSel((x) => ({ ...x, sportCode: c })); }, [allowed.join(','), sel.type, sel.sportCode]); // eslint-disable-line react-hooks/exhaustive-deps
   const openPlayer = (e: Entry) => router.push({ pathname: '/player/[id]', params: { id: e.entityId!, name: e.displayName ?? '', sportCode: sel.sportCode ?? 'BADMINTON' } } as never);
   const city = me.data?.city; const q = useLeaderboard(sel, city); const d = q.data?.pages[0];
   const items = (q.data?.pages ?? []).flatMap((p) => p.items ?? []); const { rest } = podium(items); const pinned = pinnedMe(d?.me, items);
@@ -42,12 +42,11 @@ export function RankingsScreen({ mine }: { mine?: string[] }) {
       <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }} refreshControl={<RefreshControl refreshing={q.isRefetching && !q.isFetchingNextPage} onRefresh={() => { void q.refetch(); }} />}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text variant="h1">{t('rank.title')}</Text>
-          <Pressable onPress={() => setPick(true)} accessibilityRole="button" accessibilityLabel={`${t('rank.sport')}: ${sport?.name ?? ''}`} testID="sport-picker" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary, borderRadius: 99, paddingHorizontal: 14, minHeight: 36 }}>
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#fff' }} /><Text variant="xs" weight={700} color="#fff">{sport?.name ?? '…'} ▾</Text>
+          <Pressable disabled={allowed.length < 2} onPress={() => setPick(true)} accessibilityRole="button" accessibilityLabel={`${t('rank.sport')}: ${sport?.name ?? ''}`} testID="sport-picker" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary, borderRadius: 99, paddingHorizontal: 14, minHeight: 36 }}>
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#fff' }} /><Text variant="xs" weight={700} color="#fff">{sport?.name ?? '…'}{allowed.length > 1 ? ' ▾' : ''}</Text>
           </Pressable>
         </View>
         <SegmentedControl<LbType> value={sel.type} onChange={(type) => set({ type })} options={(['COACH', 'PROGRESS', 'PLAYER', 'ACADEMY'] as const).map((k) => ({ value: k, label: t(`rank.${k}`) }))} />
-        {sel.type === 'PLAYER' ? <View style={{ alignSelf: 'flex-start', backgroundColor: colors.primarySoft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }} testID="sport-label"><Text variant="label" weight={800} color={colors.primary}>{t('play.badmintonOnly')}</Text></View> : null}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           {scopes.map((s) => <Chip key={s.k} label={s.label} active={sel.scope === s.k} onPress={() => set({ scope: s.k })} />)}
           {sel.type === 'PROGRESS' || sel.type === 'PLAYER' ? <>
@@ -56,7 +55,7 @@ export function RankingsScreen({ mine }: { mine?: string[] }) {
             {AGE_BANDS.map((a) => <Chip key={a} label={a === 'OPEN' ? t('rank.open') : a.replace('U', 'U-')} active={sel.ageBand === a} onPress={() => set({ ageBand: sel.ageBand === a ? undefined : a })} />)}
           </> : null}
         </ScrollView>
-        {q.isLoading || sports.isLoading ? <><Skeleton height={150} round={16} /><Skeleton height={180} round={16} /></> : q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : !items.length ? <EmptyState icon="trophy" title={t('rank.empty')} body={t('rank.emptyBody')} /> : (
+        {q.isLoading || sports.isLoading ? <><Skeleton height={150} round={16} /><Skeleton height={180} round={16} /></> : q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : !items.length ? <EmptyState icon="trophy" title={t('rank.empty')} body={t(`rank.emptyBody${sel.type}`)} /> : (
           <>
             <View style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 4, overflow: 'hidden' }}>
               <LeaderHeader player={t('play.colPlayer')} rating={t('lb.rating')} change={t('lb.change')} vsWeek={t('lb.vsWeek')} />
