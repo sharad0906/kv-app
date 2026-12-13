@@ -4,36 +4,45 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
-import { BottomSheet, Button, Card, Chip, Field, Icon, Radio, SegmentedControl, Text, Toggle, toast } from '@kv/ui';
+import { Button, Card, Chip, Field, Icon, Radio, SegmentedControl, Text, Toggle, toast } from '@kv/ui';
 import type { Schemas } from '@kv/api-client';
 import { Screen } from '../../components/Screen';
 import { PlayHeader } from '../play/Header';
 import { PlayerPicker } from '../play/PlayParts';
+import { RosterEditor } from './RosterEditor';
+import { TeamPicker } from './TeamPicker';
+import { fitsMatch, membersToTeamBody, teamToMembers, type Team } from './teams';
+import { useCreateTeam } from '../../api/teams';
 import { defaultScoringMode, defaultVisibility, inviteShareText, VISIBILITIES, type Pick1, type ScoringMode, type Visibility } from '../play/util';
 import { useCreateMatch } from '../../api/matches';
 import { usePlaySession, usePlaySessionActions } from '../../api/playSessions';
 import { useMe } from '../../api/hooks';
 import { useActivePlayer } from '../../store/player';
 import { errorCode } from '../../lib/api';
-import { MAX_BENCH, POINTS, TEAM_SIZES, SETS_TO_WIN, bestOf, buildVolleyballCreate, canRotate, defaultForm, onSide, settle, startersNeeded, subLimit, switchVariant, unratedReason, type Member, type Role, type Variant, type VbForm } from './setup';
+import { POINTS, TEAM_SIZES, SETS_TO_WIN, bestOf, buildVolleyballCreate, canRotate, defaultForm, onSide, settle, startersNeeded, subLimit, unratedReason, type Member, type VbForm } from './setup';
 
-type Target = { side: 1 | 2; role: Role } | null;
 const Group = ({ title, children }: { title: string; children: ReactNode }) => <View style={{ gap: 8 }}><Text weight={800}>{title}</Text>{children}</View>;
 
 /** VB-FE-03: volleyball match setup. The "Which sport?" step is rendered by the caller and passed in as `header`. */
 export function VolleyballSetup({ header, sessionId, sport }: { header: ReactNode; sessionId?: string; sport: string }) {
   const { t, i18n } = useTranslation(); const me = useMe(); const { playerId } = useActivePlayer(); const sess = usePlaySession(sessionId); const queue = usePlaySessionActions(sessionId ?? ''); const direct = useCreateMatch(); const create = sessionId ? queue.queueMatch : direct;
   const [f, setF] = useState<VbForm>(defaultForm()); const set = (p: Partial<VbForm>) => setF((x) => settle({ ...x, ...p }));
-  const [ms, setMs] = useState<Member[]>([]); const [target, setTarget] = useState<Target>(null); const [guestFor, setGuestFor] = useState<Target>(null); const [guest, setGuest] = useState('');
+  const [ms, setMs] = useState<Member[]>([]); const [names, setNames] = useState<{ 1: string; 2: string }>({ 1: '', 2: '' }); const [saveTeam, setSaveTeam] = useState<{ 1: boolean; 2: boolean }>({ 1: false, 2: false }); const [saved, setSaved] = useState<{ 1?: string; 2?: string }>({}); const [teamFor, setTeamFor] = useState<1 | 2 | null>(null); const mkTeam = useCreateTeam();
   const [fun, setFun] = useState(true); const [scorerMode, setScorerMode] = useState<'SELF' | 'USER'>('SELF'); const [modePick, setModePick] = useState<ScoringMode | null>(null); const scoringMode = modePick ?? defaultScoringMode(scorerMode);
   const [visibility, setVisibility] = useState<Visibility>(defaultVisibility); const [scorer, setScorer] = useState<Pick1 | undefined>(); const [pickScorer, setPickScorer] = useState(false);
   const [err, setErr] = useState<string | null>(null); const [made, setMade] = useState<Schemas['Match'] | null>(null);
-  const exclude = ms.map((m) => m.playerId).filter(Boolean) as string[]; const unrated = unratedReason(f, ms);
-  const add = (m: Member) => setMs((x) => [...x, m]); const remove = (m: Member) => setMs((x) => x.filter((y) => y !== m));
+  const unrated = unratedReason(f, ms);
+  const setSide = (side: 1 | 2, next: Member[]) => setMs((x) => [...x.filter((m) => m.sideNo !== side), ...next.filter((m) => m.sideNo === side)]);
+  const pickTeam = (side: 1 | 2, team: Team) => {
+    let list = teamToMembers(team, side); if (side === 1 && playerId) list = list.filter((m) => m.playerId !== playerId);
+    const n = list.filter((m) => m.role === 'STARTER').length; if (n !== f.teamSize - (side === 1 ? 1 : 0)) { toast(t('vb.teamNoFit', { n: team.members.filter((m) => m.role === 'STARTER').length, size: f.teamSize }), 'error'); return; }
+    if (!f.liberoEnabled) list = list.filter((m) => m.role !== 'LIBERO'); setSide(side, list); setNames((x) => ({ ...x, [side]: team.name })); setSaved((x) => ({ ...x, [side]: team.id })); setSaveTeam((x) => ({ ...x, [side]: false }));
+  };
   const submit = () => {
-    const r = buildVolleyballCreate(f, ms, { myPlayerId: playerId ?? undefined, fun, locale: i18n.language === 'hi' ? 'hi' : 'en', scorerMode, scorerUserId: scorer?.userId ?? undefined, scoringMode, visibility, inSession: !!sessionId });
+    const r = buildVolleyballCreate(f, ms, { myPlayerId: playerId ?? undefined, fun, locale: i18n.language === 'hi' ? 'hi' : 'en', scorerMode, scorerUserId: scorer?.userId ?? undefined, scoringMode, visibility, inSession: !!sessionId, teamNames: { side1: names[1].trim() || undefined, side2: names[2].trim() || undefined } });
     if (!r.body) { setErr(t(r.error === 'scorer' ? 'play.errScorer' : r.error === 'duplicate' ? 'vb.errDuplicate' : 'vb.errPlayers')); return; } setErr(null);
-    create.mutate(r.body as never, { onSuccess: (m) => { const links = (m.slots ?? []).filter((s) => s.inviteUrl); if (links.length) setMade(m); else { toast(t('play.created'), 'success'); router.replace(`/match/${m.id}` as never); } }, onError: (e) => toast(errorMessage(errorCode(e), t), 'error') });
+    const toSave = ([1, 2] as const).filter((sd) => saveTeam[sd] && !saved[sd] && names[sd].trim().length >= 2);
+    create.mutate(r.body as never, { onSuccess: (m) => { for (const sd of toSave) { const mine = ms.filter((x) => x.sideNo === sd); const all: Member[] = sd === 1 && playerId ? [{ sideNo: 1, role: 'STARTER', label: me.data?.name ?? '', playerId }, ...mine] : mine; mkTeam.mutate(membersToTeamBody(names[sd], 'VOLLEYBALL', all), { onError: () => toast(t('vb.teamSaveFailed'), 'error') }); } const links = (m.slots ?? []).filter((s) => s.inviteUrl); if (links.length) setMade(m); else { toast(t('play.created'), 'success'); router.replace(`/match/${m.id}` as never); } }, onError: (e) => toast(errorMessage(errorCode(e), t), 'error') });
   };
   if (made) {
     const links = (made.slots ?? []).filter((s) => s.inviteUrl);
@@ -45,34 +54,20 @@ export function VolleyballSetup({ header, sessionId, sport }: { header: ReactNod
       </Screen>
     );
   }
-  const sideCard = (side: 1 | 2) => {
-    const starters = onSide(ms, side, 'STARTER'); const need = startersNeeded(f, ms, side); const bench = onSide(ms, side, 'BENCH'); const lib = onSide(ms, side, 'LIBERO')[0];
-    const row = (m: Member) => <Card key={`${m.role}-${m.label}-${m.playerId ?? m.guestName ?? m.invitePhone}`} onPress={() => remove(m)} accessibilityLabel={`${m.label} ${t('vb.remove')}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Icon name="badge" color={colors.success} /><Text weight={700} style={{ flex: 1 }}>{m.label}{m.guestName ? ` · ${t('vb.guest')}` : ''}</Text><Text variant="sm" weight={700} color={colors.primary}>{t('vb.remove')}</Text></Card>;
-    const addRow = (role: Role, label: string, id: string) => (
-      <View key={id} style={{ flexDirection: 'row', gap: 8 }}>
-        <Button flex compact variant="secondary" title={label} onPress={() => setTarget({ side, role })} testID={`add-${id}`} />
-        <Button compact variant="secondary" title={t('vb.addGuest')} onPress={() => { setGuest(''); setGuestFor({ side, role }); }} testID={`guest-${id}`} />
-      </View>);
-    return (
-      <Group title={side === 1 ? t('vb.yourTeam') : t('vb.opponents')}>
-        {side === 1 ? <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Icon name="user" color={colors.primary} /><Text weight={700}>{me.data?.name ?? t('play.you')}</Text><Text variant="sm" color={colors.muted}>({t('play.you')})</Text></Card> : null}
-        {starters.map(row)}
-        {need > 0 ? addRow('STARTER', t('vb.addStarter', { n: need }), `starter-${side}`) : null}
-        {bench.map(row)}
-        {bench.length < MAX_BENCH && need === 0 ? addRow('BENCH', t('vb.addBench', { n: bench.length, max: MAX_BENCH }), `bench-${side}`) : null}
-        {f.liberoEnabled ? (lib ? row(lib) : need === 0 ? addRow('LIBERO', t('vb.addLibero'), `libero-${side}`) : null) : null}
-      </Group>);
-  };
+  const sideCard = (side: 1 | 2) => (
+    <Group title={side === 1 ? t('vb.yourTeam') : t('vb.opponents')}>
+      <Button compact variant="secondary" title={saved[side] ? t('vb.changeTeam') : t('vb.pickTeam')} onPress={() => setTeamFor(side)} testID={`pick-team-${side}`} />
+      <Field label={t('vb.teamName')} value={names[side]} onChangeText={(v) => { setNames((x) => ({ ...x, [side]: v })); }} maxLength={40} testID={`team-name-${side}`} />
+      <RosterEditor side={side} ms={ms} onChange={(n) => { setSide(side, n); setSaved((x) => ({ ...x, [side]: undefined })); }} need={startersNeeded(f, ms, side)} libero={f.liberoEnabled} sportCode={sport} exclude={playerId ? [playerId] : []} needsAccount={!!sessionId}
+        lead={side === 1 ? <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Icon name="user" color={colors.primary} /><Text weight={700}>{me.data?.name ?? t('play.you')}</Text><Text variant="sm" color={colors.muted}>({t('play.you')})</Text></Card> : undefined} />
+      {!saved[side] ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}><Text style={{ flex: 1 }}>{t('vb.saveThisTeam')}</Text><Toggle value={saveTeam[side]} onChange={(v) => setSaveTeam((x) => ({ ...x, [side]: v }))} label={t('vb.saveThisTeam')} /></View> : <Text variant="xs" color={colors.muted}>{t('vb.usingSaved')}</Text>}
+    </Group>);
   return (
     <Screen footer={<Button flex title={t('play.create')} loading={create.isPending} onPress={submit} testID="create-match" />}>
       <PlayHeader title={t('play.setupTitle')} />
       {header}
-      <Group title={t('vb.variant')}>
-        <SegmentedControl<Variant> value={f.variant} onChange={(v) => setF(switchVariant(f, v))} options={[{ value: 'INDOOR', label: t('vb.INDOOR') }, { value: 'BEACH', label: t('vb.BEACH') }]} />
-        <Text variant="xs" color={colors.muted}>{t('vb.variantHint')}</Text>
-      </Group>
       <Group title={t('vb.teamSize')}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} testID="team-size">{TEAM_SIZES.map((n) => <Chip key={n} label={t('vb.aSide', { n })} active={f.teamSize === n} onPress={() => { set({ teamSize: n }); setMs([]); }} />)}</View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} testID="team-size">{TEAM_SIZES.map((n) => <Chip key={n} label={t('vb.aSide', { n })} active={f.teamSize === n} onPress={() => { set({ teamSize: n }); setMs([]); setSaved({}); }} />)}</View>
         <Text variant="xs" color={colors.muted}>{t('vb.teamSizeHint', { subs: subLimit(f.teamSize) })}</Text>
       </Group>
       {canRotate(f.teamSize) ? (
@@ -105,14 +100,8 @@ export function VolleyballSetup({ header, sessionId, sport }: { header: ReactNod
         <Text variant="xs" color={colors.muted}>{t(scoringMode === 'QUICK' ? 'vb.modeQuickHint' : 'vb.modeDetailedHint')}</Text>
       </Group>
       {err ? <Text variant="sm" color={colors.danger} accessibilityRole="alert">{err}</Text> : null}
-      <PlayerPicker visible={!!target} onClose={() => setTarget(null)} sideNo={target?.side ?? 2} sportCode={sport} exclude={[...exclude, ...(playerId ? [playerId] : [])]}
-        onPick={(p) => { if (sessionId && !p.userId) { toast(t('play.needsAccount'), 'error'); return; } if (target) add({ sideNo: target.side, role: target.role, label: p.label, playerId: p.playerId, userId: p.userId, invitePhone: p.invitePhone, inviteName: p.inviteName }); }} />
-      <PlayerPicker visible={pickScorer} onClose={() => setPickScorer(false)} sideNo={1} sportCode={sport} exclude={exclude} scorer onPick={(p) => { if (!p.userId) toast(t('play.scorerNeedsAccount'), 'error'); else setScorer(p); }} />
-      <BottomSheet visible={!!guestFor} onClose={() => setGuestFor(null)} title={t('vb.addGuest')} closeLabel={t('common.close')}>
-        <Field label={t('vb.guestName')} value={guest} onChangeText={setGuest} maxLength={40} testID="guest-name" />
-        <Text variant="sm" color={colors.muted}>{t('vb.guestHint')}</Text>
-        <Button title={t('vb.addGuest')} disabled={guest.trim().length < 2} onPress={() => { if (guestFor) add({ sideNo: guestFor.side, role: guestFor.role, label: guest.trim(), guestName: guest.trim() }); setGuestFor(null); }} testID="guest-add" />
-      </BottomSheet>
+      <PlayerPicker visible={pickScorer} onClose={() => setPickScorer(false)} sideNo={1} sportCode={sport} exclude={[]} scorer onPick={(p) => { if (!p.userId) toast(t('play.scorerNeedsAccount'), 'error'); else setScorer(p); }} />
+      <TeamPicker visible={teamFor !== null} onClose={() => setTeamFor(null)} onPick={(x) => { if (teamFor) pickTeam(teamFor, x); }} />
     </Screen>
   );
 }

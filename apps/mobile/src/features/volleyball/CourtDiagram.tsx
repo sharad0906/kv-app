@@ -6,7 +6,7 @@ import { BACK_ROW, FRONT_ROW, type Lineup } from './lineup';
 import { sportColor } from '../../lib/sport';
 
 /** Half court seen from behind the baseline: net on top, front row 4-3-2, back row 5-6-1. Position 1 serves. */
-export function CourtDiagram({ lineup, names, selected, onPick }: { lineup: Lineup; names: Record<string, string>; selected?: number | null; onPick?: (pos: number) => void }) {
+export function CourtDiagram({ lineup, names, selected, onPick }: { lineup: Lineup; names: Record<number, string>; selected?: number | null; onPick?: (pos: number) => void }) {
   const { t } = useTranslation(); const accent = sportColor('VOLLEYBALL');
   const cell = (p: number) => {
     const who = lineup[p] ? names[lineup[p]!] ?? '?' : null; const on = selected === p;

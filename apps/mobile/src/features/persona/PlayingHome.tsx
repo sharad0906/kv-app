@@ -27,6 +27,7 @@ export function PlayingHome({ me, playerId, sport, sports, onSport, mySp }: { me
   return (
     <View style={{ gap: 14 }} testID="playing-view">
       <SportChips codes={sports} active={sport} onPick={onSport} mine={mySp} />
+      {sport === 'VOLLEYBALL' ? <Button variant="secondary" compact title={t('vb.myTeams')} onPress={() => router.push('/teams' as never)} testID="my-teams" /> : null}
       <NeedsActionCard count={(confirm.length ? 1 : 0) + (contact.data?.length ? 1 : 0)}>
         <ConfirmResultCard items={confirm} />
         {confirm.length && contact.data?.length ? <ActionDivider /> : null}

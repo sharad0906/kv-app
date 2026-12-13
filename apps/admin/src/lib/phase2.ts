@@ -1,11 +1,11 @@
 import type { Schemas } from '@kv/api-client';
 
-type Cat = Schemas['MatchCategory']; type Status = Schemas['CompetitionStatus'];
-export const CATEGORIES: Cat[] = ['SINGLES', 'DOUBLES', 'MIXED_DOUBLES'];
+type Cat = Schemas['MatchCategory']; type BCat = Exclude<Cat, 'TEAM'>; type Status = Schemas['CompetitionStatus'];
+export const CATEGORIES: BCat[] = ['SINGLES', 'DOUBLES', 'MIXED_DOUBLES'];
 export const catLabel = (c?: string) => ({ SINGLES: 'Singles', DOUBLES: 'Doubles', MIXED_DOUBLES: 'Mixed doubles' } as Record<string, string>)[c ?? ''] ?? c ?? '';
 
 export type CatForm = { on: boolean; fixtureType: Schemas['FixtureType']; format: Schemas['MatchFormat']; pointsPerGame: 11 | 15 | 21; deuce: boolean; maxEntries: string };
-export type CompForm = { sportCode: string; name: string; description: string; venueName: string; startsOn: string; endsOn: string; funCommentary: boolean; cats: Record<Cat, CatForm> };
+export type CompForm = { sportCode: string; name: string; description: string; venueName: string; startsOn: string; endsOn: string; funCommentary: boolean; cats: Record<BCat, CatForm> };
 export const emptyCat = (on = false): CatForm => ({ on, fixtureType: 'KNOCKOUT', format: 'BEST_OF_3', pointsPerGame: 21, deuce: true, maxEntries: '' });
 export const emptyForm = (): CompForm => ({ sportCode: 'BADMINTON', name: '', description: '', venueName: '', startsOn: '', endsOn: '', funCommentary: false, cats: { SINGLES: emptyCat(true), DOUBLES: emptyCat(), MIXED_DOUBLES: emptyCat() } });
 

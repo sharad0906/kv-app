@@ -91,7 +91,7 @@ export function buildCreate(f: { sportCode: string; category: Category; format: 
   if (f.scorerMode === 'USER' && !f.scorer?.userId) return { error: 'scorer' };
   return { body: ({
     sportCode: f.sportCode as never, category: f.category, format: f.format, pointsPerGame: f.pointsPerGame, deuce: f.deuce, funCommentary: f.fun, locale: f.locale, myPlayerId: f.myPlayerId,
-    players: f.picks.map((p) => ({ sideNo: p.sideNo, ...(f.inSession && p.userId ? { userId: p.userId } : p.playerId ? { playerId: p.playerId } : { invitePhone: p.invitePhone, inviteName: p.inviteName }) })),
+    players: f.picks.map((p) => ({ sideNo: p.sideNo, ...(f.inSession && p.userId ? { userId: p.userId } : p.playerId ? { playerId: p.playerId } : { invitePhone: p.invitePhone, inviteName: p.inviteName }) }) as never),
     scorerMode: f.scorerMode, scoringMode: f.scoringMode ?? defaultScoringMode(f.scorerMode), ...(f.visibility ? { visibility: f.visibility } : {}), ...(f.scorerMode === 'USER' ? { scorerUserId: f.scorer!.userId! } : {}),
   }) };
 }

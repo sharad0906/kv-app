@@ -7982,6 +7982,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/matches/{id}/lineup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the starting lineup of a set for one side (volleyball ROTATION, 6-a-side). Organiser, scorer or admin; SCHEDULED or LIVE. Replaces that set+side. Set 1 uses STARTER entries; the libero is never part of the six (CC-31) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        setNo: number;
+                        /** @enum {integer} */
+                        side: 1 | 2;
+                        /** @description exactly 6, positions 1-6 each once, each slotNo once */
+                        positions: {
+                            position: number;
+                            slotNo: number;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Match"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/competitions/{id}/follow": {
         parameters: {
             query?: never;
@@ -8395,6 +8448,8 @@ export interface components {
             color: string;
             sortOrder?: number;
             enabled?: boolean;
+            /** @description matches/sessions/tournaments can be created for this sport; true for BADMINTON and VOLLEYBALL (CC-31) */
+            scoringEnabled?: boolean;
             venueTypes?: {
                 code?: string;
                 label?: string;
@@ -9322,8 +9377,11 @@ export interface components {
         Locale: "en" | "hi";
         /** @enum {string} */
         MatchKind: "FRIENDLY" | "TOURNAMENT";
-        /** @enum {string} */
-        MatchCategory: "SINGLES" | "DOUBLES" | "MIXED_DOUBLES";
+        /**
+         * @description TEAM = volleyball (CC-31)
+         * @enum {string}
+         */
+        MatchCategory: "SINGLES" | "DOUBLES" | "MIXED_DOUBLES" | "TEAM";
         /** @enum {string} */
         MatchStatus: "SCHEDULED" | "LIVE" | "SUBMITTED" | "CONFIRMED" | "DISPUTED" | "VOIDED";
         /** @enum {string} */
@@ -9354,8 +9412,15 @@ export interface components {
         MatchSlot: {
             /** @enum {integer} */
             sideNo: 1 | 2;
-            /** @enum {integer} */
-            slotNo: 1 | 2;
+            /** @description roster position on the side; 1-2 in badminton, up to 14 in volleyball (CC-31) */
+            slotNo: number;
+            /**
+             * @description volleyball only (CC-31)
+             * @enum {string}
+             */
+            role?: "STARTER" | "BENCH" | "LIBERO";
+            /** @description volleyball only: name-only guest, never rated (CC-31) */
+            isGuest?: boolean;
             /**
              * Format: uuid
              * @description null until an invitee joins
@@ -9412,8 +9477,11 @@ export interface components {
             category: components["schemas"]["MatchCategory"];
             status: components["schemas"]["MatchStatus"];
             format: components["schemas"]["MatchFormat"];
-            /** @enum {integer} */
-            pointsPerGame: 11 | 15 | 21;
+            /**
+             * @description 25 = volleyball indoor (CC-32)
+             * @enum {integer}
+             */
+            pointsPerGame: 11 | 15 | 21 | 25;
             deuce: boolean;
             /** @description the toggle as set */
             funCommentary: boolean;
@@ -9497,6 +9565,49 @@ export interface components {
             };
             /** Format: date-time */
             createdAt?: string;
+            volleyball?: components["schemas"]["VolleyballMatch"];
+        };
+        VolleyballSettings: {
+            /** @enum {string} */
+            variant?: "INDOOR" | "BEACH";
+            /** @description players per side, all on court (D-162) */
+            teamSize?: number;
+            /**
+             * @description ROTATION only with teamSize 6; default ROTATION for 6, else FIXED
+             * @enum {string}
+             */
+            mode?: "ROTATION" | "FIXED";
+            /**
+             * @description best of 1/3/5; default 2
+             * @enum {integer}
+             */
+            setsToWin?: 1 | 2 | 3;
+            /**
+             * @description default 25 indoor, 21 beach
+             * @enum {integer}
+             */
+            pointsPerSet?: 15 | 21 | 25;
+            /** @description default 15 (= pointsPerSet when setsToWin is 1) */
+            decidingSetPoints?: number;
+            /** @description needs ROTATION; default false */
+            liberoEnabled?: boolean;
+        };
+        /** @description Present on volleyball matches only (CC-31) */
+        VolleyballMatch: components["schemas"]["VolleyballSettings"] & {
+            teamNames?: {
+                side1?: string | null;
+                side2?: string | null;
+            };
+            /** @description starting lineup per set and side (ROTATION mode); positions 1-6, slotNo identifies the roster entry */
+            lineups?: {
+                setNo?: number;
+                /** @enum {integer} */
+                side?: 1 | 2;
+                positions?: {
+                    position?: number;
+                    slotNo?: number;
+                }[];
+            }[];
         };
         MatchPage: components["schemas"]["PageMeta"] & {
             items?: components["schemas"]["Match"][];
@@ -9514,6 +9625,16 @@ export interface components {
              */
             userId?: string;
             inviteName?: string;
+            /**
+             * @description volleyball only (CC-31)
+             * @default STARTER
+             * @enum {string}
+             */
+            role: "STARTER" | "BENCH" | "LIBERO";
+            /** @description volleyball only: a guest with no account, never rated; allowed in friendlies and sessions (CC-31) */
+            guestName?: string;
+            /** @description invites only: the slot to fill */
+            slotNo?: number;
         };
         MatchCreate: {
             sportCode: components["schemas"]["SportCode"];
@@ -9555,6 +9676,16 @@ export interface components {
             court?: string;
             /** Format: date-time */
             scheduledAt?: string;
+            /** @description required when sportCode is VOLLEYBALL (variant, teamSize); category is then TEAM and is ignored on input. Each side needs exactly teamSize STARTER entries, up to 4 BENCH and at most 1 LIBERO. The organiser takes mySideNo (default 1) as STARTER or BENCH (myRole) (CC-31) */
+            volleyball?: components["schemas"]["VolleyballSettings"];
+            teamNames?: {
+                side1?: string;
+                side2?: string;
+            };
+            /** @enum {integer} */
+            mySideNo?: 1 | 2;
+            /** @enum {string} */
+            myRole?: "STARTER" | "BENCH";
         };
         MatchPatch: {
             format?: components["schemas"]["MatchFormat"];
@@ -9580,6 +9711,12 @@ export interface components {
             court?: string | null;
             /** Format: date-time */
             scheduledAt?: string | null;
+            /** @description volleyball matches, while SCHEDULED (teamSize cannot change) (CC-31) */
+            volleyball?: components["schemas"]["VolleyballSettings"];
+            teamNames?: {
+                side1?: string;
+                side2?: string;
+            };
         };
         MatchInviteCreate: components["schemas"]["MatchSlotInput"] & Record<string, never>;
         MatchInviteAccept: {
