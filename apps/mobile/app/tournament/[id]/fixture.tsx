@@ -60,15 +60,15 @@ function Bracket({ rounds }: { rounds: NonNullable<Schemas['Fixture']['rounds']>
 
 /** Standings: badminton P/W/GD/PD; volleyball Pts/W/L/Sets/Points (D-171), one block per pool. */
 function RrTable({ name, rows, vb }: { name?: string; rows: TeamRow[]; vb: boolean }) {
-  const { t } = useTranslation(); const heads = vb ? ['colPts', 'colW', 'colL', 'colSets', 'colPoints'].map((k) => t(`tour.${k}`)) : ['P', 'W', 'GD', 'PD']; const cws = vb ? [32, 24, 24, 42, 70] : [34, 34, 34, 34]; const rw = vb ? 34 : 44;
+  const { t } = useTranslation(); const heads = vb ? ['colPts', 'colW', 'colL', 'colSets', 'colPoints'].map((k) => t(`tour.${k}`)) : ['P', 'W', 'GD', 'PD']; const cws = vb ? [28, 20, 20, 34, 58] : [34, 34, 34, 34]; const rw = vb ? 22 : 44;
   return (
     <Card style={{ gap: 6 }} testID="rr-table">
       {name ? <Text weight={800}>{/^pool/i.test(name) ? name : t('tour.pool', { name })}</Text> : null}
-      <View style={{ flexDirection: 'row' }}><Text variant="xs" weight={700} color={colors.muted} style={{ width: rw + 6 }}>#</Text><Text variant="xs" weight={700} color={colors.muted} style={{ flex: 1 }}>{t(vb ? 'tour.teamOnly' : 'tour.team')}</Text>
+      <View style={{ flexDirection: 'row' }}><Text variant="xs" weight={700} color={colors.muted} style={{ width: rw + (vb ? 4 : 6) }}>#</Text><Text variant="xs" weight={700} color={colors.muted} style={{ flex: 1 }}>{t(vb ? 'tour.teamOnly' : 'tour.team')}</Text>
         {heads.map((h, i) => <Text key={h} variant="xs" weight={700} color={colors.muted} style={{ width: cws[i], textAlign: 'right' }} numberOfLines={1}>{h}</Text>)}</View>
       {rows.map((r) => (
-        <View key={r.entryId} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, borderTopWidth: 1, borderTopColor: colors.hairline }} testID="rr-row"><View style={{ width: rw }}><RankBadge rank={r.rank ?? 0} /></View><Text style={{ flex: 1 }} numberOfLines={1}>{r.label}</Text>
-          {(vb ? vbCells(r) : [r.played, r.wins, r.gameDiff, r.pointDiff]).map((v, i) => <Text key={i} variant="sm" style={{ width: cws[i], textAlign: 'right' }}>{v}</Text>)}</View>))}
+        <View key={r.entryId} style={{ flexDirection: 'row', alignItems: 'center', gap: vb ? 4 : 6, minHeight: 44, borderTopWidth: 1, borderTopColor: colors.hairline }} testID="rr-row"><View style={{ width: rw }}>{vb ? <Text weight={800} color={colors.muted}>{r.rank ?? ''}</Text> : <RankBadge rank={r.rank ?? 0} />}</View><Text style={{ flex: 1 }} numberOfLines={vb ? 2 : 1}>{r.label}</Text>
+          {(vb ? vbCells(r) : [r.played, r.wins, r.gameDiff, r.pointDiff]).map((v, i) => <Text key={i} variant="sm" style={{ width: cws[i], textAlign: 'right', ...(vb ? { fontSize: 13 } : {}) }}>{v}</Text>)}</View>))}
     </Card>
   );
 }
