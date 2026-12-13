@@ -6,14 +6,14 @@ import { BACK_ROW, FRONT_ROW, type Lineup } from './lineup';
 import { sportColor } from '../../lib/sport';
 
 /** Half court seen from behind the baseline: net on top, front row 4-3-2, back row 5-6-1. Position 1 serves. */
-export function CourtDiagram({ lineup, names, selected, onPick }: { lineup: Lineup; names: Record<number, string>; selected?: number | null; onPick?: (pos: number) => void }) {
+export function CourtDiagram({ lineup, names, selected, onPick, tags, compact }: { lineup: Lineup; names: Record<number, string>; selected?: number | null; onPick?: (pos: number) => void; tags?: Record<number, string>; compact?: boolean }) {
   const { t } = useTranslation(); const accent = sportColor('VOLLEYBALL');
   const cell = (p: number) => {
     const who = lineup[p] ? names[lineup[p]!] ?? '?' : null; const on = selected === p;
     return (
       <Pressable key={p} onPress={() => onPick?.(p)} accessibilityRole="button" accessibilityLabel={t('vb.positionLabel', { n: p, name: who ?? t('vb.empty') })} accessibilityState={{ selected: on }} testID={`pos-${p}`}
-        style={{ flex: 1, minHeight: 84, borderRadius: 12, borderWidth: on ? 2 : 1, borderColor: on ? accent : colors.border, backgroundColor: who ? colors.primarySoft : colors.card, alignItems: 'center', justifyContent: 'center', padding: 6, gap: 2 }}>
-        <Text variant="label" weight={800} color={accent}>{p}{p === 1 ? ` · ${t('vb.serves')}` : ''}</Text>
+        style={{ flex: 1, minHeight: compact ? 56 : 84, borderRadius: 12, borderWidth: on ? 2 : 1, borderColor: on ? accent : colors.border, backgroundColor: who ? colors.primarySoft : colors.card, alignItems: 'center', justifyContent: 'center', padding: 6, gap: 2 }}>
+        <Text variant="label" weight={800} color={accent}>{p}{p === 1 ? ` · ${t('vb.serves')}` : ''}{tags?.[p] ? ` · ${tags[p]}` : ''}</Text>
         <Text weight={700} numberOfLines={2} style={{ textAlign: 'center' }} color={who ? colors.ink : colors.muted}>{who ?? '+'}</Text>
       </Pressable>);
   };

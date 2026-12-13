@@ -12,13 +12,16 @@ import { BottomSheet, Button, Card, Chip, ErrorState, Field, SegmentedControl, S
 import { Screen } from '../../../src/components/Screen';
 import { PlayHeader } from '../../../src/features/play/Header';
 import { CourtGrid, MomentBanner, ScoreHeader } from '../../../src/features/play/PlayParts';
-import { canScoreMatch, scoringModeOf, waitingFor, bareBody, momentBanner, rallyBody, RESULTS, SHOTS, sideName, type RallyResult } from '../../../src/features/play/util';
+import { canScoreMatch, scoringModeOf, waitingFor, bareBody, momentBanner, rallyBody, RESULTS, SHOTS, sideName, sideNameM, type RallyResult } from '../../../src/features/play/util';
 import { useMatch, useMatchAction, useMatchLive } from '../../../src/api/matches';
 import { PlayerPicker } from '../../../src/features/play/PlayParts';
 import { eligibleScorers } from '../../../src/features/play/util';
 import { usePlaySession, useScorerActions } from '../../../src/api/playSessions';
 import { useMe } from '../../../src/api/hooks';
 import { errorCode } from '../../../src/lib/api';
+import { VbDetailed } from '../../../src/features/volleyball/VbDetailed';
+import { VbPanel } from '../../../src/features/volleyball/VbPanel';
+import { vbOf, vbSlots } from '../../../src/features/volleyball/scoring';
 
 /** Scorer pad: score header, last hitter then result (2 taps), optional shot + 3x3 landing zone, multi-undo, submit */
 export default function ScorerPad() {
@@ -27,7 +30,7 @@ export default function ScorerPad() {
   const meId = useMe().data?.id; const sc = useScorerActions(id); const [handOpen, setHandOpen] = useState(false); const [detailedLocal, setDetailedLocal] = useState(false); const patchMode = useMutation({ mutationFn: async () => unwrap(await api.PATCH('/matches/{id}', { params: { path: { id } }, body: { scoringMode: 'DETAILED' } })) });
   const [hitter, setHitter] = useState<string | undefined>(); const [shot, setShot] = useState<Schemas['ShotType'] | undefined>(); const [zone, setZone] = useState<{ row: Schemas['ZoneRow']; col: Schemas['ZoneCol'] } | null>(null); const [landing, setLanding] = useState<Schemas['Landing'] | null>(null); const clearPick = () => { setShot(undefined); setZone(null); setLanding(null); }; const [detail, setDetail] = useState<string | null>(null); const [submitOpen, setSubmitOpen] = useState(false);
   const m = mq.data; const live = lq.data; const sess = usePlaySession(m?.sessionId ?? undefined); const quickMode = scoringModeOf(m) === 'QUICK' && !detailedLocal; const err = (e: unknown) => toast(errorMessage(errorCode(e), t), 'error');
-  const players = (m?.slots ?? []).filter((s) => s.playerId);
+  const players = (m?.slots ?? []).filter((s) => s.playerId); const isVb = m?.sportCode === 'VOLLEYBALL'; const vb = vbOf(live); const vbs = vbSlots(m?.slots); const names: [string, string] = [sideNameM(m, 1), sideNameM(m, 2)];
   const busy = act.rally.isPending || act.undo.isPending;
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const stop = () => { if (timer.current) { clearInterval(timer.current); timer.current = null; } };
@@ -37,7 +40,7 @@ export default function ScorerPad() {
   if (mq.isError || !m) return <Screen><PlayHeader title={t('play.padTitle')} /><ErrorState message={errorMessage(errorCode(mq.error), t)} retryLabel={t('common.retry')} onRetry={() => { void mq.refetch(); }} /></Screen>;
   if (m.status === 'SCHEDULED') return (
     <Screen><PlayHeader title={t('play.padTitle')} />
-      <ScoreHeader slots={m.slots} score={{ side1: 0, side2: 0 }} />
+      <ScoreHeader slots={m.slots} score={{ side1: 0, side2: 0 }} vb={isVb} names={isVb ? names : undefined} />
       <Button title={t('play.start')} disabled={!m.ready} loading={act.start.isPending} onPress={() => act.start.mutate(undefined, { onError: err })} testID="start-match" />
       {!m.ready ? <Text variant="sm" color={colors.muted} testID="waiting-for">{waitingFor(m).length ? t('play.waitingFor', { names: waitingFor(m).join(', ') }) : t('play.waiting')}</Text> : null}
     </Screen>);
@@ -67,26 +70,29 @@ export default function ScorerPad() {
       {over ? <Button flex title={t('play.submit')} onPress={() => setSubmitOpen(true)} testID="open-submit" /> : null}
     </>}>
       <PlayHeader title={t('play.padTitle')} right={<Text variant="xs" color={colors.muted}>{t('play.pointsRecorded', { n: live?.rallyCount ?? 0 })}</Text>} />
-      <ScoreHeader slots={m.slots} score={live?.score} gamesWon={live?.gamesWon} games={live?.games} serving={live?.serving} gameNo={live?.gameNo} testID="score-header" />
+      <ScoreHeader slots={m.slots} score={live?.score} gamesWon={live?.gamesWon} games={live?.games} serving={live?.serving} gameNo={live?.gameNo} testID="score-header" vb={isVb} names={isVb ? names : undefined} />
+      {isVb && !over ? <VbPanel slots={vbs} vb={vb} teamNames={names} teamSize={(m.volleyball?.teamSize as number | undefined) ?? 6} liberoEnabled={!!m.volleyball?.liberoEnabled} detailed={!quickMode} act={act} onError={err} /> : null}
       <MomentBanner kind={banner} />
       {m.pendingScorer ? <Text variant="sm" weight={700} color={colors.accent} testID="handover-pending">{t('ps.pendingScorer', { name: m.pendingScorer.displayName ?? '' })}</Text> : null}
       {m.status === 'LIVE' && (m.me?.canNominateScorer ?? true) ? <Button compact variant="secondary" title={t('ps.handover')} onPress={() => setHandOpen(true)} testID="handover" /> : null}
       {live?.changeEnds ? <View accessibilityRole="alert" style={{ backgroundColor: colors.primarySoft, borderRadius: 12, padding: 10, alignItems: 'center' }}><Text weight={700} color={colors.primary}>{live.changeEnds === 'MID_DECIDER' ? t('play.changeMid') : t('play.changeEnds')}</Text></View> : null}
-      {over ? <Card style={{ gap: 6 }}><Text weight={800}>{t('play.matchOver')}</Text><Text variant="sm" color={colors.muted}>{sideName(m.slots, (live?.winnerSide as 1 | 2) ?? 1)}</Text></Card> : (
+      {over ? <Card style={{ gap: 6 }}><Text weight={800}>{t('play.matchOver')}</Text><Text variant="sm" color={colors.muted}>{sideNameM(m, (live?.winnerSide as 1 | 2) ?? 1)}</Text></Card> : (
         <>
           {quick ? (
             <View style={{ gap: 12 }} testID="quick-pad">
               {([1, 2] as const).map((side) => (
-                <Pressable key={side} onPress={() => quick1(side)} disabled={busy} accessibilityRole="button" accessibilityLabel={t('play.pointFor', { name: sideName(m.slots, side) })} testID={`quick-${side}`}
+                <Pressable key={side} onPress={() => quick1(side)} disabled={busy} accessibilityRole="button" accessibilityLabel={t('play.pointFor', { name: sideNameM(m, side) })} testID={`quick-${side}`}
                   style={{ minHeight: 120, borderRadius: 20, backgroundColor: side === 1 ? colors.primary : colors.accent, alignItems: 'center', justifyContent: 'center', padding: 12, opacity: busy ? 0.6 : 1 }}>
-                  <Text size={22} weight={800} color="#fff" style={{ textAlign: 'center' }}>{t('play.pointFor', { name: sideName(m.slots, side) })}</Text>
+                  <Text size={22} weight={800} color="#fff" style={{ textAlign: 'center' }}>{t('play.pointFor', { name: sideNameM(m, side) })}</Text>
                 </Pressable>))}
               <Button variant="secondary" compact title={t('play.switchDetailed')} onPress={switchDetailed} testID="switch-detailed" />
             </View>
+          ) : isVb ? (
+            <VbDetailed slots={vbs} vb={vb} teamNames={names} busy={busy || act.touch.isPending} onTouch={(type, slotNo) => act.touch.mutate({ type, slotNo }, { onError: err })} onRally={(body, done) => act.rally.mutate(body, { onSuccess: done, onError: err })} />
           ) : (<>
           <Text variant="xs" weight={700} color={colors.muted}>{t('play.quick')}</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            {([1, 2] as const).map((s) => <Button key={s} flex compact variant="secondary" disabled={busy} title={t('play.pointFor', { name: sideName(m.slots, s) })} onPress={() => quick1(s)} testID={`quick-${s}`} />)}
+            {([1, 2] as const).map((s) => <Button key={s} flex compact variant="secondary" disabled={busy} title={t('play.pointFor', { name: sideNameM(m, s) })} onPress={() => quick1(s)} testID={`quick-${s}`} />)}
           </View>
           <Text weight={800}>{t('play.shot')}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} testID="shots">{SHOTS.map((x) => <Chip key={x} label={t(`play.${x}`)} active={shot === x} onPress={() => setShot(shot === x ? undefined : x)} />)}</View>
