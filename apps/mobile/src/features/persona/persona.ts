@@ -13,6 +13,10 @@ export function enrolledCodes(me: MeLike, playerId?: string | null): string[] {
   const ps = (me?.players ?? []).filter((p) => !playerId || p.id === playerId);
   return [...new Set(ps.flatMap((p) => (p.enrolledSports ?? []).map((e) => e.sportCode)))].filter(Boolean) as string[];
 }
+/** D-173: the person's own sports in default order: enrolled, then played, then chosen at onboarding. */
+export const mySports = (me: (MeLike & { sportCodes?: string[] | null }) | null | undefined): string[] => [...new Set([...enrolledCodes(me), ...playedCodes(me), ...((me?.sportCodes ?? []) as string[])])];
+/** Own sports first (in D-173 order), the rest keep their order. */
+export const ownFirst = (codes: string[], mine: string[]): string[] => [...mine.filter((c) => codes.includes(c)), ...codes.filter((c) => !mine.includes(c))];
 /** Sport codes the person plays matches in. */
 export const playedCodes = (me: MeLike): string[] => [...new Set((me?.playedSports ?? []).map((s) => s.sportCode))];
 

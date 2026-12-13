@@ -9,7 +9,7 @@ import { usePlayers } from '../../src/api/family';
 import { useActivePlayer } from '../../src/store/player';
 import { AccountCard, Settings } from '../../src/features/settings/Settings';
 import { useLogout, useMe } from '../../src/api/hooks';
-import { personasOf, playedCodes } from '../../src/features/persona/persona';
+import { mySports, ownFirst, personasOf, playedCodes } from '../../src/features/persona/persona';
 
 /** Profile tab = S07 for the active player; settings (S20) arrive with FE-40 */
 export default function Profile() {
@@ -19,7 +19,7 @@ export default function Profile() {
     <Screen onRefresh={() => { void players.refetch(); }} refreshing={players.isRefetching}>
       <Text variant="h1">{t('nav.profile')}</Text>
       <PlayerSwitcher />
-      {players.isLoading ? <Skeleton height={120} round={16} /> : p ? <PlayerProfile key={p.id} player={p} own={p.isSelf !== false ? { ...personasOf(me.data), played: playedCodes(me.data) } : undefined} /> : null}
+      {players.isLoading ? <Skeleton height={120} round={16} /> : p ? <PlayerProfile key={p.id} player={p} own={p.isSelf !== false ? { ...personasOf(me.data), played: ownFirst(playedCodes(me.data), mySports(me.data)), mine: mySports(me.data) } : undefined} /> : null}
       <AccountCard />
       <Settings />
       <View style={{ gap: 10 }}>

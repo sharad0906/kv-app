@@ -16,7 +16,7 @@ import { dayLabel } from '../dashboard/util';
 import { sportLabel, sportText } from '../../lib/sport';
 
 /** S07 Player profile & skills (US-PLAYER-01). D-83: sport tabs come from enrolledSports (CC-14), never self-added; coach view shows the player's sports. */
-export function PlayerProfile({ player, coach, own, defaultSport }: { player: Pick<Schemas['Player'], 'id' | 'displayName' | 'avatarUrl' | 'sports' | 'city'> & { sports?: { sportCode?: string }[] }; coach?: boolean; own?: { student: boolean; player: boolean; played: string[] }; defaultSport?: string }) {
+export function PlayerProfile({ player, coach, own, defaultSport }: { player: Pick<Schemas['Player'], 'id' | 'displayName' | 'avatarUrl' | 'sports' | 'city'> & { sports?: { sportCode?: string }[] }; coach?: boolean; own?: { student: boolean; player: boolean; played: string[]; mine?: string[] }; defaultSport?: string }) {
   const { t } = useTranslation(); const sports = (player as { enrolledSports?: { sportCode?: string }[] }).enrolledSports ?? player.sports ?? []; const [sport, setSport] = useState<string | undefined>(defaultSport ?? sports[0]?.sportCode);
   useEffect(() => { if (!sport && sports[0]?.sportCode) setSport(sports[0].sportCode); }, [sports, sport]);
   const q = usePlayerSport(player.id, sport); const hist = usePlayerAssessments(player.id, sport, 6); const s = q.data; const rt = ratingTile(s);
@@ -96,7 +96,7 @@ export function PlayerProfile({ player, coach, own, defaultSport }: { player: Pi
       </>) : null}
       {showPlaying && player.id && playSport ? (<>
         {both ? <PartHeader title={t('persona.playing')} icon="swords" tone="peach" testID="playing-head" /> : null}
-        <SportChips codes={own!.played} active={playSport} onPick={setPSport} />
+        <SportChips codes={own!.played} active={playSport} onPick={setPSport} mine={own!.mine} />
         <PlayerSection playerId={player.id} sportCode={playSport} />
       </>) : null}
     </View>

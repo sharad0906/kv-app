@@ -23,7 +23,7 @@ import { scoringNow } from '../../src/features/play/util';
 import { PlayingHome } from '../../src/features/persona/PlayingHome';
 import { ResumeScoringCard, ScorerTaskCard, SportChips, ViewSwitch } from '../../src/features/persona/Views';
 import { useMyEnrolments } from '../../src/api/payments';
-import { nextSlotLabel, scheduleLine, startsOnLabel, UNLOCK_SESSIONS, enrolledCodes, nextMatchAt, personasOf, pickView, playedCodes, settleSport } from '../../src/features/persona/persona';
+import { nextSlotLabel, scheduleLine, startsOnLabel, UNLOCK_SESSIONS, enrolledCodes, mySports, ownFirst, nextMatchAt, personasOf, pickView, playedCodes, settleSport } from '../../src/features/persona/persona';
 import { useHomeView } from '../../src/store/view';
 import { skillGain } from '../../src/features/home/sport';
 import { ratingTile } from '../../src/features/player/assessment';
@@ -35,7 +35,7 @@ import { sportLabel, sportText } from '../../src/lib/sport';
 export default function Home() {
   const { t } = useTranslation(); const me = useMe(); const q = useHome(); const h = q.data; const now = useNow(); const { playerId } = useActivePlayer();
   const player = me.data?.players?.find((p) => p.id === playerId) ?? me.data?.players?.find((p) => p.isSelf) ?? me.data?.players?.[0];
-  const pers = personasOf(me.data); const enrolled = enrolledCodes(me.data, player?.id); const played = playedCodes(me.data); const hv = useHomeView();
+  const pers = personasOf(me.data); const mySp = mySports(me.data); const enrolled = ownFirst(enrolledCodes(me.data, player?.id), mySp); const played = ownFirst(playedCodes(me.data), mySp); const hv = useHomeView();
   useEffect(() => { void hv.hydrate(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const mine = useMyMatches(undefined, pers.student && pers.player); const [tSport, setTSport] = useState<string | undefined>(); const [pSport, setPSport] = useState<string | undefined>();
   const view = pickView(pers, hv.view, h?.nextSession?.session?.startsAt, nextMatchAt((mine.data?.pages ?? []).flatMap((p) => p.items ?? [])));
@@ -63,8 +63,8 @@ export default function Home() {
       <ResumeScoringCard match={scoringNow([...(myLive.data?.pages ?? []).flatMap((p) => p.items ?? []), ...(me.data?.scorerTasks?.next ? [me.data.scorerTasks.next as never] : [])])} />
       <ScorerTaskCard tasks={me.data?.scorerTasks} />
       {pers.student && pers.player ? <ViewSwitch value={view} onChange={hv.set} /> : null}
-      {view === 'PLAYING' ? <PlayingHome me={me.data} playerId={player?.id} sport={playSport} sports={played} onSport={setPSport} /> : (<>
-      <SportChips codes={enrolled} active={own} onPick={setTSport} names={names} />
+      {view === 'PLAYING' ? <PlayingHome me={me.data} playerId={player?.id} sport={playSport} sports={played} onSport={setPSport} mySp={mySp} /> : (<>
+      <SportChips codes={enrolled} active={own} onPick={setTSport} names={names} mine={mySp} />
       {q.isLoading ? <><Skeleton height={130} round={20} /><Skeleton height={96} round={16} /><Skeleton height={150} round={16} /></> : q.isError ? <ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /> : (
         <>
           {(h?.renewalsDue ?? []).map((e) => (

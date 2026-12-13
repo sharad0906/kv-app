@@ -16,9 +16,9 @@ export const ViewSwitch = ({ value, onChange }: { value: HomeView; onChange: (v:
 };
 
 /** Sport chips for one view; shown only when there is a choice. */
-export function SportChips({ codes, active, onPick, names }: { codes: string[]; active?: string; onPick: (c: string) => void; names?: Record<string, string> }) {
+export function SportChips({ codes, active, onPick, names, mine }: { codes: string[]; active?: string; onPick: (c: string) => void; names?: Record<string, string>; mine?: string[] }) {
   const { t } = useTranslation(); if (codes.length < 2) return null;
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} testID="sport-chips">{codes.map((c) => <Chip key={c} icon={sportIcon(c)} label={names?.[c] ?? sportLabel(c, t)} active={c === active} onPress={() => onPick(c)} />)}</View>;
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} testID="sport-chips">{codes.map((c) => <Chip key={c} icon={sportIcon(c)} label={names?.[c] ?? sportLabel(c, t)} active={c === active} tag={mine?.[0] === c ? t('play.yourSport') : undefined} onPress={() => onPick(c)} />)}</View>;
 }
 
 /** Scoring is a task, not a persona: a card when I am scoring or nominated to score. */

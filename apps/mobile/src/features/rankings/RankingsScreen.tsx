@@ -9,7 +9,7 @@ import { Avatar, ChangeChip, LeaderHeader, RankBadge, initials, BottomSheet, But
 import type { Schemas } from '@kv/api-client';
 import { useMe, useSports } from '../../api/hooks';
 import { useLeaderboard } from '../../api/rankings';
-import { PLAYER_BOARD_SPORTS, boardSports, enrolledCodes, playedCodes } from '../persona/persona';
+import { PLAYER_BOARD_SPORTS, boardSports, enrolledCodes, mySports, playedCodes } from '../persona/persona';
 import { AGE_BANDS, changeMark, pinnedMe, podium, type LbType, type Scope, type Sel } from './util';
 import { errorCode } from '../../lib/api';
 
@@ -72,7 +72,7 @@ export function RankingsScreen({ mine }: { mine?: string[] }) {
         {soon ? null : <Text variant="label" color={colors.muted} style={{ textAlign: 'center' }}>{d?.formulaNote ?? t(sel.type === 'PROGRESS' ? 'rank.progressNote' : sel.type === 'PLAYER' ? 'rank.playerNote' : 'rank.formula')}</Text>}
       </ScrollView>
       <BottomSheet visible={pick} onClose={() => setPick(false)} title={t('rank.sport')} closeLabel={t('common.close')}>
-        {(sports.data ?? []).filter((s) => allowed.includes(s.code)).map((s) => <Button key={s.code} variant={s.code === sel.sportCode ? 'primary' : 'secondary'} title={s.name} onPress={() => { set({ sportCode: s.code }); setPick(false); }} />)}
+        {(sports.data ?? []).filter((s) => allowed.includes(s.code)).map((s) => <Button key={s.code} variant={s.code === sel.sportCode ? 'primary' : 'secondary'} title={s.code === allowed[0] && allowed.length > 1 && mySports(me.data).includes(s.code) ? `${s.name} \u00b7 ${t('play.yourSport')}` : s.name} onPress={() => { set({ sportCode: s.code }); setPick(false); }} />)}
       </BottomSheet>
     </SafeAreaView>
   );

@@ -17,7 +17,7 @@ import type { Schemas } from '@kv/api-client';
 import { sportLabel } from '../../lib/sport';
 
 /** Playing view: matches only. Everything here comes from played sports, never from training. */
-export function PlayingHome({ me, playerId, sport, sports, onSport }: { me?: Schemas['Me']; playerId?: string; sport?: string; sports: string[]; onSport: (c: string) => void }) {
+export function PlayingHome({ me, playerId, sport, sports, onSport, mySp }: { me?: Schemas['Me']; playerId?: string; sport?: string; sports: string[]; onSport: (c: string) => void; mySp?: string[] }) {
   const { t } = useTranslation(); const liveNow = useLiveToWatch(8); const submitted = useMyMatches('SUBMITTED'); const mine = useMyMatches(undefined); const contact = useMyContactRequests('PENDING'); const career = useCareer(playerId, sport);
   const board = useLeaderboard({ type: 'PLAYER', sportCode: sport, scope: 'CITY' }, me?.city ? { id: me.city.id, state: me.city.state } : undefined); const rows = (board.data?.pages?.[0]?.items ?? []).slice(0, 3);
   const confirm = awaitingMe((submitted.data?.pages ?? []).flatMap((p) => p.items ?? []));
@@ -26,7 +26,7 @@ export function PlayingHome({ me, playerId, sport, sports, onSport }: { me?: Sch
   const flt = activeMatchGroup(pick, counts); const recent = flt ? sortMatches(recentAll.filter((m) => matchGroup(m.status) === flt), true).slice(0, 3) : [];
   return (
     <View style={{ gap: 14 }} testID="playing-view">
-      <SportChips codes={sports} active={sport} onPick={onSport} />
+      <SportChips codes={sports} active={sport} onPick={onSport} mine={mySp} />
       <NeedsActionCard count={(confirm.length ? 1 : 0) + (contact.data?.length ? 1 : 0)}>
         <ConfirmResultCard items={confirm} />
         {confirm.length && contact.data?.length ? <ActionDivider /> : null}
