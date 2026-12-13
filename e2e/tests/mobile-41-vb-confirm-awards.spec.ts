@@ -26,8 +26,8 @@ test('VB dispute works like badminton, Quick result shows the no-awards hint', a
   const a = await fresh('Jve'); const b = await fresh('Jvf'); const m = await mk1v1(a, b, 'QUICK');
   for (let i = 0; i < 15; i++) await call(a.t, 'POST', `/matches/${m.id}/rallies`, { pointWinnerSide: 1 });
   await call(a.t, 'POST', `/matches/${m.id}/submit`, {});
+  const h = await mobilePage(browser, a.t, `/match/${m.id}`); await expect(h.getByTestId('awards-quick-hint')).toHaveText('Score in Detailed mode to get awards', { timeout: 15000 }); // API sends the hint for SUBMITTED/CONFIRMED only
   const p = await mobilePage(browser, b.t, `/match/${m.id}/confirm`); await expect(p.getByTestId('dispute')).toBeVisible({ timeout: 15000 });
   await p.getByTestId('dispute').click(); await p.getByTestId('dispute-reason').fill('Wrong score'); await p.getByText('Send dispute', { exact: false }).last().click();
   await expect.poll(async () => (await call(a.t, 'GET', `/matches/${m.id}`)).status, { timeout: 10000 }).toBe('DISPUTED');
-  const h = await mobilePage(browser, a.t, `/match/${m.id}`); await expect(h.getByTestId('awards-quick-hint')).toHaveText('Score in Detailed mode to get awards', { timeout: 15000 });
 });
