@@ -1365,7 +1365,6 @@
     "e_PENDING_PARENT": "अभिभावक का इंतज़ार",
     "e_CONFIRMED": "पक्की",
     "e_WITHDRAWN": "वापस लिया",
-    "fx_POOLS_KNOCKOUT": "पूल फिर नॉकआउट",
     "joinTeam": "सेव की हुई टीम से जुड़ें",
     "pickTeam": "अपनी टीम चुनें",
     "teamHint": "टीम के साथ उसकी सेव की हुई सूची जुड़ेगी।",
@@ -1375,7 +1374,10 @@
     "colL": "हार",
     "colSets": "सेट",
     "colPoints": "पॉइंट",
-    "pool": "पूल {{name}}"
+    "pool": "पूल {{name}}",
+    "chooseTeam": "टीम चुनें",
+    "fx_POOLS_KO": "पूल फिर नॉकआउट",
+    "teamOnly": "टीम"
   },
   "sel": {
     "title": "संपर्क अनुरोध",

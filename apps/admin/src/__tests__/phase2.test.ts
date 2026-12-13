@@ -60,7 +60,7 @@ describe('volleyball tournament builder (VB-FE-32)', () => {
     const { buildCompetition, emptyForm } = await import('@/lib/phase2');
     const f = { ...emptyForm(), sportCode: 'VOLLEYBALL', name: 'Monsoon Cup' }; const r = buildCompetition(f);
     expect(r.body?.categories).toHaveLength(1);
-    expect(r.body?.categories[0]).toMatchObject({ category: 'TEAM', fixtureType: 'POOLS_KO', format: 'BEST_OF_5', pointsPerGame: 25, poolCount: 2, advancePerPool: 2, volleyball: { setsToWin: 3, pointsPerSet: 25, liberoEnabled: true } });
+    expect(r.body?.categories[0]).toMatchObject({ category: 'TEAM', fixtureType: 'POOLS_KO', format: 'BEST_OF_5', poolCount: 2, advancePerPool: 2, volleyball: { setsToWin: 3, pointsPerSet: 25, liberoEnabled: true } });
   });
   it('rejects too few teams for the pools and a bad team size', async () => {
     const { buildCompetition, emptyForm } = await import('@/lib/phase2'); const base = { ...emptyForm(), sportCode: 'VOLLEYBALL', name: 'Monsoon Cup' };

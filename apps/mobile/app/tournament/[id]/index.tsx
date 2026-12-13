@@ -65,7 +65,7 @@ export default function TournamentDetail() {
         <Text variant="sm">{joining ? t(`play.${joining}`) : ''}</Text>
         {joining && isTeamCat(joining) ? (<>
           <Text weight={700}>{t('tour.pickTeam')}</Text>
-          <Chip label={team?.name ?? t('play.add')} active={!!team} onPress={() => setPickTeam(true)} />
+          <Chip label={team?.name ?? t('tour.chooseTeam')} active={!!team} onPress={() => setPickTeam(true)} />
           <Text variant="xs" color={colors.muted}>{team ? rosterLine({ members: team.members }) : t('tour.teamHint')}</Text></>) : null}
         {joining && !isTeamCat(joining) && isDoubles(joining) ? (<>
           <Text weight={700}>{t('play.partner')}</Text>

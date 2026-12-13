@@ -47,7 +47,7 @@ function buildVbCompetition(f: CompForm, name: string): { body?: Schemas['Compet
   }
   return { body: { name, sportCode: 'VOLLEYBALL' as never, funCommentary: f.funCommentary,
     ...(f.description.trim() ? { description: f.description.trim() } : {}), ...(f.venueName.trim() ? { venueName: f.venueName.trim() } : {}), ...(f.startsOn ? { startsOn: f.startsOn } : {}), ...(f.endsOn ? { endsOn: f.endsOn } : {}),
-    categories: [{ category: 'TEAM', fixtureType: v.fixtureType as never, format: v.setsToWin === 3 ? 'BEST_OF_5' : 'BEST_OF_3', pointsPerGame: 25 as never, deuce: true, ...(Number.isFinite(max) ? { maxEntries: max } : {}), volleyball: { setsToWin: v.setsToWin, pointsPerSet: 25, liberoEnabled: v.liberoEnabled }, ...pools } as never] } };
+    categories: [{ category: 'TEAM', fixtureType: v.fixtureType as never, format: v.setsToWin === 3 ? 'BEST_OF_5' : 'BEST_OF_3', pointsPerGame: 21, deuce: true, ...(Number.isFinite(max) ? { maxEntries: max } : {}), volleyball: { setsToWin: v.setsToWin, pointsPerSet: 25, liberoEnabled: v.liberoEnabled }, ...pools } as never] } };
 }
 
 /** Status flow DRAFT > ENTRIES_OPEN > ENTRIES_CLOSED > LIVE > COMPLETED. */
@@ -87,4 +87,4 @@ export const addScorer = (list: { id: string; name: string }[], u: { id: string;
 
 /** Volleyball entry: team name, roster under it. Badminton entries list their players. */
 export const entryName = (e: { teamName?: string | null; players?: { displayName?: string }[] }) => e.teamName ?? (e.players ?? []).map((p) => p.displayName).join(' / ');
-export const entryRoster = (e: { members?: { displayName?: string | null; role?: string }[] | null }) => (e.members ?? []).map((m) => `${m.displayName ?? '?'}${m.role === 'LIBERO' ? ' (L)' : ''}`).join(', ');
+export const entryRoster = (e: { players?: { displayName?: string | null; role?: string }[] | null }) => (e.players ?? []).map((m) => `${m.displayName ?? '?'}${m.role === 'LIBERO' ? ' (L)' : ''}`).join(', ');

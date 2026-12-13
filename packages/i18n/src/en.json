@@ -1365,7 +1365,6 @@
     "e_PENDING_PARENT": "Waiting for parent",
     "e_CONFIRMED": "Confirmed",
     "e_WITHDRAWN": "Withdrawn",
-    "fx_POOLS_KNOCKOUT": "Pools then knockout",
     "joinTeam": "Join with a saved team",
     "pickTeam": "Choose your team",
     "teamHint": "Your saved roster is entered with the team.",
@@ -1375,7 +1374,10 @@
     "colL": "L",
     "colSets": "Sets",
     "colPoints": "Points",
-    "pool": "Pool {{name}}"
+    "pool": "Pool {{name}}",
+    "chooseTeam": "Choose a team",
+    "fx_POOLS_KO": "Pools then knockout",
+    "teamOnly": "Team"
   },
   "sel": {
     "title": "Contact requests",
