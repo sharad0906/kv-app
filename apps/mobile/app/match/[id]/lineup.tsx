@@ -14,7 +14,7 @@ import { sideName } from '../../../src/features/play/util';
 import { useMatch, useSetLineup } from '../../../src/api/matches';
 import { errorCode } from '../../../src/lib/api';
 
-const posTag = (s: object) => { const p = (s as { playingPosition?: string | null }).playingPosition; return p && POS_SHORT[p] ? ` · ${POS_SHORT[p]}` : ''; };
+const posTag = (s: object) => { const p = (s as { position?: string | null }).position; return p && POS_SHORT[p] ? ` · ${POS_SHORT[p]}` : ''; };
 type VbMatch = { volleyball?: { mode?: string; setsToWin?: number }; lineups?: { setNo?: number; side?: number; positions?: { position?: number; slotNo?: number }[] }[] };
 /** VB-FE-04: lineup for one set, court diagram positions 1-6. Tap a position, then a starter; tap a filled position to clear it. */
 export default function LineupScreen() {

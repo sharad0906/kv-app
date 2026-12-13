@@ -5886,6 +5886,204 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/matches/{id}/touches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Volleyball DETAILED: a standalone no-point touch (DIG, SET, RECEPTION, ATTACK, BLOCK_TOUCH) in the open rally chain (D-183). The point-ending rally closes the chain; a KILL takes its assist/dig credit from the last SET/DIG of the attacking side. DELETE /rallies removes the last open touch first (CC-36) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        type: "DIG" | "SET" | "RECEPTION" | "ATTACK" | "BLOCK_TOUCH";
+                        /** @enum {integer} */
+                        sideNo: 1 | 2;
+                        slotNo: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MatchLive"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matches/{id}/timeouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Volleyball timeout (D-184): 2 per team per set, logged with set and score. A 3rd is 409 (errors[0].message TIMEOUT_LIMIT) in DETAILED, allowed with warnings:[TIMEOUT_LIMIT] in QUICK (CC-37) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        sideNo: 1 | 2;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MatchLive"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matches/{id}/substitutions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Volleyball substitution or libero swap on the current set. A swap involving the libero is a libero swap (not counted). DETAILED enforces: libero back-row only (1,5,6), cannot serve, swaps back with the player it replaced; at most teamSize subs per set; a substituted player returns only for their replacement, once per set. QUICK only shows them. 422 with the rule in errors (CC-37) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        sideNo: 1 | 2;
+                        outSlotNo: number;
+                        inSlotNo: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MatchLive"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matches/{id}/positions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Set volleyball playing positions per match (informational; organiser, scorer or admin; SCHEDULED or LIVE) (CC-35) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        positions: {
+                            /** @enum {integer} */
+                            sideNo: 1 | 2;
+                            slotNo: number;
+                            /** @enum {string|null} */
+                            position: "SETTER" | "OUTSIDE_HITTER" | "MIDDLE_BLOCKER" | "OPPOSITE" | "DEFENSIVE_SPECIALIST" | "LIBERO" | null;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Match"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/matches/{id}/rallies/{rallyId}": {
         parameters: {
             query?: never;
@@ -9659,6 +9857,11 @@ export interface components {
             /** @description volleyball only: name-only guest, never rated (CC-31) */
             isGuest?: boolean;
             /**
+             * @description volleyball playing position, informational (CC-35, D-182)
+             * @enum {string|null}
+             */
+            position?: "SETTER" | "OUTSIDE_HITTER" | "MIDDLE_BLOCKER" | "OPPOSITE" | "DEFENSIVE_SPECIALIST" | "LIBERO" | null;
+            /**
              * Format: uuid
              * @description null until an invitee joins
              */
@@ -9817,6 +10020,11 @@ export interface components {
              */
             role: "STARTER" | "BENCH" | "LIBERO";
             jerseyNo?: number;
+            /**
+             * @description playing position (CC-35); LIBERO position only for the libero role, a libero defaults to it
+             * @enum {string|null}
+             */
+            position?: "SETTER" | "OUTSIDE_HITTER" | "MIDDLE_BLOCKER" | "OPPOSITE" | "DEFENSIVE_SPECIALIST" | "LIBERO" | null;
         };
         TeamCreate: {
             name: string;
@@ -9850,6 +10058,7 @@ export interface components {
                 /** @enum {string} */
                 role?: "STARTER" | "BENCH" | "LIBERO";
                 jerseyNo?: number | null;
+                position?: string | null;
                 order?: number;
                 isMine?: boolean;
             }[];
@@ -10124,7 +10333,14 @@ export interface components {
              * @enum {string|null}
              */
             changeEnds?: "GAME_END" | "MID_DECIDER" | null;
+            /** @description volleyball rallies add action, server, actor, assist, dig, receiver ({sideNo, slotNo}), receptionQuality, touches (CC-36) */
             lastRally?: components["schemas"]["Rally"] | null;
+            /** @description volleyball QUICK: a 3rd timeout is allowed but warned (CC-37) */
+            warnings?: "TIMEOUT_LIMIT"[];
+            /** @description volleyball only (CC-36): games are sets, gamesWon is sets won, gamePointSide/matchPointSide are set point/match point. Block: mode, setNo, sets[], side1/side2 {rotation[{position,slotNo}] (ROTATION), onCourt[slotNo], bench[slotNo], liberoOnCourt, substitutions{used,limit}, timeouts{used,max,remaining} (current set)}, serving{sideNo,slotNo,name}, chain[{seq,type,sideNo,slotNo,name}] (the open rally), timeoutLog[], setPointSide, matchPointSide */
+            volleyball?: {
+                [key: string]: unknown;
+            };
             rallyCount?: number;
             commentaryLatestSeq?: number;
             /** Format: date-time */

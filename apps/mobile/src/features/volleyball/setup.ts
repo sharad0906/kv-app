@@ -35,7 +35,7 @@ export function buildVolleyballCreate(f: VbForm, ms: Member[], o: { myPlayerId?:
   if (o.scorerMode === 'USER' && !o.scorerUserId) return { error: 'scorer' };
   ms = ms.filter((m) => !o.teams?.[m.sideNo]); const keys = ms.map(keyOf); if (new Set(keys).size !== keys.length || (o.myPlayerId && keys.includes(o.myPlayerId))) return { error: 'duplicate' };
   const players = ms.filter((m) => (m.role === 'LIBERO' ? s.liberoEnabled : true)).map((m) => ({
-    sideNo: m.sideNo, role: m.role, ...(m.position ? { playingPosition: m.position } : {}),
+    sideNo: m.sideNo, role: m.role, ...(m.position ? { position: m.position } : {}),
     ...(m.guestName ? { guestName: m.guestName } : o.inSession && m.userId ? { userId: m.userId } : m.playerId ? { playerId: m.playerId } : { invitePhone: m.invitePhone, inviteName: m.inviteName }),
   }));
   return { body: {

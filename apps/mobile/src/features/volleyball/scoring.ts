@@ -21,9 +21,17 @@ export type OnCourt = { slotNo: number; position?: number | null };
 export type Touch = { seq?: number; type: string; slotNo: number };
 export type Pair = { side1?: number; side2?: number };
 export type VbLive = { setNo?: number; onCourt?: { side1?: OnCourt[]; side2?: OnCourt[] }; servingSlotNo?: number | null; touches?: Touch[]; timeouts?: Pair; subs?: Pair; timeoutLimit?: number };
-export const vbOf = (live: unknown): VbLive | undefined => (live as { volleyball?: VbLive } | null | undefined)?.volleyball ?? undefined;
-type RawSlot = { slotNo?: number; sideNo?: number; displayName?: string | null; initials?: string | null; role?: string | null; playingPosition?: string | null };
-export const vbSlots = (slots?: RawSlot[] | null): VbSlot[] => (slots ?? []).filter((s) => s.slotNo && s.sideNo).map((s) => ({ slotNo: s.slotNo!, sideNo: s.sideNo as 1 | 2, name: s.displayName || s.initials || '?', role: (s.role as VbSlot['role']) ?? 'STARTER', position: s.playingPosition ?? null }));
+type Blk = { rotation?: { position: number; slotNo: number }[]; onCourt?: number[]; substitutions?: { used?: number; limit?: number }; timeouts?: { used?: number; max?: number } };
+type RawBlock = { setNo?: number; side1?: Blk; side2?: Blk; serving?: { slotNo?: number | null } | null; chain?: { seq?: number; type: string; slotNo: number }[] };
+/** CC-36/37 MatchLive.volleyball block normalised to VbLive. */
+export function vbOf(live: unknown): VbLive | undefined {
+  const b = (live as { volleyball?: RawBlock } | null | undefined)?.volleyball; if (!b) return undefined;
+  const oc = (x?: Blk): OnCourt[] => (x?.onCourt ?? []).map((n) => ({ slotNo: n, position: x?.rotation?.find((r) => r.slotNo === n)?.position ?? null }));
+  return { setNo: b.setNo, onCourt: { side1: oc(b.side1), side2: oc(b.side2) }, servingSlotNo: b.serving?.slotNo ?? null, touches: b.chain ?? [],
+    timeouts: { side1: b.side1?.timeouts?.used ?? 0, side2: b.side2?.timeouts?.used ?? 0 }, timeoutLimit: b.side1?.timeouts?.max, subs: { side1: b.side1?.substitutions?.used ?? 0, side2: b.side2?.substitutions?.used ?? 0 } };
+}
+type RawSlot = { slotNo?: number; sideNo?: number; displayName?: string | null; initials?: string | null; role?: string | null; position?: string | null };
+export const vbSlots = (slots?: RawSlot[] | null): VbSlot[] => (slots ?? []).filter((s) => s.slotNo && s.sideNo).map((s) => ({ slotNo: s.slotNo!, sideNo: s.sideNo as 1 | 2, name: s.displayName || s.initials || '?', role: (s.role as VbSlot['role']) ?? 'STARTER', position: s.position ?? null }));
 export const other = (s: 1 | 2): 1 | 2 => (s === 1 ? 2 : 1);
 export const onCourtOf = (vb: VbLive | undefined, side: 1 | 2): OnCourt[] => vb?.onCourt?.[`side${side}`] ?? [];
 /** Players a picker may offer: on court first (when known), then the rest of the starters; bench and libero only when on court. */
@@ -34,7 +42,7 @@ export function pickable(slots: VbSlot[], vb: VbLive | undefined, side: 1 | 2, p
 }
 /** Body for POST /rallies from an action and the player (actor) it is credited to. */
 export function actionBody(a: (typeof VB_ACTIONS)[number], actor: VbSlot, o: { assist?: number; dig?: number; quality?: Quality } = {}) {
-  return { pointWinnerSide: a.wins ? actor.sideNo : other(actor.sideNo), vbAction: a.code, actorSlotNo: actor.slotNo, ...(o.assist ? { assistSlotNo: o.assist } : {}), ...(o.dig ? { digSlotNo: o.dig } : {}), ...(o.quality ? { receptionQuality: o.quality } : {}) };
+  return { pointWinnerSide: a.wins ? actor.sideNo : other(actor.sideNo), action: a.code, actorSlotNo: actor.slotNo, ...(o.assist ? { assistSlotNo: o.assist } : {}), ...(o.dig ? { digSlotNo: o.dig } : {}), ...(o.quality ? { receptionQuality: o.quality } : {}) };
 }
 /** KILL credit defaults from the chain (D-183): the last SET is the assist, the last DIG the dig, both from the attacker's side. */
 export function chainCredit(touches: Touch[] | undefined, slots: VbSlot[], side: 1 | 2): { assist?: number; dig?: number } {
@@ -66,6 +74,6 @@ export function inChoices(slots: VbSlot[], vb: VbLive | undefined, side: 1 | 2, 
   if (kind === 'SUB') return off.filter((s) => s.role !== 'LIBERO');
   return out?.role === 'LIBERO' ? off.filter((s) => s.role !== 'LIBERO') : off.filter((s) => s.role === 'LIBERO');
 }
-export const subBody = (side: 1 | 2, kind: SubKind, out: number, inn: number) => ({ side, outSlotNo: out, inSlotNo: inn, isLibero: kind === 'LIBERO' });
+export const subBody = (side: 1 | 2, _kind: SubKind, out: number, inn: number) => ({ sideNo: side, outSlotNo: out, inSlotNo: inn });
 /** Libero swaps are free; regular substitutions count against the per-set limit (D-169). */
 export const subsLeft = (vb: VbLive | undefined, side: 1 | 2, teamSize: number) => Math.max(0, subLimitOf(teamSize) - (vb?.subs?.[`side${side}`] ?? 0));

@@ -6,7 +6,7 @@ export type Team = Schemas['Team']; export type TeamMember = Team['members'][num
 export const TEAM_MAX_STARTERS = 9;
 const label = (m: TeamMember) => m.displayName ?? '?';
 /** Playing position (D-182, optional). Not in the yaml until CC-35+, so read loosely. */
-const pos = (m: TeamMember): string | undefined => (m as { playingPosition?: string | null }).playingPosition ?? undefined;
+const pos = (m: TeamMember): string | undefined => (m as { position?: string | null }).position ?? undefined;
 /** Saved team to roster entries (used by the team editor). Guests stay guests. */
 export const teamToMembers = (team: Pick<Team, 'members'>, side: 1 | 2): Member[] => [...team.members].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map((m) => ({
   sideNo: side, role: m.role as Role, label: label(m), ...(pos(m) ? { position: pos(m)! } : {}), ...(m.isGuest || !m.playerId ? { guestName: label(m) } : { playerId: m.playerId }),
@@ -14,7 +14,7 @@ export const teamToMembers = (team: Pick<Team, 'members'>, side: 1 | 2): Member[
 /** Editor members to POST/PATCH /teams: a player id, or a guest name. */
 export const membersToTeamBody = (name: string, sportCode: string, ms: Member[]) => ({
   name: name.trim(), sportCode,
-  members: ms.map((m) => ({ role: m.role, ...(m.position ? { playingPosition: m.position } : {}), ...(m.guestName ? { guestName: m.guestName } : { playerId: m.playerId! }) })),
+  members: ms.map((m) => ({ role: m.role, ...(m.position ? { position: m.position } : {}), ...(m.guestName ? { guestName: m.guestName } : { playerId: m.playerId! }) })),
 });
 export function validateTeam(name: string, ms: Member[]): 'name' | 'starters' | 'bench' | 'libero' | null {
   if (name.trim().length < 2) return 'name';

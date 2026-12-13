@@ -88,7 +88,7 @@ export default function ScorerPad() {
               <Button variant="secondary" compact title={t('play.switchDetailed')} onPress={switchDetailed} testID="switch-detailed" />
             </View>
           ) : isVb ? (
-            <VbDetailed slots={vbs} vb={vb} teamNames={names} busy={busy || act.touch.isPending} onTouch={(type, slotNo) => act.touch.mutate({ type, slotNo }, { onError: err })} onRally={(body, done) => act.rally.mutate(body, { onSuccess: done, onError: err })} />
+            <VbDetailed slots={vbs} vb={vb} teamNames={names} busy={busy || act.touch.isPending} onTouch={(type, slotNo) => act.touch.mutate({ type, sideNo: vbs.find((x) => x.slotNo === slotNo)?.sideNo ?? 1, slotNo }, { onError: err })} onRally={(body, done) => act.rally.mutate(body, { onSuccess: done, onError: err })} />
           ) : (<>
           <Text variant="xs" weight={700} color={colors.muted}>{t('play.quick')}</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>

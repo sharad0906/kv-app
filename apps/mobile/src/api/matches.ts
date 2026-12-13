@@ -49,9 +49,9 @@ export function useMatchAction(matchId: string) {
   return {
     start: useMutation({ mutationFn: async () => unwrap(await api.POST('/matches/{id}/start', id(matchId))), onSuccess: (l) => { setLive(l); done(matchId); } }),
     rally: useMutation({ mutationFn: async (b: Schemas['RallyCreate'] | Record<string, unknown>) => unwrap(await api.POST('/matches/{id}/rallies', { ...id(matchId), body: b as Schemas['RallyCreate'] })), onSuccess: setLive }),
-    touch: useMutation({ mutationFn: async (b: { type: 'DIG' | 'SET'; slotNo: number }) => vbPost(matchId, 'touches', b), onSuccess: setLive }),
-    timeout: useMutation({ mutationFn: async (side: 1 | 2) => vbPost(matchId, 'timeouts', { side }), onSuccess: setLive }),
-    substitute: useMutation({ mutationFn: async (b: { side: 1 | 2; outSlotNo: number; inSlotNo: number; isLibero: boolean }) => vbPost(matchId, 'substitutions', b), onSuccess: setLive }),
+    touch: useMutation({ mutationFn: async (b: { type: 'DIG' | 'SET'; sideNo: 1 | 2; slotNo: number }) => vbPost(matchId, 'touches', b), onSuccess: setLive }),
+    timeout: useMutation({ mutationFn: async (side: 1 | 2) => vbPost(matchId, 'timeouts', { sideNo: side }), onSuccess: setLive }),
+    substitute: useMutation({ mutationFn: async (b: { sideNo: 1 | 2; outSlotNo: number; inSlotNo: number }) => vbPost(matchId, 'substitutions', b), onSuccess: setLive }),
     undo: useMutation({ mutationFn: async (n: number) => unwrap(await api.DELETE('/matches/{id}/rallies', { params: { path: { id: matchId }, query: { count: n } } })), onSuccess: setLive }),
     editRally: useMutation({ mutationFn: async (v: { rallyId: string; body: Schemas['RallyPatch'] }) => unwrap(await api.PATCH('/matches/{id}/rallies/{rallyId}', { params: { path: { id: matchId, rallyId: v.rallyId } }, body: v.body })), onSuccess: setLive }),
     setVisibility: useMutation({ mutationFn: async (visibility: Schemas['MatchPatch']['visibility']) => unwrap(await api.PATCH('/matches/{id}', { ...id(matchId), body: { visibility } })), ...o }),
