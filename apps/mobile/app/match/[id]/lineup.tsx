@@ -9,10 +9,12 @@ import { Screen } from '../../../src/components/Screen';
 import { PlayHeader } from '../../../src/features/play/Header';
 import { CourtDiagram } from '../../../src/features/volleyball/CourtDiagram';
 import { assign, clear, fromPositions, lineupBody, lineupComplete, unplaced, type Lineup, type Starter } from '../../../src/features/volleyball/lineup';
+import { POS_SHORT } from '../../../src/features/volleyball/scoring';
 import { sideName } from '../../../src/features/play/util';
 import { useMatch, useSetLineup } from '../../../src/api/matches';
 import { errorCode } from '../../../src/lib/api';
 
+const posTag = (s: object) => { const p = (s as { playingPosition?: string | null }).playingPosition; return p && POS_SHORT[p] ? ` · ${POS_SHORT[p]}` : ''; };
 type VbMatch = { volleyball?: { mode?: string; setsToWin?: number }; lineups?: { setNo?: number; side?: number; positions?: { position?: number; slotNo?: number }[] }[] };
 /** VB-FE-04: lineup for one set, court diagram positions 1-6. Tap a position, then a starter; tap a filled position to clear it. */
 export default function LineupScreen() {
@@ -20,7 +22,7 @@ export default function LineupScreen() {
   const vb = (m as unknown as { volleyball?: VbMatch['volleyball'] & VbMatch } | undefined)?.volleyball; const sets = (vb?.setsToWin ?? 2) * 2 - 1;
   const [setNo, setSetNo] = useState(1); const [side, setSide] = useState<1 | 2 | null>(null); const [l, setL] = useState<Lineup>({}); const [pos, setPos] = useState<number | null>(null);
   const mySide = (side ?? m?.me?.sideNo ?? 1) as 1 | 2; const canBoth = !m?.me?.sideNo;
-  const starters: Starter[] = (m?.slots ?? []).filter((s) => s.sideNo === mySide && s.slotNo).map((s) => ({ slotNo: s.slotNo!, label: s.displayName ?? s.initials ?? '?', role: (s as { role?: string }).role }));
+  const starters: Starter[] = (m?.slots ?? []).filter((s) => s.sideNo === mySide && s.slotNo).map((s) => ({ slotNo: s.slotNo!, label: `${s.displayName ?? s.initials ?? '?'}${posTag(s)}`, role: (s as { role?: string }).role }));
   const placeable = starters.filter((s) => s.role !== 'LIBERO' && s.role !== 'BENCH'); const names = Object.fromEntries(starters.map((s) => [s.slotNo, s.label]));
   useEffect(() => { setL(fromPositions(vb?.lineups?.find((x) => x.setNo === setNo && x.side === mySide)?.positions)); setPos(null); }, [setNo, mySide, m?.id, vb?.lineups?.length]); // eslint-disable-line react-hooks/exhaustive-deps
   if (q.isLoading) return <Screen><PlayHeader title={t('vb.lineupTitle')} /><Skeleton height={260} round={16} /></Screen>;
