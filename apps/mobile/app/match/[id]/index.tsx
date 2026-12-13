@@ -81,7 +81,7 @@ export default function MatchHub() {
             <View key={d.playerId} style={{ flexDirection: 'row', justifyContent: 'space-between' }} testID="rating-delta"><Text>{s?.displayName ?? ''}</Text><Text weight={800} color={(d.delta ?? 0) >= 0 ? colors.success : colors.danger}>{d.before} → {d.after} ({(d.delta ?? 0) >= 0 ? '+' : ''}{d.delta ?? 0})</Text></View>); })}</>) : null}
         </>
       ) : null}
-      {final && m.sportCode === 'VOLLEYBALL' ? <AwardsStrip matchId={m.id} mode={(m as { scoringMode?: 'QUICK' | 'DETAILED' }).scoringMode} /> : null}
+      {final && m.sportCode === 'VOLLEYBALL' ? <AwardsStrip awards={m.volleyball?.awards as never} hint={m.volleyball?.awardsHint} /> : null}
       {started ? (<><SectionTitle title={t('play.commentary')} /><LangSwitch value={locale} onChange={setLocale} /><Card><CommentaryList lines={lines} empty={t('play.noCommentary')} /></Card></>) : null}
     </Screen>
   );

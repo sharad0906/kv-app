@@ -3,14 +3,12 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { Card, Pill, Text } from '@kv/ui';
-import { AWARD_GLYPH, countLabel, sortAwards, useHighlights, useMatchAwards, type AwardCount, type Highlight, type MatchAward } from '../../api/awards';
+import { AWARD_GLYPH, countLabel, sortAwards, useHighlights, type AwardCount, type Highlight, type MatchAward } from '../../api/awards';
 
-/** Match summary strip: the awards of a DETAILED match, or the Quick-mode hint (D-165). */
-export function AwardsStrip({ matchId, mode }: { matchId: string; mode?: 'QUICK' | 'DETAILED' }) {
-  const { t } = useTranslation(); const q = useMatchAwards(matchId, mode !== 'QUICK');
-  if (mode === 'QUICK') return <Text variant="sm" color={colors.muted} testID="awards-quick-hint">{t('vb.quickNoAwards')}</Text>;
-  const rows: MatchAward[] = sortAwards(q.data?.awards); if (q.data?.scoringMode === 'QUICK' && !rows.length) return <Text variant="sm" color={colors.muted} testID="awards-quick-hint">{t('vb.quickNoAwards')}</Text>;
-  if (!rows.length) return null;
+/** Match summary strip: awards of a DETAILED match, or the Quick-mode hint from the API (D-165). */
+export function AwardsStrip({ awards, hint }: { awards?: MatchAward[]; hint?: string | null }) {
+  const { t } = useTranslation(); const rows = sortAwards(awards);
+  if (!rows.length) return hint ? <Text variant="sm" color={colors.muted} testID="awards-quick-hint">{t('vb.quickNoAwards')}</Text> : null;
   return (
     <View style={{ gap: 8 }} testID="awards-strip"><Text weight={800}>{t('vb.awards')}</Text>
       {rows.map((a) => <Card key={a.award} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10 }} testID="award-row"><Text size={22}>{AWARD_GLYPH[a.award]}</Text>
@@ -34,7 +32,7 @@ export function HighlightsCard() {
   const { t } = useTranslation(); const q = useHighlights(); const rows: Highlight[] = (q.data ?? []).filter((h) => AWARD_GLYPH[h.award]).slice(0, 5); if (!rows.length) return null;
   return (
     <Card style={{ gap: 8 }} testID="highlights-card"><Text variant="h2">{t('vb.highlights')}</Text>
-      {rows.map((h, i) => <Text key={h.id ?? i} onPress={h.matchId ? () => router.push(`/match/${h.matchId}` as never) : undefined} accessibilityRole={h.matchId ? 'button' : undefined} testID="highlight-row">{AWARD_GLYPH[h.award]} {h.isMe ? t('play.you') : h.displayName} · <Text weight={700}>{t(`vb.award_${h.award}`)}</Text></Text>)}
+      {rows.map((h, i) => <Text key={h.id ?? i} onPress={h.matchId ? () => router.push(`/match/${h.matchId}` as never) : undefined} accessibilityRole={h.matchId ? 'button' : undefined} testID="highlight-row">{AWARD_GLYPH[h.award]} {h.isMine ? t('play.you') : h.displayName} · <Text weight={700}>{t(`vb.award_${h.award}`)}</Text></Text>)}
     </Card>
   );
 }

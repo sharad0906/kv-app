@@ -6548,6 +6548,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/highlights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Home Highlights (CC-39, D-186) - volleyball awards of me and the players I follow, confirmed in the last 14 days (max 20, newest first) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            sinceDays?: number;
+                            items: {
+                                /** Format: uuid */
+                                matchId?: string;
+                                sportCode?: string;
+                                award?: string;
+                                /** Format: uuid */
+                                playerId?: string;
+                                displayName?: string;
+                                isMine?: boolean;
+                                /** Format: date-time */
+                                at?: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/players/{id}/form": {
         parameters: {
             query?: never;
@@ -10092,6 +10142,10 @@ export interface components {
                 side1?: string | null;
                 side2?: string | null;
             };
+            /** @description SUBMITTED/CONFIRMED DETAILED matches (CC-38): MVP, BEST_SMASHER, BEST_BLOCKER, BEST_DEFENDER, BEST_LIBERO, BEST_SETTER in that order; players with accounts only, guests are not awarded */
+            awards?: components["schemas"]["VolleyballAward"][];
+            /** @description QUICK matches: "Score in Detailed mode to get awards" (D-165); null otherwise */
+            awardsHint?: string | null;
             /** @description saved team behind each side (CC-34) */
             teamIds?: {
                 /** Format: uuid */
@@ -10109,6 +10163,20 @@ export interface components {
                     slotNo?: number;
                 }[];
             }[];
+        };
+        VolleyballAward: {
+            /** @enum {string} */
+            award?: "MVP" | "BEST_SMASHER" | "BEST_BLOCKER" | "BEST_DEFENDER" | "BEST_LIBERO" | "BEST_SETTER";
+            /** Format: uuid */
+            playerId?: string;
+            sideNo?: number;
+            slotNo?: number | null;
+            displayName?: string;
+            score?: number;
+            /** @description rallies, kills, attackErrors, aces, serviceErrors, blocks, digs, assists, ballHandlingErrors, netFaults, receptionPerfect, receptionErrors */
+            stats?: {
+                [key: string]: unknown;
+            } | null;
         };
         MatchPage: components["schemas"]["PageMeta"] & {
             items?: components["schemas"]["Match"][];
@@ -10470,6 +10538,14 @@ export interface components {
                 india?: components["schemas"]["PlayerRank"] | null;
             };
             form?: components["schemas"]["PlayerForm"];
+            /** @description VOLLEYBALL only (CC-39): count per award code over confirmed DETAILED matches (zeros included) */
+            awards?: {
+                [key: string]: number;
+            };
+            /** @description VOLLEYBALL only (CC-39): detailedMatches, kills, aces, blocks, digs, assists, attackErrors totals */
+            volleyball?: {
+                [key: string]: unknown;
+            };
         };
         PlayerRank: {
             rank?: number;

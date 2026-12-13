@@ -1,23 +1,19 @@
 import { render, screen } from '@testing-library/react-native';
-import { countLabel, sortAwards } from '../src/api/awards';
+import { countLabel, sortAwards, toCounts } from '../src/api/awards';
 import { AwardBadges, AwardsStrip } from '../src/features/volleyball/Awards';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
-const mockAwards = jest.fn();
-jest.mock('../src/api/awards', () => ({ ...jest.requireActual('../src/api/awards'), useMatchAwards: (...a: unknown[]) => mockAwards(...a), useHighlights: () => ({ data: [] }) }));
 
 test('award helpers: order and count label', () => {
   expect(sortAwards([{ award: 'BEST_SETTER' }, { award: 'MVP' }, { award: 'X' }]).map((a) => a.award)).toEqual(['MVP', 'BEST_SETTER']);
-  expect(countLabel('Best defender', 3)).toBe('Best defender ×3'); expect(countLabel('MVP', 1)).toBe('MVP');
+  expect(countLabel('Best defender', 3)).toBe('Best defender ×3'); expect(countLabel('MVP', 1)).toBe('MVP'); expect(toCounts({ MVP: 2 })).toEqual([{ award: 'MVP', count: 2 }]);
 });
-test('Quick match shows the hint and does not fetch awards', async () => {
-  mockAwards.mockReturnValue({ data: undefined });
-  await render(<AwardsStrip matchId="m1" mode="QUICK" />);
-  expect(screen.getByText('Score in Detailed mode to get awards')).toBeTruthy(); expect(mockAwards).toHaveBeenCalledWith('m1', false);
+test('Quick match shows the hint', async () => {
+  await render(<AwardsStrip awards={[]} hint="Score in Detailed mode to get awards" />);
+  expect(screen.getByText('Score in Detailed mode to get awards')).toBeTruthy();
 });
 test('Detailed match lists the awards by name', async () => {
-  mockAwards.mockReturnValue({ data: { scoringMode: 'DETAILED', awards: [{ award: 'BEST_SMASHER', displayName: 'Asha' }, { award: 'MVP', displayName: 'Ravi' }] } });
-  await render(<AwardsStrip matchId="m1" mode="DETAILED" />);
+  await render(<AwardsStrip awards={[{ award: 'BEST_SMASHER', displayName: 'Asha' }, { award: 'MVP', displayName: 'Ravi' }]} />);
   expect(screen.getAllByTestId('award-row')).toHaveLength(2); expect(screen.getByText('Ravi')).toBeTruthy(); expect(screen.getByText('MVP')).toBeTruthy();
 });
 test('profile badges carry counts', async () => {
