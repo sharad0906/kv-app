@@ -5,9 +5,26 @@ import { friendly } from '@/lib/messages';
 import { Button, Card, Field, Hero, Icon, IconChip, Pill, RankBadge, SectionTitle, humanize, pickClass, td, th, tr } from '@/components/ui';
 import { useAdminUsers, useSports } from '@/lib/queries';
 import { useCompEntries, useCompetition, useCompetitionAdmin, useCompetitions, useCompFixture } from '@/lib/queries2';
-import { CATEGORIES, NEXT, buildCompetition, builderReady, scoringSports, canCancel, addScorer, canGenerate, catLabel, confirmedCount, emptyForm, scoreLine, sideNames, type CompForm } from '@/lib/phase2';
+import { CATEGORIES, NEXT, entryName, entryRoster, isVb, buildCompetition, builderReady, scoringSports, canCancel, addScorer, canGenerate, catLabel, confirmedCount, emptyForm, scoreLine, sideNames, type CompForm } from '@/lib/phase2';
 
 const code = (e: unknown) => (e as { code?: string }).code;
+
+function VbFields({ f, set }: { f: CompForm; set: (p: Partial<CompForm>) => void }) {
+  const v = f.vb; const setV = (p: Partial<CompForm['vb']>) => set({ vb: { ...v, ...p } }); const sel = 'mt-1 h-11 w-full rounded-md border border-line bg-card px-2';
+  return (
+    <div className="space-y-2 rounded-md border border-line p-2.5" aria-label="Team entries">
+      <p className="font-bold">Teams (saved rosters join; players are listed under each team)</p>
+      <div className="grid grid-cols-2 gap-2 text-sm md:grid-cols-3">
+        <label>Fixture<select className={sel} value={v.fixtureType} onChange={(e) => setV({ fixtureType: e.target.value as never })}><option value="POOLS_KNOCKOUT">Pools then knockout</option><option value="KNOCKOUT">Knockout</option><option value="ROUND_ROBIN">Round robin</option></select></label>
+        <label>Sets<select className={sel} value={v.setsToWin} onChange={(e) => setV({ setsToWin: Number(e.target.value) as never })}><option value={3}>Best of 5</option><option value={2}>Best of 3</option></select></label>
+        <Field label="Team size (players on court)" inputMode="numeric" value={v.teamSize} onChange={(e) => setV({ teamSize: e.target.value })} />
+        <Field label="Max teams" inputMode="numeric" value={v.maxEntries} onChange={(e) => setV({ maxEntries: e.target.value })} />
+        {v.fixtureType === 'POOLS_KNOCKOUT' ? <><Field label="Pools" inputMode="numeric" value={v.groupCount} onChange={(e) => setV({ groupCount: e.target.value })} /><Field label="Teams advancing per pool" inputMode="numeric" value={v.advancePerGroup} onChange={(e) => setV({ advancePerGroup: e.target.value })} /></> : null}
+      </div>
+      <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={v.liberoEnabled} onChange={(e) => setV({ liberoEnabled: e.target.checked })} />Libero allowed (25 points per set, deciding set to 15)</label>
+    </div>
+  );
+}
 
 function Builder({ onDone }: { onDone: (id: string) => void }) {
   const { create } = useCompetitionAdmin(); const sports = scoringSports(useSports().data); const [f, setF] = useState<CompForm>(emptyForm()); const [err, setErr] = useState<string>();
@@ -27,7 +44,7 @@ function Builder({ onDone }: { onDone: (id: string) => void }) {
       <div className="grid grid-cols-2 gap-2"><Field label="Starts on (YYYY-MM-DD)" value={f.startsOn} onChange={(e) => set({ startsOn: e.target.value })} /><Field label="Ends on (YYYY-MM-DD)" value={f.endsOn} onChange={(e) => set({ endsOn: e.target.value })} /></div>
       <Field label="Description" value={f.description} onChange={(e) => set({ description: e.target.value })} />
       <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={f.funCommentary} onChange={(e) => set({ funCommentary: e.target.checked })} />Fun commentary (off by default for tournaments)</label>
-      {CATEGORIES.map((c) => { const x = f.cats[c]; return (
+      {isVb(f.sportCode) ? <VbFields f={f} set={set} /> : CATEGORIES.map((c) => { const x = f.cats[c]; return (
         <div key={c} className="space-y-2 rounded-md border border-line p-2.5">
           <label className="flex min-h-11 items-center gap-2 font-bold"><input type="checkbox" checked={x.on} onChange={(e) => setCat(c, { on: e.target.checked })} aria-label={`Category ${catLabel(c)}`} />{catLabel(c)}</label>
           {x.on ? (
@@ -44,11 +61,14 @@ function Builder({ onDone }: { onDone: (id: string) => void }) {
   );
 }
 
+type Row = { entryId?: string; label?: string; rank?: number; played?: number; wins?: number; losses?: number; points?: number; setsWon?: number; setsLost?: number; pointsFor?: number; pointsAgainst?: number; gameDiff?: number; pointDiff?: number };
+const tables = (f: { table?: unknown; groups?: unknown }): { name?: string; rows: Row[] }[] => { const g = f.groups as { name?: string; table?: Row[] }[] | undefined; return g?.length ? g.map((x) => ({ name: x.name, rows: x.table ?? [] })) : (f.table as Row[] | undefined)?.length ? [{ rows: f.table as Row[] }] : []; };
+
 function Fixture({ id, category }: { id: string; category: Schemas['MatchCategory'] }) {
   const q = useCompFixture(id, category); const f = q.data; if (!f) return <p className="text-sm text-muted">{q.isLoading ? 'Loading…' : 'Fixture not drawn yet.'}</p>;
   return (
     <div className="space-y-2" aria-label={`Fixture ${catLabel(category)}`}>
-      {f.table?.length ? <table className="w-full rounded-xl bg-card text-sm"><thead><tr><th className={`${th} pl-3`}>#</th><th className={th}>Team</th><th className={th}>P</th><th className={th}>W</th><th className={th}>GD</th><th className={th}>PD</th></tr></thead><tbody>{f.table.map((r) => <tr key={r.entryId} className={tr}><td className={`${td} w-14 pl-3`}><RankBadge rank={r.rank} /></td><td className={`${td} font-semibold`}>{r.label}</td><td className={td}>{r.played}</td><td className={td}>{r.wins}</td><td className={td}>{r.gameDiff}</td><td className={td}>{r.pointDiff}</td></tr>)}</tbody></table> : null}
+      {tables(f).map((b, bi) => <table key={bi} aria-label={b.name ? `Pool ${b.name}` : 'Standings'} className="w-full rounded-xl bg-card text-sm"><thead><tr><th className={`${th} pl-3`}>#</th><th className={th}>{b.name ? `Pool ${b.name}` : 'Team'}</th>{(category === 'TEAM' ? ['Pts', 'W', 'L', 'Sets', 'Points'] : ['P', 'W', 'GD', 'PD']).map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead><tbody>{b.rows.map((r) => <tr key={r.entryId} className={tr}><td className={`${td} w-14 pl-3`}><RankBadge rank={r.rank} /></td><td className={`${td} font-semibold`}>{r.label}</td>{(category === 'TEAM' ? [r.points ?? 0, r.wins, r.losses ?? 0, `${r.setsWon ?? 0}-${r.setsLost ?? 0}`, `${r.pointsFor ?? 0}-${r.pointsAgainst ?? 0}`] : [r.played, r.wins, r.gameDiff, r.pointDiff]).map((v, i) => <td key={i} className={td}>{v}</td>)}</tr>)}</tbody></table>)}
       <div className="flex gap-4 overflow-x-auto pb-1">
         {(f.rounds ?? []).map((r, ri, all) => { const final = f.fixtureType !== 'ROUND_ROBIN' && ri === all.length - 1; return (
           <div key={r.roundNo} className="flex min-w-56 flex-col gap-2"><div className="flex items-center gap-1.5 text-sm font-extrabold">{final ? <span className="text-accent"><Icon name="trophy" size={15} /></span> : null}{r.name}</div>
@@ -90,7 +110,7 @@ function Detail({ id }: { id: string }) {
               {canGenerate(c.status, cat, n) ? <Button onClick={() => void run(() => generate.mutateAsync({ id, body: { category: cat.category!, fixtureType: cat.fixtureType } }))} disabled={generate.isPending}>Generate fixture</Button> : null}
               {cat.fixtureGenerated ? <Button variant="secondary" onClick={() => setOpen(open === cat.category ? undefined : cat.category)}>{open === cat.category ? 'Hide fixture' : 'View fixture'}</Button> : null}
             </div></div>
-          <ul className="divide-y divide-hairline rounded-xl border border-hairline bg-card text-sm">{ce.map((e) => <li key={e.id} className="flex items-center justify-between px-3 py-2"><span>{e.seed ? `#${e.seed} ` : ''}{(e.players ?? []).map((p) => p.displayName).join(' / ')}</span><Pill status={e.status} /></li>)}</ul>
+          <ul className="divide-y divide-hairline rounded-xl border border-hairline bg-card text-sm">{ce.map((e) => <li key={e.id} className="flex items-center justify-between px-3 py-2"><span>{e.seed ? `#${e.seed} ` : ''}{entryName(e as never)}{isVb(c.sportCode) ? <span className="block text-xs text-muted">{entryRoster(e as never)}</span> : null}</span><Pill status={e.status} /></li>)}</ul>
           {open === cat.category ? <Fixture id={id} category={cat.category!} /> : null}
         </div>); })}
       {err ? <p role="alert" className="text-sm font-semibold text-danger">{err}</p> : null}
