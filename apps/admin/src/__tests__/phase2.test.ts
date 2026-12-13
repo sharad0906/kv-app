@@ -60,12 +60,11 @@ describe('volleyball tournament builder (VB-FE-32)', () => {
     const { buildCompetition, emptyForm } = await import('@/lib/phase2');
     const f = { ...emptyForm(), sportCode: 'VOLLEYBALL', name: 'Monsoon Cup' }; const r = buildCompetition(f);
     expect(r.body?.categories).toHaveLength(1);
-    expect(r.body?.categories[0]).toMatchObject({ category: 'TEAM', fixtureType: 'POOLS_KNOCKOUT', format: 'BEST_OF_5', pointsPerGame: 25, groupCount: 2, advancePerGroup: 2, teamSize: 6, liberoEnabled: true });
+    expect(r.body?.categories[0]).toMatchObject({ category: 'TEAM', fixtureType: 'POOLS_KO', format: 'BEST_OF_5', pointsPerGame: 25, poolCount: 2, advancePerPool: 2, volleyball: { setsToWin: 3, pointsPerSet: 25, liberoEnabled: true } });
   });
   it('rejects too few teams for the pools and a bad team size', async () => {
     const { buildCompetition, emptyForm } = await import('@/lib/phase2'); const base = { ...emptyForm(), sportCode: 'VOLLEYBALL', name: 'Monsoon Cup' };
     expect(buildCompetition({ ...base, vb: { ...base.vb, maxEntries: '3' } }).error).toMatch(/too few/);
-    expect(buildCompetition({ ...base, vb: { ...base.vb, teamSize: '12' } }).error).toMatch(/Team size/);
-    expect(buildCompetition({ ...base, vb: { ...base.vb, fixtureType: 'ROUND_ROBIN' } }).body?.categories[0]).not.toHaveProperty('groupCount');
+    expect(buildCompetition({ ...base, vb: { ...base.vb, fixtureType: 'ROUND_ROBIN' } }).body?.categories[0]).not.toHaveProperty('poolCount');
   });
 });

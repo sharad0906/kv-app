@@ -18,7 +18,7 @@ test('VJ4 session queues a volleyball team match with guests', async ({ browser 
 
 test('VJ5 tournament: join with a saved team, pools then knockout, table, awards', async ({ browser }) => {
   const org = await tk(PH.coach); const users = await Promise.all(['Vta', 'Vtb', 'Vtc', 'Vtd'].map((x) => fresh(x)));
-  const c = await call(org, 'POST', '/competitions', { name: `VJ5 Cup ${Date.now() % 100000}`, sportCode: 'VOLLEYBALL', categories: [{ category: 'TEAM', fixtureType: 'POOLS_KNOCKOUT', format: 'BEST_OF_3', pointsPerGame: 25, deuce: true, maxEntries: 4, groupCount: 2, advancePerGroup: 1, teamSize: 6, liberoEnabled: false }] });
+  const c = await call(org, 'POST', '/competitions', { name: `VJ5 Cup ${Date.now() % 100000}`, sportCode: 'VOLLEYBALL', categories: [{ category: 'TEAM', fixtureType: 'POOLS_KO', format: 'BEST_OF_3', pointsPerGame: 25, deuce: true, maxEntries: 4, poolCount: 2, advancePerPool: 1, volleyball: { setsToWin: 2, pointsPerSet: 25, liberoEnabled: false } }] });
   await call(org, 'PATCH', `/competitions/${c.id}`, { status: 'ENTRIES_OPEN' });
   const teams: any[] = []; for (const [i, u] of users.entries()) teams.push(await call(u.t, 'POST', '/teams', { name: `VJ5 Team ${i + 1} ${Date.now() % 10000}`, sportCode: 'VOLLEYBALL', members: [{ role: 'STARTER', playerId: u.playerId }, ...guests(5, `T${i}`)] }));
   // team 1 joins in the UI with its saved roster
@@ -28,7 +28,7 @@ test('VJ5 tournament: join with a saved team, pools then knockout, table, awards
   await expect(p.getByTestId('team-roster').first()).toContainText('T0', { timeout: 15000 });
   for (const [i, u] of users.entries()) if (i) await call(u.t, 'POST', `/competitions/${c.id}/entries`, { category: 'TEAM', playerId: u.playerId, teamId: teams[i].id });
   await call(org, 'PATCH', `/competitions/${c.id}`, { status: 'ENTRIES_CLOSED' });
-  const fx = await call(org, 'POST', `/competitions/${c.id}/fixture`, { category: 'TEAM', fixtureType: 'POOLS_KNOCKOUT' }); expect((fx.groups ?? []).length).toBe(2);
+  const fx = await call(org, 'POST', `/competitions/${c.id}/fixture`, { category: 'TEAM', fixtureType: 'POOLS_KO' }); expect((fx.pools ?? []).length).toBe(2);
   const f = await mobilePage(browser, users[0].t, `/tournament/${c.id}/fixture?category=TEAM`); await expect(f.getByTestId('rr-table').first()).toBeVisible({ timeout: 15000 });
   await expect(f.getByText('Pts').first()).toBeVisible(); await expect(f.getByText('Sets').first()).toBeVisible(); await f.screenshot({ path: 'shots/after/vb-tournament-table.png', fullPage: true });
 });

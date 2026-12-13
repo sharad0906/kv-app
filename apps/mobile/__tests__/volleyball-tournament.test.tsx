@@ -9,7 +9,7 @@ test('round-robin cells: Pts, W, L, sets, points', () => {
   expect(vbCells({ points: 7, wins: 2, losses: 1, setsWon: 7, setsLost: 4, pointsFor: 180, pointsAgainst: 160 })).toEqual([7, 2, 1, '7-4', '180-160']);
 });
 test('pools give one block each, else the single table', () => {
-  expect(tableBlocks({ groups: [{ name: 'A', table: [{ label: 'x' }] }, { name: 'B', table: [] }] }).map((b) => b.name)).toEqual(['A', 'B']);
+  expect(tableBlocks({ pools: [{ poolNo: 1, name: 'A', table: [{ label: 'x' }] }, { poolNo: 2, name: 'B', table: [] }] }).map((b) => b.name)).toEqual(['A', 'B']);
   expect(tableBlocks({ table: [{ label: 'x' }] })).toHaveLength(1); expect(tableBlocks({})).toEqual([]);
 });
 test('roster under a team, libero marked', () => { expect(rosterLine({ members: [{ displayName: 'Asha' }, { displayName: 'Mira', role: 'LIBERO' }] })).toBe('Asha, Mira (L)'); });

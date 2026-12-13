@@ -6974,6 +6974,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/competitions/{id}/awards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Volleyball tournament awards (CC-40): stats summed over DETAILED confirmed matches, same formulas as a match; needs 50% of the team matches and at least 2 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompetitionAwards"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/selector/players": {
         parameters: {
             query?: never;
@@ -10575,14 +10615,25 @@ export interface components {
         };
         /** @enum {string} */
         CompetitionStatus: "DRAFT" | "ENTRIES_OPEN" | "ENTRIES_CLOSED" | "LIVE" | "COMPLETED" | "CANCELLED";
-        /** @enum {string} */
-        FixtureType: "KNOCKOUT" | "ROUND_ROBIN";
+        /**
+         * @description POOLS_KO = volleyball teams only (CC-40)
+         * @enum {string}
+         */
+        FixtureType: "KNOCKOUT" | "ROUND_ROBIN" | "POOLS_KO";
         CompetitionCategory: {
             category?: components["schemas"]["MatchCategory"];
             fixtureType?: components["schemas"]["FixtureType"];
             format?: components["schemas"]["MatchFormat"];
             /** @enum {integer} */
-            pointsPerGame?: 11 | 15 | 21;
+            pointsPerGame?: 11 | 15 | 21 | 25;
+            /** @description TEAM category only (CC-40): {setsToWin 1|2|3 (default 2), pointsPerSet 15|21|25, decidingSetPoints, liberoEnabled}; teams are 6-a-side rotation */
+            volleyball?: {
+                [key: string]: unknown;
+            };
+            /** @description POOLS_KO: number of pools (2-8) */
+            poolCount?: number | null;
+            /** @description POOLS_KO: teams through per pool; poolCount x advancePerPool must be 2, 4, 8 or 16 */
+            advancePerPool?: number | null;
             deuce?: boolean;
             maxEntries?: number | null;
             entriesCount?: number;
@@ -10639,8 +10690,16 @@ export interface components {
         };
         CompetitionEntryCreate: {
             category: components["schemas"]["MatchCategory"];
-            /** Format: uuid */
-            playerId: string;
+            /**
+             * Format: uuid
+             * @description category TEAM (CC-40): a saved volleyball team you manage; 6 starters, no guests; roster is snapshotted
+             */
+            teamId?: string;
+            /**
+             * Format: uuid
+             * @description badminton categories
+             */
+            playerId?: string;
             /**
              * Format: uuid
              * @description doubles; the partner must accept
@@ -10655,6 +10714,13 @@ export interface components {
             status?: "PENDING_PARTNER" | "PENDING_PARENT" | "CONFIRMED" | "WITHDRAWN";
             players?: components["schemas"]["PlayerCard"][];
             seed?: number | null;
+            /**
+             * Format: uuid
+             * @description TEAM entries (CC-40)
+             */
+            teamId?: string;
+            teamName?: string | null;
+            poolNo?: number | null;
         };
         FixtureGenerate: {
             category: components["schemas"]["MatchCategory"];
@@ -10666,10 +10732,15 @@ export interface components {
             rounds?: {
                 roundNo?: number;
                 name?: string;
+                /**
+                 * @description TEAM only (CC-40)
+                 * @enum {string}
+                 */
+                stage?: "POOL" | "ROUND_ROBIN" | "KNOCKOUT";
                 matches?: components["schemas"]["Match"][];
             }[];
-            /** @description round robin standings */
-            table?: {
+            /** @description round robin standings. TEAM (CC-40): points 3/2/1/0 plus teamId, losses, points, setsWon, setsLost, setRatio (null = no set lost), pointsFor, pointsAgainst, pointRatio; ranked by points, wins, set ratio, point ratio, head to head */
+            table?: ({
                 /** Format: uuid */
                 entryId?: string;
                 label?: string;
@@ -10678,7 +10749,45 @@ export interface components {
                 gameDiff?: number;
                 pointDiff?: number;
                 rank?: number;
+            } & {
+                [key: string]: unknown;
+            })[];
+            /** @description POOLS_KO (CC-40): one table per pool; pool matches carry poolNo, knockout rounds follow the pool rounds and fill when every pool match is confirmed */
+            pools?: {
+                poolNo?: number;
+                name?: string;
+                table?: {
+                    [key: string]: unknown;
+                }[];
             }[];
+        };
+        CompetitionAwards: {
+            /** Format: uuid */
+            competitionId: string;
+            /** @enum {string} */
+            category?: "TEAM";
+            /** @description true once the tournament is COMPLETED; the MVP x1.1 boost goes to the champion team then */
+            final: boolean;
+            minMatchesRule?: string;
+            /** @description DETAILED confirmed matches summed */
+            matchesCounted?: number;
+            awards: ({
+                /** @enum {string} */
+                award?: "MVP" | "BEST_SMASHER" | "BEST_BLOCKER" | "BEST_DEFENDER" | "BEST_LIBERO" | "BEST_SETTER";
+                /** Format: uuid */
+                playerId?: string;
+                displayName?: string;
+                /** Format: uuid */
+                teamId?: string | null;
+                teamName?: string | null;
+                score?: number;
+                matches?: number;
+                stats?: {
+                    [key: string]: unknown;
+                };
+            } & {
+                [key: string]: unknown;
+            })[];
         };
         SelectorPlayer: {
             /** Format: uuid */

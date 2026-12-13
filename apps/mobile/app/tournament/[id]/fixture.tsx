@@ -78,13 +78,13 @@ export default function Fixture() {
   const { t } = useTranslation(); const { id, category } = useLocalSearchParams<{ id: string; category: Category }>(); const q = useFixture(id, category); const f = q.data;
   if (q.isLoading) return <Screen><PlayHeader title={t('tour.fixture')} /><Skeleton height={200} round={16} /></Screen>;
   if (q.isError || !f) return <Screen><PlayHeader title={t('tour.fixture')} /><ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /></Screen>;
-  const rr = f.fixtureType === 'ROUND_ROBIN'; const pools = !!(f as FixtureX).groups?.length; type R = NonNullable<Schemas['Fixture']['rounds']>[number] & { stage?: string };
+  const rr = f.fixtureType === 'ROUND_ROBIN'; const pools = !!(f as FixtureX).pools?.length; type R = NonNullable<Schemas['Fixture']['rounds']>[number] & { stage?: string };
   const all = (f.rounds ?? []) as R[]; const poolRounds = pools ? all.filter((r) => r.stage !== 'KNOCKOUT') : rr ? all : []; const koRounds = rr ? [] : pools ? all.filter((r) => r.stage === 'KNOCKOUT') : all;
   return (
     <Screen onRefresh={() => { void q.refetch(); }} refreshing={q.isRefetching}>
       <PlayHeader title={`${t('tour.fixture')} · ${t(`play.${f.category}`)}`} />
       {!f.rounds?.length ? <EmptyState icon="trophy" title={t('tour.noFixture')} /> : null}
-      {rr || (f as FixtureX).groups?.length ? tableBlocks(f as FixtureX).map((b, bi) => <RrTable key={bi} name={b.name} rows={b.rows} vb={f.category === 'TEAM'} />) : null}
+      {rr || (f as FixtureX).pools?.length ? tableBlocks(f as FixtureX).map((b, bi) => <RrTable key={bi} name={b.name} rows={b.rows} vb={f.category === 'TEAM'} />) : null}
       {rr || pools ? poolRounds.map((r) => (
         <View key={r.roundNo} style={{ gap: 8 }}><SectionTitle title={r.name ?? ''} />{(r.matches ?? []).map((m) => <MatchBox key={m.id} m={m} w="100%" />)}</View>
       )) : null}

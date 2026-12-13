@@ -15,11 +15,10 @@ function VbFields({ f, set }: { f: CompForm; set: (p: Partial<CompForm>) => void
     <div className="space-y-2 rounded-md border border-line p-2.5" aria-label="Team entries">
       <p className="font-bold">Teams (saved rosters join; players are listed under each team)</p>
       <div className="grid grid-cols-2 gap-2 text-sm md:grid-cols-3">
-        <label>Fixture<select className={sel} value={v.fixtureType} onChange={(e) => setV({ fixtureType: e.target.value as never })}><option value="POOLS_KNOCKOUT">Pools then knockout</option><option value="KNOCKOUT">Knockout</option><option value="ROUND_ROBIN">Round robin</option></select></label>
+        <label>Fixture<select className={sel} value={v.fixtureType} onChange={(e) => setV({ fixtureType: e.target.value as never })}><option value="POOLS_KO">Pools then knockout</option><option value="KNOCKOUT">Knockout</option><option value="ROUND_ROBIN">Round robin</option></select></label>
         <label>Sets<select className={sel} value={v.setsToWin} onChange={(e) => setV({ setsToWin: Number(e.target.value) as never })}><option value={3}>Best of 5</option><option value={2}>Best of 3</option></select></label>
-        <Field label="Team size (players on court)" inputMode="numeric" value={v.teamSize} onChange={(e) => setV({ teamSize: e.target.value })} />
         <Field label="Max teams" inputMode="numeric" value={v.maxEntries} onChange={(e) => setV({ maxEntries: e.target.value })} />
-        {v.fixtureType === 'POOLS_KNOCKOUT' ? <><Field label="Pools" inputMode="numeric" value={v.groupCount} onChange={(e) => setV({ groupCount: e.target.value })} /><Field label="Teams advancing per pool" inputMode="numeric" value={v.advancePerGroup} onChange={(e) => setV({ advancePerGroup: e.target.value })} /></> : null}
+        {v.fixtureType === 'POOLS_KO' ? <><Field label="Pools" inputMode="numeric" value={v.groupCount} onChange={(e) => setV({ groupCount: e.target.value })} /><Field label="Teams advancing per pool" inputMode="numeric" value={v.advancePerGroup} onChange={(e) => setV({ advancePerGroup: e.target.value })} /></> : null}
       </div>
       <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={v.liberoEnabled} onChange={(e) => setV({ liberoEnabled: e.target.checked })} />Libero allowed (25 points per set, deciding set to 15)</label>
     </div>
@@ -62,7 +61,7 @@ function Builder({ onDone }: { onDone: (id: string) => void }) {
 }
 
 type Row = { entryId?: string; label?: string; rank?: number; played?: number; wins?: number; losses?: number; points?: number; setsWon?: number; setsLost?: number; pointsFor?: number; pointsAgainst?: number; gameDiff?: number; pointDiff?: number };
-const tables = (f: { table?: unknown; groups?: unknown }): { name?: string; rows: Row[] }[] => { const g = f.groups as { name?: string; table?: Row[] }[] | undefined; return g?.length ? g.map((x) => ({ name: x.name, rows: x.table ?? [] })) : (f.table as Row[] | undefined)?.length ? [{ rows: f.table as Row[] }] : []; };
+const tables = (f: { table?: unknown; pools?: unknown }): { name?: string; rows: Row[] }[] => { const g = f.pools as { poolNo?: number; name?: string; table?: Row[] }[] | undefined; return g?.length ? g.map((x) => ({ name: x.name ?? String(x.poolNo ?? ''), rows: x.table ?? [] })) : (f.table as Row[] | undefined)?.length ? [{ rows: f.table as Row[] }] : []; };
 
 function Fixture({ id, category }: { id: string; category: Schemas['MatchCategory'] }) {
   const q = useCompFixture(id, category); const f = q.data; if (!f) return <p className="text-sm text-muted">{q.isLoading ? 'Loading…' : 'Fixture not drawn yet.'}</p>;

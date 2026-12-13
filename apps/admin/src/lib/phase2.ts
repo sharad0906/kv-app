@@ -5,9 +5,9 @@ export const CATEGORIES: BCat[] = ['SINGLES', 'DOUBLES', 'MIXED_DOUBLES'];
 export const catLabel = (c?: string) => ({ SINGLES: 'Singles', DOUBLES: 'Doubles', MIXED_DOUBLES: 'Mixed doubles', TEAM: 'Teams' } as Record<string, string>)[c ?? ''] ?? c ?? '';
 
 export type CatForm = { on: boolean; fixtureType: Schemas['FixtureType']; format: Schemas['MatchFormat']; pointsPerGame: 11 | 15 | 21; deuce: boolean; maxEntries: string };
-/** Volleyball team tournament (V6). Shapes assumed until CC-40+: category TEAM, fixtureType KNOCKOUT|ROUND_ROBIN|POOLS_KNOCKOUT, groupCount, advancePerGroup, teamSize, liberoEnabled. */
-export type VbForm = { fixtureType: 'KNOCKOUT' | 'ROUND_ROBIN' | 'POOLS_KNOCKOUT'; setsToWin: 2 | 3; teamSize: string; liberoEnabled: boolean; maxEntries: string; groupCount: string; advancePerGroup: string };
-export const emptyVb = (): VbForm => ({ fixtureType: 'POOLS_KNOCKOUT', setsToWin: 3, teamSize: '6', liberoEnabled: true, maxEntries: '6', groupCount: '2', advancePerGroup: '2' });
+/** Volleyball team tournament (V6). CC-40: category TEAM, fixtureType KNOCKOUT|ROUND_ROBIN|POOLS_KO, poolCount, advancePerPool, volleyball{}; team size is fixed at 6. */
+export type VbForm = { fixtureType: 'KNOCKOUT' | 'ROUND_ROBIN' | 'POOLS_KO'; setsToWin: 2 | 3; liberoEnabled: boolean; maxEntries: string; groupCount: string; advancePerGroup: string };
+export const emptyVb = (): VbForm => ({ fixtureType: 'POOLS_KO', setsToWin: 3, liberoEnabled: true, maxEntries: '6', groupCount: '2', advancePerGroup: '2' });
 export type CompForm = { vb: VbForm; sportCode: string; name: string; description: string; venueName: string; startsOn: string; endsOn: string; funCommentary: boolean; cats: Record<BCat, CatForm> };
 export const emptyCat = (on = false): CatForm => ({ on, fixtureType: 'KNOCKOUT', format: 'BEST_OF_3', pointsPerGame: 21, deuce: true, maxEntries: '' });
 export const emptyForm = (): CompForm => ({ vb: emptyVb(), sportCode: 'BADMINTON', name: '', description: '', venueName: '', startsOn: '', endsOn: '', funCommentary: false, cats: { SINGLES: emptyCat(true), DOUBLES: emptyCat(), MIXED_DOUBLES: emptyCat() } });
@@ -39,16 +39,15 @@ export function buildCompetition(f: CompForm): { body?: Schemas['CompetitionCrea
 function buildVbCompetition(f: CompForm, name: string): { body?: Schemas['CompetitionCreate']; error?: string } {
   const v = f.vb; const int = (x: string) => (x.trim() !== '' && Number.isInteger(Number(x)) ? Number(x) : NaN);
   if (f.startsOn && f.endsOn && f.endsOn < f.startsOn) return { error: 'End date is before the start date' };
-  const size = int(v.teamSize); if (!(size >= 1 && size <= 9)) return { error: 'Team size must be 1 to 9' };
   const max = v.maxEntries.trim() ? int(v.maxEntries) : NaN; if (v.maxEntries.trim() && !(max >= 2)) return { error: 'Max teams must be 2 or more' };
   let pools = {} as Record<string, number>;
-  if (v.fixtureType === 'POOLS_KNOCKOUT') {
+  if (v.fixtureType === 'POOLS_KO') {
     const g = int(v.groupCount), a = int(v.advancePerGroup); if (!(g >= 2 && g <= 8)) return { error: 'Pools: 2 to 8 groups' }; if (!(a >= 1)) return { error: 'Teams advancing per pool must be 1 or more' };
-    if (Number.isFinite(max) && max < g * Math.max(2, a)) return { error: 'Max teams is too few for these pools' }; pools = { groupCount: g, advancePerGroup: a };
+    if (![2, 4, 8, 16].includes(g * a)) return { error: 'Pools times teams advancing must be 2, 4, 8 or 16' }; if (Number.isFinite(max) && max < g * Math.max(2, a)) return { error: 'Max teams is too few for these pools' }; pools = { poolCount: g, advancePerPool: a };
   }
   return { body: { name, sportCode: 'VOLLEYBALL' as never, funCommentary: f.funCommentary,
     ...(f.description.trim() ? { description: f.description.trim() } : {}), ...(f.venueName.trim() ? { venueName: f.venueName.trim() } : {}), ...(f.startsOn ? { startsOn: f.startsOn } : {}), ...(f.endsOn ? { endsOn: f.endsOn } : {}),
-    categories: [{ category: 'TEAM', fixtureType: v.fixtureType as never, format: v.setsToWin === 3 ? 'BEST_OF_5' : 'BEST_OF_3', pointsPerGame: 25 as never, deuce: true, ...(Number.isFinite(max) ? { maxEntries: max } : {}), teamSize: size, liberoEnabled: v.liberoEnabled, ...pools } as never] } };
+    categories: [{ category: 'TEAM', fixtureType: v.fixtureType as never, format: v.setsToWin === 3 ? 'BEST_OF_5' : 'BEST_OF_3', pointsPerGame: 25 as never, deuce: true, ...(Number.isFinite(max) ? { maxEntries: max } : {}), volleyball: { setsToWin: v.setsToWin, pointsPerSet: 25, liberoEnabled: v.liberoEnabled }, ...pools } as never] } };
 }
 
 /** Status flow DRAFT > ENTRIES_OPEN > ENTRIES_CLOSED > LIVE > COMPLETED. */
