@@ -40,8 +40,8 @@ export function nextMatchAt(items: Pick<Schemas['Match'], 'status' | 'scheduledA
 /** Sports selectable on a board: Progress over enrolled sports, Players over played sports; neither persona -> browse all. */
 /** Sports a leaderboard type may show. Own sports = enrolled, then played, then the sports chosen at onboarding (Me.sportCodes).
  * PROGRESS uses enrolled sports, else chosen; COACH/ACADEMY/PLAYER use own sports, else every sport. PLAYER boards only exist for
- * PLAYER_BOARD_SPORTS (match scoring is badminton-only): other sports show a 'coming soon' state, never someone else's sport. */
-export const PLAYER_BOARD_SPORTS = ['BADMINTON'];
+ * PLAYER_BOARD_SPORTS (match scoring: badminton and volleyball): other sports show a 'coming soon' state, never someone else's sport. */
+export const PLAYER_BOARD_SPORTS = ['BADMINTON', 'VOLLEYBALL'];
 export function boardSports(type: 'PROGRESS' | 'PLAYER' | 'COACH' | 'ACADEMY', all: string[], enrolled: string[], played: string[], chosen: string[] = []): string[] {
   const ok = (xs: string[]) => [...new Set(xs)].filter((c) => all.includes(c));
   if (type === 'PROGRESS') { const e = ok(enrolled); return e.length ? e : ok(chosen).length ? ok(chosen) : all; }

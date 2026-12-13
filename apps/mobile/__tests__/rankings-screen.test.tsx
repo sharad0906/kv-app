@@ -16,7 +16,7 @@ test('a new Volleyball student never sees Football or Badminton, and no raw keys
   expect(screen.getByText('Coach rankings appear once coaches of this sport in your area get reviews.')).toBeTruthy();
   await fireEvent.press(screen.getByText('Players'));
   expect(screen.getByLabelText('Sport: Volleyball')).toBeTruthy(); expect(screen.queryByText(/Badminton$/)).toBeNull();
-  expect(screen.getByText('Volleyball player rankings are coming soon')).toBeTruthy();
+  expect(screen.queryByText('Volleyball player rankings are coming soon')).toBeNull(); // FE-113: the board replaces the coming-soon state (D-196)
   expect(screen.queryByText(/rank\./)).toBeNull();
-  expect(mockBoard).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'PLAYER', sportCode: undefined })); // no Volleyball PLAYER query
+  expect(mockBoard).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'PLAYER', sportCode: 'VOLLEYBALL' }));
 });
