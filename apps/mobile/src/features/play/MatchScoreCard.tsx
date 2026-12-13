@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
-import { Avatar, Card, Icon, Text, type IconName } from '@kv/ui';
+import { Avatar, Card, Icon, Text, sportIcon, type IconName } from '@kv/ui';
+import { sportColor, sportLabel } from '../../lib/sport';
 import { cardMeta, cardRows, cardVenue, liveContext, type Match } from './util';
 
 
@@ -36,6 +37,16 @@ export function StatusPill({ status }: { status: string }) {
       {st.icon ? <Icon name={st.icon} size={12} color={st.fg} /> : null}<Text variant="xs" weight={700} color={st.fg}>{t(`play.status.${status}`)}</Text></View>);
 }
 
+/** Sport tag: a solid sport-colour disc with the sport glyph and the sport name in bold sport colour (so a multi-sport live feed reads at a glance). */
+export function SportTag({ code }: { code?: string | null }) {
+  const { t } = useTranslation(); if (!code) return null; const c = sportColor(code, colors.primary); const name = sportLabel(code, t);
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: `${c}14`, borderRadius: 999, paddingLeft: 3, paddingRight: 10, paddingVertical: 3 }} testID="sport-tag" accessibilityLabel={name}>
+      <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: c, alignItems: 'center', justifyContent: 'center' }}><Icon name={sportIcon(code)} size={12} color="#fff" /></View>
+      <Text variant="xs" weight={800} color={c} style={{ letterSpacing: 0.3 }}>{name}</Text>
+    </View>);
+}
+
 /**
  * One scorecard for every match list: context header + status pill, a "date | format | venue" line and one row per side
  * (games won and the current or per-game score on the right, the leader in bold).
@@ -45,7 +56,11 @@ export function MatchScoreCard({ m, onPress, width, testID = 'match-card', headR
   const meta = cardMeta({ ...m, venueName: null, cityName: null, court: null }, { played: t('play.played'), created: t('play.created'), liveStarted: t('play.liveStarted'), today: t('play.today') }, t(`play.${m.format}`));
   const venue = cardVenue(m); const head = { color: colors.muted, letterSpacing: 0.6 } as const;
   return (
-    <Card onPress={onPress} accessibilityLabel={`${rows[0].name} ${t('play.vs')} ${rows[1].name}`} style={{ gap: 6, ...(width ? { width } : { alignSelf: 'stretch' }) }} testID={testID}>
+    <Card onPress={onPress} accessibilityLabel={`${sportLabel(m.sportCode, t)} · ${rows[0].name} ${t('play.vs')} ${rows[1].name}`} style={{ gap: 6, overflow: 'hidden', ...(width ? { width } : { alignSelf: 'stretch' }) }} testID={testID}>
+      {m.sportCode ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 4, backgroundColor: sportColor(m.sportCode, colors.primary) }} testID="sport-accent" /> : null}
+      <View style={{ flexDirection: 'row', justifyContent: m.sportCode ? 'space-between' : 'flex-end', alignItems: 'center', gap: 8, marginTop: m.sportCode ? 2 : 0 }}>
+        <SportTag code={m.sportCode} /><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{headRight}<StatusPill status={m.status} /></View>
+      </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
         <View style={{ flex: 1, gap: 2 }}>
           <Text size={15} weight={800} numberOfLines={1} testID="match-context">{ctx}</Text>
@@ -55,7 +70,6 @@ export function MatchScoreCard({ m, onPress, width, testID = 'match-card', headR
             {hint ? <Text variant="xs" weight={800} color={colors.accent}>{hint}</Text> : null}
           </View>
         </View>
-        {headRight}<StatusPill status={m.status} />
       </View>
       <View style={{ gap: 8, marginTop: 6 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>

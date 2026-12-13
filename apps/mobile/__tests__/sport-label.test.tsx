@@ -36,3 +36,11 @@ it('no source renders a raw sport code as text', () => {
   }
   expect(bad).toEqual([]);
 });
+
+it('every match card names its sport in the sport colour (multi-sport Live now)', async () => {
+  const live = (id: string, sportCode: string) => ({ id, status: 'LIVE', sportCode, category: 'SINGLES', format: 'BEST_OF_3', pointsPerGame: 21, slots: [], games: [] });
+  await render(<MatchScoreCard m={live('b', 'BADMINTON')} onPress={() => undefined} />);
+  expect(screen.getByTestId('sport-tag')).toBeTruthy(); expect(screen.getByText('Badminton')).toBeTruthy(); expect(screen.getByTestId('sport-accent')).toBeTruthy();
+  await render(<MatchScoreCard m={live('v', 'VOLLEYBALL')} onPress={() => undefined} />);
+  expect(screen.getByText('Volleyball')).toBeTruthy(); expect(screen.getByTestId('live-pill')).toBeTruthy();
+});
