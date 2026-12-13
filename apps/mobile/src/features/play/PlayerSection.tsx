@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { Button, Card, Pill, Skeleton, StatTile, Text } from '@kv/ui';
 import { useCareer, useForm, useH2H } from '../../api/matches';
+import type { AwardCount } from '../../api/awards';
+import { AwardBadges } from '../volleyball/Awards';
 import { h2hRecord, pctText, perMatch } from './util';
 
 export function FormDots({ results }: { results?: string[] }) {
@@ -35,8 +37,9 @@ export function PlayerSection({ playerId, sportCode, other }: { playerId: string
       <Card style={{ gap: 4 }}>
         <Text weight={700}>{t('play.career')}</Text>
         <Text variant="sm" color={colors.muted}>{t('play.gamesPts', { gf: d.gamesFor, ga: d.gamesAgainst, pf: d.pointsFor, pa: d.pointsAgainst })}</Text>
-        <Text variant="sm" color={colors.muted}>{t('play.perMatch', { s: perMatch(d.perMatch?.smashes), u: perMatch(d.perMatch?.unforcedErrors), f: perMatch(d.perMatch?.serviceFaults) })}</Text>
+        {sportCode === 'VOLLEYBALL' ? null : <Text variant="sm" color={colors.muted}>{t('play.perMatch', { s: perMatch(d.perMatch?.smashes), u: perMatch(d.perMatch?.unforcedErrors), f: perMatch(d.perMatch?.serviceFaults) })}</Text>}
       </Card>
+      {sportCode === 'VOLLEYBALL' ? <AwardBadges counts={(d as { awardCounts?: AwardCount[] }).awardCounts} /> : null}
       {other && h.data && (h.data.wins + h.data.losses > 0) ? (
         <Card style={{ gap: 6 }} testID="h2h"><Text weight={700}>{t('play.h2h')}</Text><Text size={22} weight={800} color={colors.primary}>{h2hRecord(h.data)}</Text>
           {h.data.pointsFor != null ? <Text variant="xs" color={colors.muted}>{t('play.h2hPts', { a: h.data.pointsFor, b: h.data.pointsAgainst ?? 0 })}</Text> : null}

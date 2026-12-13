@@ -15,6 +15,7 @@ import { SportChips } from './Views';
 import { MATCH_GROUPS, activeMatchGroup, matchGroup, type MatchGroup } from './matchFilter';
 import type { Schemas } from '@kv/api-client';
 import { sportLabel } from '../../lib/sport';
+import { HighlightsCard } from '../volleyball/Awards';
 
 /** Playing view: matches only. Everything here comes from played sports, never from training. */
 export function PlayingHome({ me, playerId, sport, sports, onSport, mySp }: { me?: Schemas['Me']; playerId?: string; sport?: string; sports: string[]; onSport: (c: string) => void; mySp?: string[] }) {
@@ -42,6 +43,7 @@ export function PlayingHome({ me, playerId, sport, sports, onSport, mySp }: { me
       {flt ? (<><SectionHead title={`${t('play.myMatches')} (${recentAll.length})`} action={t('play.seeAll')} onAction={() => router.push('/match/mine')} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} testID="match-filter" accessibilityRole="tablist">{MATCH_GROUPS.map((g) => <Chip key={g} label={`${t(`play.flt.${g}`)} (${counts[g]})`} active={flt === g} disabled={!counts[g]} onPress={() => setPick(g)} />)}</View>
         {recent.map((m) => <MatchCard key={m.id} m={m} onPress={() => router.push(`/match/${m.id}` as never)} />)}</>) : null}
+      {sport === 'VOLLEYBALL' ? <HighlightsCard /> : null}
       <LiveNowStrip items={liveNow.items} />
       {rows.length ? (<><SectionHead title={t('persona.topPlayers', { sport: sportLabel(sport, t) })} action={t('home.seeAll')} onAction={() => router.push('/rankings')} /><BoardTeaser rows={rows} me={board.data?.pages?.[0]?.me} /></>) : null}
     </View>
