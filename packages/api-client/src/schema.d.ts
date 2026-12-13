@@ -8035,6 +8035,243 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My teams (mine=true) or teams of a sport searchable by name (q) to pick an opponent; max 50 (CC-34) */
+        get: {
+            parameters: {
+                query?: {
+                    mine?: boolean;
+                    sportCode?: string;
+                    q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items?: components["schemas"]["Team"][];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a saved team (volleyball): name, players and guests with roles STARTER/BENCH/LIBERO (bench <= 4, libero <= 1). The creator manages it. Roster size is checked when the team is used in a match (CC-34) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TeamCreate"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Team"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teams/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Team"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Manager renames the team and/or replaces its members (CC-34) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        members?: components["schemas"]["TeamMemberInput"][];
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Team"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/teams/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TeamMemberInput"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Team"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teams/{id}/members/{memberId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    memberId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Team"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/competitions/{id}/follow": {
         parameters: {
             query?: never;
@@ -9567,9 +9804,57 @@ export interface components {
             createdAt?: string;
             volleyball?: components["schemas"]["VolleyballMatch"];
         };
+        TeamMemberInput: {
+            /**
+             * Format: uuid
+             * @description a player you own or any adult player; give playerId or guestName
+             */
+            playerId?: string;
+            guestName?: string;
+            /**
+             * @default STARTER
+             * @enum {string}
+             */
+            role: "STARTER" | "BENCH" | "LIBERO";
+            jerseyNo?: number;
+        };
+        TeamCreate: {
+            name: string;
+            /** @default VOLLEYBALL */
+            sportCode: string;
+            members?: components["schemas"]["TeamMemberInput"][];
+        };
+        Team: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            sportCode: string;
+            /** Format: uuid */
+            ownerUserId?: string;
+            isMine: boolean;
+            /** Format: date-time */
+            createdAt?: string;
+            counts: {
+                starters?: number;
+                bench?: number;
+                libero?: number;
+            };
+            members: {
+                /** Format: uuid */
+                id?: string;
+                /** Format: uuid */
+                playerId?: string | null;
+                isGuest?: boolean;
+                displayName?: string;
+                initials?: string;
+                /** @enum {string} */
+                role?: "STARTER" | "BENCH" | "LIBERO";
+                jerseyNo?: number | null;
+                order?: number;
+                isMine?: boolean;
+            }[];
+        };
         VolleyballSettings: {
-            /** @enum {string} */
-            variant?: "INDOOR" | "BEACH";
             /** @description players per side, all on court (D-162) */
             teamSize?: number;
             /**
@@ -9583,7 +9868,7 @@ export interface components {
              */
             setsToWin?: 1 | 2 | 3;
             /**
-             * @description default 25 indoor, 21 beach
+             * @description default 25 (indoor only, D-176)
              * @enum {integer}
              */
             pointsPerSet?: 15 | 21 | 25;
@@ -9596,6 +9881,13 @@ export interface components {
         VolleyballMatch: components["schemas"]["VolleyballSettings"] & {
             teamNames?: {
                 side1?: string | null;
+                side2?: string | null;
+            };
+            /** @description saved team behind each side (CC-34) */
+            teamIds?: {
+                /** Format: uuid */
+                side1?: string | null;
+                /** Format: uuid */
                 side2?: string | null;
             };
             /** @description starting lineup per set and side (ROTATION mode); positions 1-6, slotNo identifies the roster entry */
@@ -9676,12 +9968,22 @@ export interface components {
             court?: string;
             /** Format: date-time */
             scheduledAt?: string;
-            /** @description required when sportCode is VOLLEYBALL (variant, teamSize); category is then TEAM and is ignored on input. Each side needs exactly teamSize STARTER entries, up to 4 BENCH and at most 1 LIBERO. The organiser takes mySideNo (default 1) as STARTER or BENCH (myRole) (CC-31) */
+            /** @description required when sportCode is VOLLEYBALL (teamSize); category is then TEAM and is ignored on input. Each side needs exactly teamSize STARTER entries, up to 4 BENCH and at most 1 LIBERO. The organiser takes mySideNo (default 1) as STARTER or BENCH (myRole) (CC-31) */
             volleyball?: components["schemas"]["VolleyballSettings"];
             teamNames?: {
                 side1?: string;
                 side2?: string;
             };
+            /** @description volleyball (CC-34): per side either teamId (a saved team, yours or an opponent: its members fill the side, do not list players for it; the organiser is not added automatically) or ad-hoc players[] with saveAsTeam{name} to keep them as a new team */
+            sides?: {
+                /** @enum {integer} */
+                sideNo: 1 | 2;
+                /** Format: uuid */
+                teamId?: string;
+                saveAsTeam?: {
+                    name?: string;
+                };
+            }[];
             /** @enum {integer} */
             mySideNo?: 1 | 2;
             /** @enum {string} */

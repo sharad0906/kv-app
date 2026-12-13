@@ -8,8 +8,8 @@ import { MAX_BENCH, onSide, type Member, type Role } from './setup';
 
 type Target = { role: Role } | null;
 /** Roster of one side or one saved team: starters, bench, libero. Players come from the same picker as badminton (search, phone, QR, recent) plus guests (name only). */
-export function RosterEditor({ side, ms, onChange, need, maxStarters = 9, libero, sportCode, exclude = [], needsAccount, lead }: {
-  side: 1 | 2; ms: Member[]; onChange: (next: Member[]) => void; need?: number; maxStarters?: number; libero: boolean; sportCode: string; exclude?: string[]; needsAccount?: boolean; lead?: ReactNode }) {
+export function RosterEditor({ side, ms, onChange, need, maxStarters = 9, libero, sportCode, exclude = [], needsAccount, playersOnly, lead }: {
+  side: 1 | 2; ms: Member[]; onChange: (next: Member[]) => void; need?: number; maxStarters?: number; libero: boolean; sportCode: string; exclude?: string[]; needsAccount?: boolean; playersOnly?: boolean; lead?: ReactNode }) {
   const { t } = useTranslation(); const [target, setTarget] = useState<Target>(null); const [guestFor, setGuestFor] = useState<Target>(null); const [guest, setGuest] = useState('');
   const mine = ms.filter((m) => m.sideNo === side); const starters = onSide(ms, side, 'STARTER'); const bench = onSide(ms, side, 'BENCH'); const lib = onSide(ms, side, 'LIBERO')[0];
   const open = need === undefined ? starters.length < maxStarters : need > 0; const startersDone = need === undefined ? true : need === 0;
@@ -28,7 +28,7 @@ export function RosterEditor({ side, ms, onChange, need, maxStarters = 9, libero
       {bench.length < MAX_BENCH && startersDone ? addRow('BENCH', t('vb.addBench', { n: bench.length, max: MAX_BENCH }), `bench-${side}`) : null}
       {libero ? (lib ? row(lib, 0) : startersDone ? addRow('LIBERO', t('vb.addLibero'), `libero-${side}`) : null) : null}
       <PlayerPicker visible={!!target} onClose={() => setTarget(null)} sideNo={side} sportCode={sportCode} exclude={[...exclude, ...(ms.map((m) => m.playerId).filter(Boolean) as string[])]}
-        onPick={(p) => { if (needsAccount && !p.userId) { toast(t('play.needsAccount'), 'error'); return; } if (target) add({ sideNo: side, role: target.role, label: p.label, playerId: p.playerId, userId: p.userId, invitePhone: p.invitePhone, inviteName: p.inviteName }); }} />
+        onPick={(p) => { if (playersOnly && !p.playerId) { toast(t('vb.teamNoInvite'), 'error'); return; } if (needsAccount && !p.userId) { toast(t('play.needsAccount'), 'error'); return; } if (target) add({ sideNo: side, role: target.role, label: p.label, playerId: p.playerId, userId: p.userId, invitePhone: p.invitePhone, inviteName: p.inviteName }); }} />
       <BottomSheet visible={!!guestFor} onClose={() => setGuestFor(null)} title={t('vb.addGuest')} closeLabel={t('common.close')}>
         <Field label={t('vb.guestName')} value={guest} onChangeText={setGuest} maxLength={40} testID="guest-name" />
         <Text variant="sm" color={colors.muted}>{t('vb.guestHint')}</Text>

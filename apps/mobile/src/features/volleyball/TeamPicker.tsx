@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
 import { BottomSheet, Button, Card, EmptyState, Field, SegmentedControl, Skeleton, Text } from '@kv/ui';
 import { useTeams } from '../../api/teams';
-import { teamLine, type Team } from './teams';
+import { startersOf, teamLine, type Team } from './teams';
 
 /** Pick a saved team: mine, or search another organiser's team by name (D-178). Same sheet pattern as the player picker. */
 export function TeamPicker({ visible, onClose, onPick }: { visible: boolean; onClose: () => void; onPick: (t: Team) => void }) {
@@ -18,8 +18,8 @@ export function TeamPicker({ visible, onClose, onPick }: { visible: boolean; onC
         : !items.length ? <EmptyState icon="ball" title={t(tab === 'MINE' ? 'vb.noTeams' : 'vb.noTeamResults')} body={tab === 'MINE' ? t('vb.noTeamsBody') : undefined} /> : (
         <View style={{ gap: 8 }}>{items.map((x) => (
           <Card key={x.id} onPress={() => { onPick(x); onClose(); }} accessibilityLabel={x.name} testID="team-result" style={{ gap: 2 }}>
-            <Text weight={700}>{x.name}{x.isMine ? '' : x.ownerName ? ` · ${x.ownerName}` : ''}</Text>
-            <Text variant="sm" color={colors.muted} numberOfLines={2}>{t('vb.aSide', { n: x.members.filter((m) => m.role === 'STARTER').length })} · {teamLine(x)}</Text>
+            <Text weight={700}>{x.name}</Text>
+            <Text variant="sm" color={colors.muted} numberOfLines={2}>{t('vb.aSide', { n: startersOf(x) })} · {teamLine(x)}</Text>
           </Card>))}</View>)}
       <Button variant="secondary" compact title={t('vb.manageTeams')} onPress={() => { onClose(); void import('expo-router').then((r) => r.router.push('/teams' as never)); }} />
     </BottomSheet>

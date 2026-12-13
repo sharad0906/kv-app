@@ -37,7 +37,7 @@ describe('buildVolleyballCreate', () => {
   test('builds the V8 body with roles, guests and libero', () => {
     const f = { ...defaultForm(), liberoEnabled: true }; const guest: Member = { sideNo: 2, role: 'BENCH', label: 'G', guestName: 'Gita' }; const lib: Member = { sideNo: 1, role: 'LIBERO', label: 'L', playerId: 'lib' };
     const r = buildVolleyballCreate(f, [...mk(1, 5), ...mk(2, 6), guest, lib], o); const b = r.body as { sportCode: string; volleyball: Record<string, unknown>; players: Record<string, unknown>[] };
-    expect(b.sportCode).toBe('VOLLEYBALL'); expect(b.volleyball).toEqual({ variant: 'INDOOR', teamSize: 6, mode: 'ROTATION', setsToWin: 2, pointsPerSet: 25, decidingSetPoints: 15, liberoEnabled: true });
+    expect(b.sportCode).toBe('VOLLEYBALL'); expect(b.volleyball).toEqual({ teamSize: 6, mode: 'ROTATION', setsToWin: 2, pointsPerSet: 25, decidingSetPoints: 15, liberoEnabled: true });
     expect(b.players).toContainEqual({ sideNo: 2, role: 'BENCH', guestName: 'Gita' }); expect(b.players).toContainEqual({ sideNo: 1, role: 'LIBERO', playerId: 'lib' });
   });
   test('libero dropped when disabled; duplicates and scorer rejected', () => {
@@ -68,12 +68,18 @@ describe('own sports order (D-173)', () => {
 });
 
 import { fitsMatch, membersToTeamBody, teamToMembers, validateTeam } from '../src/features/volleyball/teams';
-describe('saved teams (D-178)', () => {
-  const team = { members: [{ role: 'STARTER' as const, playerId: 'a', displayName: 'A' }, { role: 'STARTER' as const, guestName: 'G', isGuest: true }, { role: 'BENCH' as const, playerId: 'b', displayName: 'B' }] };
-  test('team to side members keeps roles and guests', () => { const ms = teamToMembers(team, 2); expect(ms).toHaveLength(3); expect(ms[1]).toMatchObject({ sideNo: 2, role: 'STARTER', guestName: 'G' }); expect(ms[2].role).toBe('BENCH'); });
+describe('saved teams (D-178, CC-34)', () => {
+  const team = { counts: { starters: 2, bench: 1, libero: 0 }, members: [{ id: '1', role: 'STARTER' as const, playerId: 'a', displayName: 'A', isGuest: false, order: 1 }, { id: '2', role: 'STARTER' as const, isGuest: true, displayName: 'G', order: 2 }, { id: '3', role: 'BENCH' as const, playerId: 'b', displayName: 'B', isGuest: false, order: 3 }] } as never as Parameters<typeof fitsMatch>[0];
+  test('team to editor members keeps roles and guests', () => { const ms = teamToMembers(team, 1); expect(ms).toHaveLength(3); expect(ms[1]).toMatchObject({ role: 'STARTER', guestName: 'G' }); expect(ms[2].role).toBe('BENCH'); });
   test('fits by starter count', () => { expect(fitsMatch(team, 2)).toBe(true); expect(fitsMatch(team, 6)).toBe(false); });
-  test('body and validation', () => {
-    const ms = teamToMembers(team, 1); expect(membersToTeamBody(' Spikers ', 'VOLLEYBALL', ms)).toMatchObject({ name: 'Spikers', members: [{ role: 'STARTER', playerId: 'a' }, { role: 'STARTER', guestName: 'G' }, { role: 'BENCH', playerId: 'b' }] });
+  test('body (player id or guest name only) and validation', () => {
+    const ms = teamToMembers(team, 1); expect(membersToTeamBody(' Spikers ', 'VOLLEYBALL', ms)).toEqual({ name: 'Spikers', sportCode: 'VOLLEYBALL', members: [{ role: 'STARTER', playerId: 'a' }, { role: 'STARTER', guestName: 'G' }, { role: 'BENCH', playerId: 'b' }] });
     expect(validateTeam('x', ms)).toBe('name'); expect(validateTeam('Spikers', [])).toBe('starters'); expect(validateTeam('Spikers', ms)).toBeNull();
+  });
+  test('a side is {teamId} or ad-hoc players + saveAsTeam; team sides list no players', () => {
+    const two = settle({ ...defaultForm(), teamSize: 2 }); const o = { fun: true, scorerMode: 'SELF' as const, scoringMode: 'QUICK' as const };
+    const r = buildVolleyballCreate(two, [{ sideNo: 1, role: 'STARTER', label: 'x', playerId: 'x' }], { ...o, teams: { 2: 'team-2' }, saveAs: { 1: 'Mine' } }).body as { sides: unknown[]; players: { sideNo: number }[]; volleyball: { variant: string } };
+    expect(r.sides).toEqual([{ sideNo: 1, saveAsTeam: { name: 'Mine' } }, { sideNo: 2, teamId: 'team-2' }]); expect(r.players.every((p) => p.sideNo === 1)).toBe(true); expect('variant' in r.volleyball).toBe(false);
+    expect(buildVolleyballCreate(two, [], { ...o, teams: { 1: 'a', 2: 'b' } }).body).toBeDefined();
   });
 });

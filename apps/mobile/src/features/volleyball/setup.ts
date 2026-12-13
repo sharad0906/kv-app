@@ -29,18 +29,18 @@ export const keyOf = (m: Member) => m.playerId ?? m.userId ?? m.invitePhone ?? `
 /** Starters still to fill on a side (side 1 already has me). */
 export const startersNeeded = (f: VbForm, ms: Member[], side: 1 | 2) => Math.max(0, f.teamSize - (side === 1 ? 1 : 0) - onSide(ms, side, 'STARTER').length);
 
-export function buildVolleyballCreate(f: VbForm, ms: Member[], o: { myPlayerId?: string; fun: boolean; locale?: 'en' | 'hi'; scorerMode: 'SELF' | 'USER'; scorerUserId?: string; scoringMode: 'QUICK' | 'DETAILED'; visibility?: string; inSession?: boolean; teamNames?: { side1?: string; side2?: string } }): { body?: Record<string, unknown>; error?: 'players' | 'scorer' | 'duplicate' } {
+export function buildVolleyballCreate(f: VbForm, ms: Member[], o: { myPlayerId?: string; fun: boolean; locale?: 'en' | 'hi'; scorerMode: 'SELF' | 'USER'; scorerUserId?: string; scoringMode: 'QUICK' | 'DETAILED'; visibility?: string; inSession?: boolean; teamNames?: { side1?: string; side2?: string }; teams?: { 1?: string; 2?: string }; saveAs?: { 1?: string; 2?: string } }): { body?: Record<string, unknown>; error?: 'players' | 'scorer' | 'duplicate' } {
   const s = settle(f);
-  for (const sd of [1, 2] as const) if (onSide(ms, sd, 'STARTER').length !== s.teamSize - (sd === 1 ? 1 : 0)) return { error: 'players' };
+  for (const sd of [1, 2] as const) if (!o.teams?.[sd] && onSide(ms, sd, 'STARTER').length !== s.teamSize - (sd === 1 ? 1 : 0)) return { error: 'players' };
   if (o.scorerMode === 'USER' && !o.scorerUserId) return { error: 'scorer' };
-  const keys = ms.map(keyOf); if (new Set(keys).size !== keys.length || (o.myPlayerId && keys.includes(o.myPlayerId))) return { error: 'duplicate' };
+  ms = ms.filter((m) => !o.teams?.[m.sideNo]); const keys = ms.map(keyOf); if (new Set(keys).size !== keys.length || (o.myPlayerId && keys.includes(o.myPlayerId))) return { error: 'duplicate' };
   const players = ms.filter((m) => (m.role === 'LIBERO' ? s.liberoEnabled : true)).map((m) => ({
     sideNo: m.sideNo, role: m.role,
     ...(m.guestName ? { guestName: m.guestName } : o.inSession && m.userId ? { userId: m.userId } : m.playerId ? { playerId: m.playerId } : { invitePhone: m.invitePhone, inviteName: m.inviteName }),
   }));
   return { body: {
     sportCode: 'VOLLEYBALL', funCommentary: o.fun, locale: o.locale, myPlayerId: o.myPlayerId, players,
-    volleyball: { variant: 'INDOOR', teamSize: s.teamSize, mode: s.mode, setsToWin: s.setsToWin, pointsPerSet: s.pointsPerSet, decidingSetPoints: s.setsToWin === 1 ? s.pointsPerSet : DECIDING_POINTS, liberoEnabled: s.liberoEnabled },
-    ...(o.teamNames && (o.teamNames.side1 || o.teamNames.side2) ? { teamNames: o.teamNames } : {}), scorerMode: o.scorerMode, scoringMode: o.scoringMode, ...(o.visibility ? { visibility: o.visibility } : {}), ...(o.scorerMode === 'USER' ? { scorerUserId: o.scorerUserId } : {}),
+    volleyball: { teamSize: s.teamSize, mode: s.mode, setsToWin: s.setsToWin, pointsPerSet: s.pointsPerSet, decidingSetPoints: s.setsToWin === 1 ? s.pointsPerSet : DECIDING_POINTS, liberoEnabled: s.liberoEnabled },
+    ...(o.teams?.[1] || o.teams?.[2] || o.saveAs?.[1] || o.saveAs?.[2] ? { sides: ([1, 2] as const).filter((sd) => o.teams?.[sd] || o.saveAs?.[sd]).map((sd) => ({ sideNo: sd, ...(o.teams?.[sd] ? { teamId: o.teams[sd] } : { saveAsTeam: { name: o.saveAs![sd]! } }) })) } : {}), ...(o.teamNames && (o.teamNames.side1 || o.teamNames.side2) ? { teamNames: o.teamNames } : {}), scorerMode: o.scorerMode, scoringMode: o.scoringMode, ...(o.visibility ? { visibility: o.visibility } : {}), ...(o.scorerMode === 'USER' ? { scorerUserId: o.scorerUserId } : {}),
   } };
 }

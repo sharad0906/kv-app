@@ -11,8 +11,7 @@ import { PlayHeader } from '../play/Header';
 import { PlayerPicker } from '../play/PlayParts';
 import { RosterEditor } from './RosterEditor';
 import { TeamPicker } from './TeamPicker';
-import { fitsMatch, membersToTeamBody, teamToMembers, type Team } from './teams';
-import { useCreateTeam } from '../../api/teams';
+import { fitsMatch, startersOf, teamLine, type Team } from './teams';
 import { defaultScoringMode, defaultVisibility, inviteShareText, VISIBILITIES, type Pick1, type ScoringMode, type Visibility } from '../play/util';
 import { useCreateMatch } from '../../api/matches';
 import { usePlaySession, usePlaySessionActions } from '../../api/playSessions';
@@ -27,22 +26,21 @@ const Group = ({ title, children }: { title: string; children: ReactNode }) => <
 export function VolleyballSetup({ header, sessionId, sport }: { header: ReactNode; sessionId?: string; sport: string }) {
   const { t, i18n } = useTranslation(); const me = useMe(); const { playerId } = useActivePlayer(); const sess = usePlaySession(sessionId); const queue = usePlaySessionActions(sessionId ?? ''); const direct = useCreateMatch(); const create = sessionId ? queue.queueMatch : direct;
   const [f, setF] = useState<VbForm>(defaultForm()); const set = (p: Partial<VbForm>) => setF((x) => settle({ ...x, ...p }));
-  const [ms, setMs] = useState<Member[]>([]); const [names, setNames] = useState<{ 1: string; 2: string }>({ 1: '', 2: '' }); const [saveTeam, setSaveTeam] = useState<{ 1: boolean; 2: boolean }>({ 1: false, 2: false }); const [saved, setSaved] = useState<{ 1?: string; 2?: string }>({}); const [teamFor, setTeamFor] = useState<1 | 2 | null>(null); const mkTeam = useCreateTeam();
+  const [ms, setMs] = useState<Member[]>([]); const [names, setNames] = useState<{ 1: string; 2: string }>({ 1: '', 2: '' }); const [saveTeam, setSaveTeam] = useState<{ 1: boolean; 2: boolean }>({ 1: false, 2: false }); const [saved, setSaved] = useState<{ 1?: Team; 2?: Team }>({}); const [teamFor, setTeamFor] = useState<1 | 2 | null>(null);
   const [fun, setFun] = useState(true); const [scorerMode, setScorerMode] = useState<'SELF' | 'USER'>('SELF'); const [modePick, setModePick] = useState<ScoringMode | null>(null); const scoringMode = modePick ?? defaultScoringMode(scorerMode);
   const [visibility, setVisibility] = useState<Visibility>(defaultVisibility); const [scorer, setScorer] = useState<Pick1 | undefined>(); const [pickScorer, setPickScorer] = useState(false);
   const [err, setErr] = useState<string | null>(null); const [made, setMade] = useState<Schemas['Match'] | null>(null);
   const unrated = unratedReason(f, ms);
   const setSide = (side: 1 | 2, next: Member[]) => setMs((x) => [...x.filter((m) => m.sideNo !== side), ...next.filter((m) => m.sideNo === side)]);
   const pickTeam = (side: 1 | 2, team: Team) => {
-    let list = teamToMembers(team, side); if (side === 1 && playerId) list = list.filter((m) => m.playerId !== playerId);
-    const n = list.filter((m) => m.role === 'STARTER').length; if (n !== f.teamSize - (side === 1 ? 1 : 0)) { toast(t('vb.teamNoFit', { n: team.members.filter((m) => m.role === 'STARTER').length, size: f.teamSize }), 'error'); return; }
-    if (!f.liberoEnabled) list = list.filter((m) => m.role !== 'LIBERO'); setSide(side, list); setNames((x) => ({ ...x, [side]: team.name })); setSaved((x) => ({ ...x, [side]: team.id })); setSaveTeam((x) => ({ ...x, [side]: false }));
+    if (!fitsMatch(team, f.teamSize, f.liberoEnabled)) { toast(t('vb.teamNoFit', { n: startersOf(team), size: f.teamSize }), 'error'); return; }
+    setSide(side, []); setSaved((x) => ({ ...x, [side]: team })); setNames((x) => ({ ...x, [side]: team.name })); setSaveTeam((x) => ({ ...x, [side]: false }));
   };
   const submit = () => {
-    const r = buildVolleyballCreate(f, ms, { myPlayerId: playerId ?? undefined, fun, locale: i18n.language === 'hi' ? 'hi' : 'en', scorerMode, scorerUserId: scorer?.userId ?? undefined, scoringMode, visibility, inSession: !!sessionId, teamNames: { side1: names[1].trim() || undefined, side2: names[2].trim() || undefined } });
+    for (const sd of [1, 2] as const) if (saveTeam[sd] && !saved[sd] && names[sd].trim().length < 2) { setErr(t('vb.teamErr_name')); return; }
+    const r = buildVolleyballCreate(f, ms, { myPlayerId: playerId ?? undefined, fun, locale: i18n.language === 'hi' ? 'hi' : 'en', scorerMode, scorerUserId: scorer?.userId ?? undefined, scoringMode, visibility, inSession: !!sessionId, teams: { 1: saved[1]?.id, 2: saved[2]?.id }, saveAs: { 1: saveTeam[1] && !saved[1] ? names[1].trim() : undefined, 2: saveTeam[2] && !saved[2] ? names[2].trim() : undefined }, teamNames: { side1: names[1].trim() || undefined, side2: names[2].trim() || undefined } });
     if (!r.body) { setErr(t(r.error === 'scorer' ? 'play.errScorer' : r.error === 'duplicate' ? 'vb.errDuplicate' : 'vb.errPlayers')); return; } setErr(null);
-    const toSave = ([1, 2] as const).filter((sd) => saveTeam[sd] && !saved[sd] && names[sd].trim().length >= 2);
-    create.mutate(r.body as never, { onSuccess: (m) => { for (const sd of toSave) { const mine = ms.filter((x) => x.sideNo === sd); const all: Member[] = sd === 1 && playerId ? [{ sideNo: 1, role: 'STARTER', label: me.data?.name ?? '', playerId }, ...mine] : mine; mkTeam.mutate(membersToTeamBody(names[sd], 'VOLLEYBALL', all), { onError: () => toast(t('vb.teamSaveFailed'), 'error') }); } const links = (m.slots ?? []).filter((s) => s.inviteUrl); if (links.length) setMade(m); else { toast(t('play.created'), 'success'); router.replace(`/match/${m.id}` as never); } }, onError: (e) => toast(errorMessage(errorCode(e), t), 'error') });
+    create.mutate(r.body as never, { onSuccess: (m) => { const links = (m.slots ?? []).filter((s) => s.inviteUrl); if (links.length) setMade(m); else { toast(t('play.created'), 'success'); router.replace(`/match/${m.id}` as never); } }, onError: (e) => toast(errorMessage(errorCode(e), t), 'error') });
   };
   if (made) {
     const links = (made.slots ?? []).filter((s) => s.inviteUrl);
@@ -56,11 +54,20 @@ export function VolleyballSetup({ header, sessionId, sport }: { header: ReactNod
   }
   const sideCard = (side: 1 | 2) => (
     <Group title={side === 1 ? t('vb.yourTeam') : t('vb.opponents')}>
-      <Button compact variant="secondary" title={saved[side] ? t('vb.changeTeam') : t('vb.pickTeam')} onPress={() => setTeamFor(side)} testID={`pick-team-${side}`} />
-      <Field label={t('vb.teamName')} value={names[side]} onChangeText={(v) => { setNames((x) => ({ ...x, [side]: v })); }} maxLength={40} testID={`team-name-${side}`} />
-      <RosterEditor side={side} ms={ms} onChange={(n) => { setSide(side, n); setSaved((x) => ({ ...x, [side]: undefined })); }} need={startersNeeded(f, ms, side)} libero={f.liberoEnabled} sportCode={sport} exclude={playerId ? [playerId] : []} needsAccount={!!sessionId}
-        lead={side === 1 ? <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Icon name="user" color={colors.primary} /><Text weight={700}>{me.data?.name ?? t('play.you')}</Text><Text variant="sm" color={colors.muted}>({t('play.you')})</Text></Card> : undefined} />
-      {!saved[side] ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}><Text style={{ flex: 1 }}>{t('vb.saveThisTeam')}</Text><Toggle value={saveTeam[side]} onChange={(v) => setSaveTeam((x) => ({ ...x, [side]: v }))} label={t('vb.saveThisTeam')} /></View> : <Text variant="xs" color={colors.muted}>{t('vb.usingSaved')}</Text>}
+      {saved[side] ? (
+        <Card style={{ gap: 6 }} testID={`team-chosen-${side}`}>
+          <Text weight={800}>{saved[side]!.name}</Text>
+          <Text variant="sm" color={colors.muted} numberOfLines={3}>{t('vb.aSide', { n: startersOf(saved[side]!) })} · {teamLine(saved[side]!)}</Text>
+          <Text variant="xs" color={colors.muted}>{t('vb.usingSaved')}</Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}><Button flex compact variant="secondary" title={t('vb.changeTeam')} onPress={() => setTeamFor(side)} /><Button flex compact variant="secondary" title={t('vb.usePlayers')} onPress={() => setSaved((x) => ({ ...x, [side]: undefined }))} /></View>
+        </Card>
+      ) : (<>
+        <Button compact variant="secondary" title={t('vb.pickTeam')} onPress={() => setTeamFor(side)} testID={`pick-team-${side}`} />
+        <Field label={t('vb.teamName')} value={names[side]} onChangeText={(v) => { setNames((x) => ({ ...x, [side]: v })); }} maxLength={40} testID={`team-name-${side}`} />
+        <RosterEditor side={side} ms={ms} onChange={(n) => setSide(side, n)} need={startersNeeded(f, ms, side)} libero={f.liberoEnabled} sportCode={sport} exclude={playerId ? [playerId] : []} needsAccount={!!sessionId}
+          lead={side === 1 ? <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Icon name="user" color={colors.primary} /><Text weight={700}>{me.data?.name ?? t('play.you')}</Text><Text variant="sm" color={colors.muted}>({t('play.you')})</Text></Card> : undefined} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}><Text style={{ flex: 1 }}>{t('vb.saveThisTeam')}</Text><Toggle value={saveTeam[side]} onChange={(v) => setSaveTeam((x) => ({ ...x, [side]: v }))} label={t('vb.saveThisTeam')} /></View>
+      </>)}
     </Group>);
   return (
     <Screen footer={<Button flex title={t('play.create')} loading={create.isPending} onPress={submit} testID="create-match" />}>

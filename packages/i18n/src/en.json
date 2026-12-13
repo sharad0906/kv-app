@@ -1535,13 +1535,15 @@
     "teamSaveFailed": "The match was created, but the team could not be saved.",
     "changeTeam": "Change team",
     "saveThisTeam": "Save this team for later",
-    "usingSaved": "Using a saved team. Editing the players makes it a one-off team.",
+    "usingSaved": "Using a saved team. Its players fill this side.",
     "role_STARTER": "Starter",
     "role_BENCH": "Bench",
     "role_LIBERO": "Libero",
     "teamErr_name": "Give the team a name.",
     "teamErr_starters": "A team needs 1 to 9 starters.",
     "teamErr_bench": "At most 4 bench players.",
-    "teamErr_libero": "At most 1 libero."
+    "teamErr_libero": "At most 1 libero.",
+    "usePlayers": "Use players instead",
+    "teamNoInvite": "Teams hold players with an account or guests. Pick a player from search, QR or recent."
   }
 }
