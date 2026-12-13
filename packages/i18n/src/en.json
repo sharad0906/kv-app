@@ -1330,7 +1330,8 @@
     "friendly": "Friendly",
     "today": "Today",
     "whichSport": "Which sport?",
-    "yourSport": "Your sport"
+    "yourSport": "Your sport",
+    "TEAM": "Teams"
   },
   "tour": {
     "f_ALL": "All",
@@ -1363,7 +1364,18 @@
     "e_PENDING_PARTNER": "Waiting for partner",
     "e_PENDING_PARENT": "Waiting for parent",
     "e_CONFIRMED": "Confirmed",
-    "e_WITHDRAWN": "Withdrawn"
+    "e_WITHDRAWN": "Withdrawn",
+    "fx_POOLS_KNOCKOUT": "Pools then knockout",
+    "joinTeam": "Join with a saved team",
+    "pickTeam": "Choose your team",
+    "teamHint": "Your saved roster is entered with the team.",
+    "noTeam": "Save a team first to join.",
+    "colPts": "Pts",
+    "colW": "W",
+    "colL": "L",
+    "colSets": "Sets",
+    "colPoints": "Points",
+    "pool": "Pool {{name}}"
   },
   "sel": {
     "title": "Contact requests",
@@ -1602,6 +1614,7 @@
     "award_BEST_BLOCKER": "Best blocker",
     "award_BEST_DEFENDER": "Best defender",
     "award_BEST_LIBERO": "Best libero",
-    "award_BEST_SETTER": "Best setter"
+    "award_BEST_SETTER": "Best setter",
+    "tourAwards": "Tournament awards"
   }
 }

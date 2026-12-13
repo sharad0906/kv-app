@@ -119,7 +119,8 @@ export const myEntry = (entries: Entry[] | undefined, category: Category, myPlay
 export const entryLabel = (e: Entry): string => (e.players ?? []).map((p) => p.displayName).join(' / ');
 /** Slots are empty for later knockout rounds until feeders finish. */
 export const slotsReady = (m: Match, side: 1 | 2): boolean => (m.slots ?? []).some((s) => s.sideNo === side && (s.playerId || s.invitePhoneMasked));
-export const sideLabel = (m: Match, side: 1 | 2, tbd: string): string => (slotsReady(m, side) ? sideName(m.slots, side) : tbd);
+/** Volleyball sides show the team name (CC-32 teamNames); badminton unchanged. */
+export const sideLabel = (m: Match, side: 1 | 2, tbd: string): string => vbTeamName(m, side) || (slotsReady(m, side) ? sideName(m.slots, side) : tbd);
 export const statusFilters = ['ALL', 'ENTRIES_OPEN', 'LIVE', 'COMPLETED'] as const;
 export const pctText = (n?: number | null) => (n == null ? '–' : `${Math.round(n * 100)}%`);
 export const perMatch = (n?: number) => (n == null ? '–' : (Math.round(n * 10) / 10).toString());

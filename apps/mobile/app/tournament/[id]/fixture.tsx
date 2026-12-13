@@ -9,6 +9,7 @@ import { Card, Chip, EmptyState, ErrorState, Icon, Pill, Skeleton, Text, RankBad
 import { Screen } from '../../../src/components/Screen';
 import { PlayHeader } from '../../../src/features/play/Header';
 import { sideLabel, statusTone, type Category, type Match } from '../../../src/features/play/util';
+import { tableBlocks, vbCells, type FixtureX, type TeamRow } from '../../../src/features/volleyball/tournament';
 import { useFixture } from '../../../src/api/competitions';
 import { errorCode } from '../../../src/lib/api';
 
@@ -57,30 +58,37 @@ function Bracket({ rounds }: { rounds: NonNullable<Schemas['Fixture']['rounds']>
   );
 }
 
+/** Standings: badminton P/W/GD/PD; volleyball Pts/W/L/Sets/Points (D-171), one block per pool. */
+function RrTable({ name, rows, vb }: { name?: string; rows: TeamRow[]; vb: boolean }) {
+  const { t } = useTranslation(); const heads = vb ? ['colPts', 'colW', 'colL', 'colSets', 'colPoints'].map((k) => t(`tour.${k}`)) : ['P', 'W', 'GD', 'PD']; const cw = vb ? 44 : 34;
+  return (
+    <Card style={{ gap: 6 }} testID="rr-table">
+      {name ? <Text weight={800}>{t('tour.pool', { name })}</Text> : null}
+      <View style={{ flexDirection: 'row' }}><Text variant="xs" weight={700} color={colors.muted} style={{ width: 50 }}>#</Text><Text variant="xs" weight={700} color={colors.muted} style={{ flex: 1 }}>{t('tour.team')}</Text>
+        {heads.map((h) => <Text key={h} variant="xs" weight={700} color={colors.muted} style={{ width: cw, textAlign: 'right' }} numberOfLines={1}>{h}</Text>)}</View>
+      {rows.map((r) => (
+        <View key={r.entryId} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, borderTopWidth: 1, borderTopColor: colors.hairline }} testID="rr-row"><View style={{ width: 44 }}><RankBadge rank={r.rank ?? 0} /></View><Text style={{ flex: 1 }} numberOfLines={1}>{r.label}</Text>
+          {(vb ? vbCells(r) : [r.played, r.wins, r.gameDiff, r.pointDiff]).map((v, i) => <Text key={i} variant="sm" style={{ width: cw, textAlign: 'right' }}>{v}</Text>)}</View>))}
+    </Card>
+  );
+}
+
 /** Bracket (knockout, rounds as columns) or round-robin table + matches */
 export default function Fixture() {
   const { t } = useTranslation(); const { id, category } = useLocalSearchParams<{ id: string; category: Category }>(); const q = useFixture(id, category); const f = q.data;
   if (q.isLoading) return <Screen><PlayHeader title={t('tour.fixture')} /><Skeleton height={200} round={16} /></Screen>;
   if (q.isError || !f) return <Screen><PlayHeader title={t('tour.fixture')} /><ErrorState message={errorMessage(errorCode(q.error), t)} retryLabel={t('common.retry')} onRetry={() => { void q.refetch(); }} /></Screen>;
-  const rr = f.fixtureType === 'ROUND_ROBIN';
+  const rr = f.fixtureType === 'ROUND_ROBIN'; const pools = !!(f as FixtureX).groups?.length; type R = NonNullable<Schemas['Fixture']['rounds']>[number] & { stage?: string };
+  const all = (f.rounds ?? []) as R[]; const poolRounds = pools ? all.filter((r) => r.stage !== 'KNOCKOUT') : rr ? all : []; const koRounds = rr ? [] : pools ? all.filter((r) => r.stage === 'KNOCKOUT') : all;
   return (
     <Screen onRefresh={() => { void q.refetch(); }} refreshing={q.isRefetching}>
       <PlayHeader title={`${t('tour.fixture')} · ${t(`play.${f.category}`)}`} />
       {!f.rounds?.length ? <EmptyState icon="trophy" title={t('tour.noFixture')} /> : null}
-      {rr && f.table?.length ? (
-        <Card style={{ gap: 6 }} testID="rr-table">
-          <View style={{ flexDirection: 'row' }}><Text variant="xs" weight={700} color={colors.muted} style={{ width: 50 }}>#</Text><Text variant="xs" weight={700} color={colors.muted} style={{ flex: 1 }}>{t('tour.team')}</Text>
-            {['P', 'W', 'GD', 'PD'].map((h) => <Text key={h} variant="xs" weight={700} color={colors.muted} style={{ width: 34, textAlign: 'right' }}>{h}</Text>)}</View>
-          {f.table.map((r) => (
-            <View key={r.entryId} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, borderTopWidth: 1, borderTopColor: colors.hairline }}><View style={{ width: 44 }}><RankBadge rank={r.rank} /></View><Text style={{ flex: 1 }} numberOfLines={1}>{r.label}</Text>
-              {[r.played, r.wins, r.gameDiff, r.pointDiff].map((v, i) => <Text key={i} variant="sm" style={{ width: 34, textAlign: 'right' }}>{v}</Text>)}</View>))}
-        </Card>
-      ) : null}
-      {rr ? (f.rounds ?? []).map((r) => (
+      {rr || (f as FixtureX).groups?.length ? tableBlocks(f as FixtureX).map((b, bi) => <RrTable key={bi} name={b.name} rows={b.rows} vb={f.category === 'TEAM'} />) : null}
+      {rr || pools ? poolRounds.map((r) => (
         <View key={r.roundNo} style={{ gap: 8 }}><SectionTitle title={r.name ?? ''} />{(r.matches ?? []).map((m) => <MatchBox key={m.id} m={m} w="100%" />)}</View>
-      )) : (
-        <Bracket rounds={f.rounds ?? []} />
-      )}
+      )) : null}
+      {!rr && koRounds.length ? <Bracket rounds={koRounds} /> : null}
     </Screen>
   );
 }

@@ -1330,7 +1330,8 @@
     "friendly": "दोस्ताना",
     "today": "आज",
     "whichSport": "कौन सा खेल?",
-    "yourSport": "आपका खेल"
+    "yourSport": "आपका खेल",
+    "TEAM": "टीमें"
   },
   "tour": {
     "f_ALL": "सभी",
@@ -1363,7 +1364,18 @@
     "e_PENDING_PARTNER": "पार्टनर का इंतज़ार",
     "e_PENDING_PARENT": "अभिभावक का इंतज़ार",
     "e_CONFIRMED": "पक्की",
-    "e_WITHDRAWN": "वापस लिया"
+    "e_WITHDRAWN": "वापस लिया",
+    "fx_POOLS_KNOCKOUT": "पूल फिर नॉकआउट",
+    "joinTeam": "सेव की हुई टीम से जुड़ें",
+    "pickTeam": "अपनी टीम चुनें",
+    "teamHint": "टीम के साथ उसकी सेव की हुई सूची जुड़ेगी।",
+    "noTeam": "जुड़ने के लिए पहले एक टीम सेव करें।",
+    "colPts": "अंक",
+    "colW": "जीत",
+    "colL": "हार",
+    "colSets": "सेट",
+    "colPoints": "पॉइंट",
+    "pool": "पूल {{name}}"
   },
   "sel": {
     "title": "संपर्क अनुरोध",
@@ -1602,6 +1614,7 @@
     "award_BEST_BLOCKER": "बेस्ट ब्लॉकर",
     "award_BEST_DEFENDER": "बेस्ट डिफेंडर",
     "award_BEST_LIBERO": "बेस्ट लिबेरो",
-    "award_BEST_SETTER": "बेस्ट सेटर"
+    "award_BEST_SETTER": "बेस्ट सेटर",
+    "tourAwards": "टूर्नामेंट अवॉर्ड"
   }
 }
