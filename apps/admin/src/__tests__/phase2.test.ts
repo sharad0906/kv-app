@@ -45,3 +45,12 @@ describe('contact requests', () => {
 });
 
 it('adds a scorer only once', () => { const a = addScorer([], { id: 'u1', name: 'A' }); expect(addScorer(a, { id: 'u1', name: 'A' })).toHaveLength(1); expect(addScorer(a, { id: 'u2', name: 'B' })).toHaveLength(2); });
+
+describe('which sport (D-172)', () => {
+  test('only badminton scores until the API sends scoringEnabled', async () => {
+    const { scoringSports, builderReady } = await import('@/lib/phase2');
+    expect(scoringSports([{ code: 'BADMINTON' }, { code: 'VOLLEYBALL' }]).map((s) => s.code)).toEqual(['BADMINTON']);
+    expect(scoringSports([{ code: 'BADMINTON', scoringEnabled: true }, { code: 'VOLLEYBALL', scoringEnabled: true }, { code: 'CRICKET', scoringEnabled: false }]).map((s) => s.code)).toEqual(['BADMINTON', 'VOLLEYBALL']);
+    expect(builderReady('BADMINTON')).toBe(true); expect(builderReady('VOLLEYBALL')).toBe(false);
+  });
+});

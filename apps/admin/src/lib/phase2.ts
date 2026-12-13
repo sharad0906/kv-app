@@ -5,9 +5,17 @@ export const CATEGORIES: Cat[] = ['SINGLES', 'DOUBLES', 'MIXED_DOUBLES'];
 export const catLabel = (c?: string) => ({ SINGLES: 'Singles', DOUBLES: 'Doubles', MIXED_DOUBLES: 'Mixed doubles' } as Record<string, string>)[c ?? ''] ?? c ?? '';
 
 export type CatForm = { on: boolean; fixtureType: Schemas['FixtureType']; format: Schemas['MatchFormat']; pointsPerGame: 11 | 15 | 21; deuce: boolean; maxEntries: string };
-export type CompForm = { name: string; description: string; venueName: string; startsOn: string; endsOn: string; funCommentary: boolean; cats: Record<Cat, CatForm> };
+export type CompForm = { sportCode: string; name: string; description: string; venueName: string; startsOn: string; endsOn: string; funCommentary: boolean; cats: Record<Cat, CatForm> };
 export const emptyCat = (on = false): CatForm => ({ on, fixtureType: 'KNOCKOUT', format: 'BEST_OF_3', pointsPerGame: 21, deuce: true, maxEntries: '' });
-export const emptyForm = (): CompForm => ({ name: '', description: '', venueName: '', startsOn: '', endsOn: '', funCommentary: false, cats: { SINGLES: emptyCat(true), DOUBLES: emptyCat(), MIXED_DOUBLES: emptyCat() } });
+export const emptyForm = (): CompForm => ({ sportCode: 'BADMINTON', name: '', description: '', venueName: '', startsOn: '', endsOn: '', funCommentary: false, cats: { SINGLES: emptyCat(true), DOUBLES: emptyCat(), MIXED_DOUBLES: emptyCat() } });
+
+/** D-172: sports a tournament can be created for = Sport.scoringEnabled. Until the API sends the flag (CC-31) only BADMINTON scores. */
+export function scoringSports<T extends { code: string; scoringEnabled?: boolean | null }>(all: T[] | undefined): T[] {
+  const list = all ?? []; const flagged = list.some((s) => s.scoringEnabled !== undefined && s.scoringEnabled !== null);
+  return list.filter((s) => (flagged ? s.scoringEnabled === true : s.code === 'BADMINTON'));
+}
+/** The builder for a sport. Badminton only until the volleyball team builder (VB-FE-32). */
+export const builderReady = (sportCode: string) => sportCode === 'BADMINTON';
 
 /** Validate the builder form and build POST /competitions (badminton only in Phase 2). */
 export function buildCompetition(f: CompForm): { body?: Schemas['CompetitionCreate']; error?: string } {
@@ -16,7 +24,7 @@ export function buildCompetition(f: CompForm): { body?: Schemas['CompetitionCrea
   if (f.startsOn && f.endsOn && f.endsOn < f.startsOn) return { error: 'End date is before the start date' };
   for (const c of cats) { const m = f.cats[c].maxEntries.trim(); if (m && !(Number.isInteger(Number(m)) && Number(m) >= 2)) return { error: `${catLabel(c)}: max entries must be 2 or more` }; }
   return { body: {
-    name, sportCode: 'BADMINTON' as never, funCommentary: f.funCommentary,
+    name, sportCode: f.sportCode as never, funCommentary: f.funCommentary,
     ...(f.description.trim() ? { description: f.description.trim() } : {}), ...(f.venueName.trim() ? { venueName: f.venueName.trim() } : {}), ...(f.startsOn ? { startsOn: f.startsOn } : {}), ...(f.endsOn ? { endsOn: f.endsOn } : {}),
     categories: cats.map((c) => ({ category: c, fixtureType: f.cats[c].fixtureType, format: f.cats[c].format, pointsPerGame: f.cats[c].pointsPerGame, deuce: f.cats[c].deuce, ...(f.cats[c].maxEntries.trim() ? { maxEntries: Number(f.cats[c].maxEntries) } : {}) })),
   } };

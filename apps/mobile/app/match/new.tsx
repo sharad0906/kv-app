@@ -6,7 +6,8 @@ import { colors } from '@kv/theme';
 import { errorMessage } from '@kv/i18n';
 import { Button, Card, Chip, Icon, Radio, SegmentedControl, Text, Toggle, toast, sportIcon } from '@kv/ui';
 import type { Schemas } from '@kv/api-client';
-import { SportScope } from '../../src/features/play/SportScope';
+import { WhichSport, useWhichSport } from '../../src/features/play/WhichSport';
+import { VolleyballSetup } from '../../src/features/volleyball/VolleyballSetup';
 import { Screen } from '../../src/components/Screen';
 import { PlayHeader } from '../../src/features/play/Header';
 import { PlayerPicker } from '../../src/features/play/PlayParts';
@@ -20,8 +21,7 @@ import { errorCode } from '../../src/lib/api';
 /** Match setup: sport, type, format, players (search / phone / QR / recent), scorer, then an invite link for non-users */
 export default function NewMatch() {
   const { t, i18n } = useTranslation(); const me = useMe(); const sports = useSports(me.data?.city?.id); const { playerId } = useActivePlayer(); const { sessionId } = useLocalSearchParams<{ sessionId?: string }>(); const sess = usePlaySession(sessionId); const queue = usePlaySessionActions(sessionId ?? ''); const direct = useCreateMatch(); const create = sessionId ? queue.queueMatch : direct;
-  const MATCH_SPORTS = ['BADMINTON']; /* Phase 2 scoring is badminton only */ const mine = (me.data?.sportCodes ?? []).filter((c) => MATCH_SPORTS.includes(c)); const all = (sports.data ?? []).filter((x) => MATCH_SPORTS.includes(x.code));
-  const [sport, setSport] = useState<string | undefined>(); const sportCode = sport ?? 'BADMINTON';
+  const ws = useWhichSport(sports.data, me.data); const sportCode = ws.sport;
   const [category, setCategory] = useState<Category>('SINGLES'); const [format, setFormat] = useState<Schemas['MatchFormat']>('BEST_OF_3'); const [pts, setPts] = useState<11 | 15 | 21>(21);
   const [deuce, setDeuce] = useState(true); const [fun, setFun] = useState(true);
   const [picks, setPicks] = useState<Record<number, Pick1>>({}); const [slot, setSlot] = useState<number | null>(null);
@@ -36,6 +36,7 @@ export default function NewMatch() {
     if (!r.body) { setErr(t(r.error === 'scorer' ? 'play.errScorer' : 'play.errPlayers')); return; } setErr(null);
     create.mutate(r.body, { onSuccess: (m) => { const links = (m.slots ?? []).filter((s) => s.inviteUrl); if (links.length) setMade(m); else { toast(t('play.created'), 'success'); router.replace(`/match/${m.id}` as never); } }, onError: (e) => toast(errorMessage(errorCode(e), t), 'error') });
   };
+  if (sportCode === 'VOLLEYBALL') return <VolleyballSetup sport={sportCode} sessionId={sessionId} header={<WhichSport sports={ws.sports} value={ws.sport} mine={ws.mine} onChange={ws.setSport} />} />;
   if (made) {
     const links = (made.slots ?? []).filter((s) => s.inviteUrl);
     return (
@@ -52,8 +53,7 @@ export default function NewMatch() {
   return (
     <Screen footer={<Button flex title={t('play.create')} loading={create.isPending} onPress={submit} testID="create-match" />}>
       <PlayHeader title={t('play.setupTitle')} />
-      <Text weight={800}>{t('play.sport')}</Text>
-      <SportScope sports={(sports.data ?? []).map((x) => ({ code: x.code, name: x.name }))} onPick={setSport} />
+      <WhichSport sports={ws.sports} value={ws.sport} mine={ws.mine} onChange={ws.setSport} />
       <Text weight={800}>{t('play.type')}</Text>
       <SegmentedControl<Category> value={category} onChange={(c) => { setCategory(c); setPicks({}); }} options={(['SINGLES', 'DOUBLES', 'MIXED_DOUBLES'] as const).map((c) => ({ value: c, label: t(`play.${c}`) }))} />
       <Text weight={800}>{t('play.format')}</Text>

@@ -3,21 +3,25 @@ import { useState } from 'react';
 import type { Schemas } from '@kv/api-client';
 import { friendly } from '@/lib/messages';
 import { Button, Card, Field, Hero, Icon, IconChip, Pill, RankBadge, SectionTitle, humanize, pickClass, td, th, tr } from '@/components/ui';
-import { useAdminUsers } from '@/lib/queries';
+import { useAdminUsers, useSports } from '@/lib/queries';
 import { useCompEntries, useCompetition, useCompetitionAdmin, useCompetitions, useCompFixture } from '@/lib/queries2';
-import { CATEGORIES, NEXT, buildCompetition, canCancel, addScorer, canGenerate, catLabel, confirmedCount, emptyForm, scoreLine, sideNames, type CompForm } from '@/lib/phase2';
+import { CATEGORIES, NEXT, buildCompetition, builderReady, scoringSports, canCancel, addScorer, canGenerate, catLabel, confirmedCount, emptyForm, scoreLine, sideNames, type CompForm } from '@/lib/phase2';
 
 const code = (e: unknown) => (e as { code?: string }).code;
 
 function Builder({ onDone }: { onDone: (id: string) => void }) {
-  const { create } = useCompetitionAdmin(); const [f, setF] = useState<CompForm>(emptyForm()); const [err, setErr] = useState<string>();
+  const { create } = useCompetitionAdmin(); const sports = scoringSports(useSports().data); const [f, setF] = useState<CompForm>(emptyForm()); const [err, setErr] = useState<string>();
   const set = (p: Partial<CompForm>) => setF((x) => ({ ...x, ...p }));
   const setCat = (c: (typeof CATEGORIES)[number], p: Partial<CompForm['cats'][typeof c]>) => setF((x) => ({ ...x, cats: { ...x.cats, [c]: { ...x.cats[c], ...p } } }));
   const go = async () => { const r = buildCompetition(f); if (!r.body) { setErr(r.error); return; } setErr(undefined); try { const c = await create.mutateAsync(r.body); setF(emptyForm()); onDone(c.id); } catch (e) { setErr(friendly(code(e))); } };
   return (
     <Card className="space-y-3" >
       <SectionTitle>New tournament</SectionTitle>
-      <p className="text-sm text-muted">Badminton. No entry fees.</p>
+      {sports.length > 1 ? (
+        <div role="radiogroup" aria-label="Which sport?" className="space-y-1"><p className="text-sm font-bold">Which sport?</p>
+          <div className="flex flex-wrap gap-2">{sports.map((s) => <button key={s.code} type="button" role="radio" aria-checked={f.sportCode === s.code} onClick={() => set({ sportCode: s.code })} className={`min-h-11 rounded-full border px-4 text-sm font-semibold ${f.sportCode === s.code ? 'border-primary bg-primary text-white' : 'border-line bg-card'}`}>{s.name ?? humanize(s.code)}</button>)}</div>
+        </div>) : <p className="text-sm text-muted">{sports[0]?.name ?? 'Badminton'}. No entry fees.</p>}
+      {!builderReady(f.sportCode) ? <p role="status" className="rounded-md bg-subtle p-3 text-sm text-muted">The team tournament builder for this sport is coming with the next Volleyball release. Pick Badminton to create a tournament now.</p> : null}
       <Field label="Name" value={f.name} onChange={(e) => set({ name: e.target.value })} />
       <Field label="Venue" value={f.venueName} onChange={(e) => set({ venueName: e.target.value })} />
       <div className="grid grid-cols-2 gap-2"><Field label="Starts on (YYYY-MM-DD)" value={f.startsOn} onChange={(e) => set({ startsOn: e.target.value })} /><Field label="Ends on (YYYY-MM-DD)" value={f.endsOn} onChange={(e) => set({ endsOn: e.target.value })} /></div>
@@ -35,7 +39,7 @@ function Builder({ onDone }: { onDone: (id: string) => void }) {
             </div>) : null}
         </div>); })}
       {err ? <p role="alert" className="text-sm font-semibold text-danger">{err}</p> : null}
-      <Button disabled={create.isPending} onClick={() => void go()}>Create tournament</Button>
+      <Button disabled={create.isPending || !builderReady(f.sportCode)} onClick={() => void go()}>Create tournament</Button>
     </Card>
   );
 }
