@@ -35,6 +35,10 @@ export function momentBanner(l?: Pick<Live, 'gamePointSide' | 'matchPointSide' |
   if (!l || l.matchOver) return null; if (l.matchPointSide) return 'MATCH_POINT'; if (l.gamePointSide) return 'GAME_POINT'; return null;
 }
 
+/** Volleyball team name of a side (CC-32 teamNames), if any. */
+export const vbTeamName = (m: { volleyball?: { teamNames?: { side1?: string | null; side2?: string | null } } | null } | undefined, side: 1 | 2): string => (m?.volleyball?.teamNames?.[`side${side}` as 'side1'] ?? '').trim();
+/** Side label for a match: the team name for volleyball, else the players (badminton unchanged). */
+export const sideNameM = (m: { slots?: Slot[]; volleyball?: { teamNames?: { side1?: string | null; side2?: string | null } } | null } | undefined, side: 1 | 2): string => vbTeamName(m, side) || sideName(m?.slots, side);
 /** Display names per side, e.g. "Asha / Ravi". */
 export const sideName = (slots: Slot[] | undefined, side: 1 | 2): string => (slots ?? []).filter((s) => s.sideNo === side).map((s) => s.displayName || s.initials || '?').join(' / ') || `Side ${side}`;
 
@@ -248,11 +252,11 @@ export function cardMeta(m: When & { format?: string; pointsPerGame?: number | n
   return [cardWhen(m, labels, now), f, where].filter(Boolean).join(' | ');
 }
 /** Rows with scores; finished matches mark the winner, live ones the side ahead. SCHEDULED shows no score. */
-export function cardRows(m: Pick<Match, 'slots' | 'games' | 'gamesWon' | 'status'> & { winnerSide?: number | null }): [CardRow, CardRow] {
+export function cardRows(m: Pick<Match, 'slots' | 'games' | 'gamesWon' | 'status'> & { winnerSide?: number | null; volleyball?: Match['volleyball'] }): [CardRow, CardRow] {
   const games = m.games ?? []; const last = games[games.length - 1]; const c1 = last?.side1 ?? 0; const c2 = last?.side2 ?? 0; const g1 = m.gamesWon?.side1 ?? 0; const g2 = m.gamesWon?.side2 ?? 0;
   const done = m.status !== 'LIVE' && m.status !== 'SCHEDULED';
   const lead = (n: 1 | 2): boolean => (done && m.winnerSide ? m.winnerSide === n : n === 1 ? (c1 !== c2 ? c1 > c2 : g1 > g2) : (c1 !== c2 ? c2 > c1 : g2 > g1));
-  return [{ name: sideName(m.slots, 1), games: games.map((g) => g.side1), gamesWon: g1, current: c1, lead: lead(1) }, { name: sideName(m.slots, 2), games: games.map((g) => g.side2), gamesWon: g2, current: c2, lead: lead(2) }];
+  return [{ name: sideNameM(m, 1), games: games.map((g) => g.side1), gamesWon: g1, current: c1, lead: lead(1) }, { name: sideNameM(m, 2), games: games.map((g) => g.side2), gamesWon: g2, current: c2, lead: lead(2) }];
 }
 
 /** 'Venue, City' for a card's own line; falls back to the court. */

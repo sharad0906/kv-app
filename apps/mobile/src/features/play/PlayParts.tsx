@@ -9,24 +9,24 @@ import { lookupUserByPhone, useMatchPlayerSearch, useRecentOpponents } from '../
 import { visibilityIcon, visibilityOf, classifyQuery, COLS, gamesLabel, isMoment, phone10, playerIdFromQr, ROWS, sideName, statusTone, validPhone, type Match, type Pick1 } from './util';
 
 /** Big two-sided score with server marker and per-game history. */
-export function ScoreHeader({ slots, score, gamesWon, games, serving, gameNo, testID }: { slots?: Match['slots']; score?: { side1?: number; side2?: number }; gamesWon?: { side1?: number; side2?: number }; games?: Schemas['MatchGameScore'][]; serving?: Schemas['MatchLive']['serving']; gameNo?: number; testID?: string }) {
+export function ScoreHeader({ slots, score, gamesWon, games, serving, gameNo, testID, vb, names }: { vb?: boolean; names?: [string, string]; slots?: Match['slots']; score?: { side1?: number; side2?: number }; gamesWon?: { side1?: number; side2?: number }; games?: Schemas['MatchGameScore'][]; serving?: Schemas['MatchLive']['serving']; gameNo?: number; testID?: string }) {
   const { t } = useTranslation(); const mute = colors.heroOnMuted; const lab = { color: mute, letterSpacing: 0.6 } as const;
   return (
     <HeroCard style={{ gap: 10 }} testID={testID}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        {gameNo ? <Text variant="xs" weight={700} color={mute}>{t('play.gameNo', { n: gameNo })}</Text> : <View />}
+        {gameNo ? <Text variant="xs" weight={700} color={mute}>{t(vb ? 'vb.setNo' : 'play.gameNo', { n: gameNo })}</Text> : <View />}
         {games?.length ? <Text variant="xs" color={mute}>{gamesLabel(games)}</Text> : null}
       </View>
       <View style={{ backgroundColor: colors.heroNavyRaised, borderRadius: 16, padding: 14, gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text variant="label" weight={700} style={{ flex: 1, ...lab }}>{t('play.colPlayer').toUpperCase()}</Text>
-          <Text variant="label" weight={700} style={{ minWidth: 56, textAlign: 'right', ...lab }}>{t('play.colGames').toUpperCase()}</Text>
+          <Text variant="label" weight={700} style={{ minWidth: 56, textAlign: 'right', ...lab }}>{t(vb ? 'vb.colSets' : 'play.colGames').toUpperCase()}</Text>
           <Text variant="label" weight={700} style={{ minWidth: 72, textAlign: 'right', ...lab }}>{t('play.colPoints').toUpperCase()}</Text>
         </View>
         {([1, 2] as const).map((side) => (
           <View key={side} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <View style={{ width: 12 }}>{serving?.sideNo === side ? <View accessibilityLabel={t('play.server')} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent }} /> : null}</View>
-            <Text weight={700} color="#fff" style={{ flex: 1 }} numberOfLines={1}>{sideName(slots, side)}</Text>
+            <Text weight={700} color="#fff" style={{ flex: 1 }} numberOfLines={1}>{names?.[side - 1] || sideName(slots, side)}</Text>
             <Text weight={600} color={mute} style={{ minWidth: 56, textAlign: 'right' }}>{gamesWon?.[`side${side}`] ?? 0}</Text>
             <Text size={34} weight={800} color="#fff" style={{ minWidth: 72, textAlign: 'right' }} testID={`score-${side}`}>{score?.[`side${side}`] ?? 0}</Text>
           </View>

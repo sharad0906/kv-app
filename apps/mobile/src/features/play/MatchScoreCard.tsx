@@ -74,7 +74,7 @@ export function MatchScoreCard({ m, onPress, width, testID = 'match-card', headR
       <View style={{ gap: 8, marginTop: 6 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text variant="label" weight={700} style={{ flex: 1, ...head }}>{t('play.colPlayer').toUpperCase()}</Text>
-          {upcoming ? null : <Text variant="label" weight={700} style={{ ...head, minWidth: live ? 56 : 90, textAlign: 'right' }}>{t('play.colGames').toUpperCase()}</Text>}
+          {upcoming ? null : <Text variant="label" weight={700} style={{ ...head, minWidth: live ? 56 : 90, textAlign: 'right' }}>{t(m.sportCode === 'VOLLEYBALL' ? 'vb.colSets' : 'play.colGames').toUpperCase()}</Text>}
           {live ? <Text variant="label" weight={700} style={{ ...head, minWidth: 56, textAlign: 'right' }}>{t('play.colPoints').toUpperCase()}</Text> : null}
         </View>
         {rows.map((r, i) => (
