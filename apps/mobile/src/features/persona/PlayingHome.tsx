@@ -38,7 +38,7 @@ export function PlayingHome({ me, playerId, sport, sports, onSport, mySp }: { me
         <Button flex icon="plus" title={t('play.startMatch')} onPress={() => router.push('/match/new')} testID="home-start-match" />
         <Button flex variant="secondary" icon="calendar" title={t('ps.start')} onPress={() => router.push('/play-session/new')} />
       </View>
-      {career.isLoading ? <Skeleton height={90} round={16} /> : career.data && showRatingTile(career.data) ? <PlayerRatingTile career={career.data} /> : (
+      {career.isLoading ? <Skeleton height={90} round={16} /> : career.data && showRatingTile(career.data) ? <PlayerRatingTile career={career.data} sportCode={sport} /> : (
         <Card style={{ gap: 8 }} testID="no-rating"><Text weight={800}>{t('persona.firstMatchTitle')}</Text><Text variant="sm" color={colors.muted}>{t('persona.firstMatchBody')}</Text></Card>)}
       {flt ? (<><SectionHead title={`${t('play.myMatches')} (${recentAll.length})`} action={t('play.seeAll')} onAction={() => router.push('/match/mine')} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} testID="match-filter" accessibilityRole="tablist">{MATCH_GROUPS.map((g) => <Chip key={g} label={`${t(`play.flt.${g}`)} (${counts[g]})`} active={flt === g} disabled={!counts[g]} onPress={() => setPick(g)} />)}</View>

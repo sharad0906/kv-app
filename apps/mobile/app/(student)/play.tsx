@@ -7,10 +7,14 @@ import { Screen } from '../../src/components/Screen';
 import { useLiveToWatch } from '../../src/api/matches';
 import { useMyPlaySessions } from '../../src/api/playSessions';
 import { useMyContactRequests } from '../../src/api/selector';
+import { useSports } from '../../src/api/hooks';
+import { scoringSports } from '../../src/features/play/scoringSports';
+import { SportTag } from '../../src/features/play/MatchScoreCard';
+import { sportLabel } from '../../src/lib/sport';
 
 /** Play tab: Start a match, Tournaments, Live now, My matches (Phase 2 section 11) */
 export default function Play() {
-  const { t } = useTranslation(); const live = useLiveToWatch(10); const n = live.items.length; const sess = useMyPlaySessions().data ?? []; const pend = useMyContactRequests('PENDING').data?.length ?? 0;
+  const { t } = useTranslation(); const sp = scoringSports(useSports().data); const live = useLiveToWatch(10); const n = live.items.length; const sess = useMyPlaySessions().data ?? []; const pend = useMyContactRequests('PENDING').data?.length ?? 0;
   const rows: { key: string; icon: IconName; title: string; sub: string; href: string; badge?: string; primary?: boolean }[] = [
     { key: 'start', icon: 'plus', title: t('play.startMatch'), sub: t('play.startSub'), href: '/match/new', primary: true },
     { key: 'session', icon: 'users', title: t('ps.start'), sub: t('ps.startSub'), href: '/play-session/new' },
@@ -22,7 +26,11 @@ export default function Play() {
   return (
     <Screen>
       <Text variant="h1">{t('play.title')}</Text>
-      <Text variant="xs" color={colors.muted} testID="badminton-note">{t('play.badmintonNow')}</Text>
+      {sp.length ? (
+        <View style={{ gap: 6 }} testID="play-sports">
+          {sp.length > 1 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{sp.map((x) => <SportTag key={x.code} code={x.code} />)}</View> : null}
+          <Text variant="xs" color={colors.muted} testID="sports-note">{sp.length === 1 ? t('play.soonOne', { sport: sportLabel(sp[0].code, t) }) : t('play.soonMore')}</Text>
+        </View>) : null}
       {rows.map((r) => (
         <Card key={r.key} onPress={() => router.push(r.href as never)} accessibilityLabel={r.title} testID={`play-${r.key}`}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 14, ...(r.primary ? { backgroundColor: colors.primary, borderColor: colors.primary } : {}) }}>

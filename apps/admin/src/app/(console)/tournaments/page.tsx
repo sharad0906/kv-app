@@ -36,8 +36,8 @@ function Builder({ onDone }: { onDone: (id: string) => void }) {
       {sports.length > 1 ? (
         <div role="radiogroup" aria-label="Which sport?" className="space-y-1"><p className="text-sm font-bold">Which sport?</p>
           <div className="flex flex-wrap gap-2">{sports.map((s) => <button key={s.code} type="button" role="radio" aria-checked={f.sportCode === s.code} onClick={() => set({ sportCode: s.code })} className={`min-h-11 rounded-full border px-4 text-sm font-semibold ${f.sportCode === s.code ? 'border-primary bg-primary text-white' : 'border-line bg-card'}`}>{s.name ?? humanize(s.code)}</button>)}</div>
-        </div>) : <p className="text-sm text-muted">{sports[0]?.name ?? 'Badminton'}. No entry fees.</p>}
-      {!builderReady(f.sportCode) ? <p role="status" className="rounded-md bg-subtle p-3 text-sm text-muted">The team tournament builder for this sport is coming with the next Volleyball release. Pick Badminton to create a tournament now.</p> : null}
+        </div>) : <p className="text-sm text-muted">{sports[0]?.name ?? ''} No entry fees.</p>}
+      {!builderReady(f.sportCode) ? <p role="status" className="rounded-md bg-subtle p-3 text-sm text-muted">The tournament builder for this sport is not available yet. Pick another sport to create a tournament now.</p> : null}
       <Field label="Name" value={f.name} onChange={(e) => set({ name: e.target.value })} />
       <Field label="Venue" value={f.venueName} onChange={(e) => set({ venueName: e.target.value })} />
       <div className="grid grid-cols-2 gap-2"><Field label="Starts on (YYYY-MM-DD)" value={f.startsOn} onChange={(e) => set({ startsOn: e.target.value })} /><Field label="Ends on (YYYY-MM-DD)" value={f.endsOn} onChange={(e) => set({ endsOn: e.target.value })} /></div>

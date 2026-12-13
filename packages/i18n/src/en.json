@@ -911,7 +911,7 @@
     "emptyBodyPLAYER": "Player rankings fill up as people play confirmed matches. Players appear after 5 rated matches.",
     "emptyBodyACADEMY": "Academy rankings appear once academies of this sport in your area are listed.",
     "playerSoonFor": "{{sport}} player rankings are coming soon",
-    "playerSoonBody": "Player rankings come from scored matches. Match scoring is live for Badminton and Volleyball; {{sport}} is next.",
+    "playerSoonBody": "Player rankings come from scored matches. Scoring for {{sport}} is coming soon.",
     "onlyTop": "Only the top three so far.",
     "formula": "Separate leaderboards for every sport. Coach Score = reviews 35% · retention 25% · student improvement 20% · verification 10% · responsiveness 10%. Updated nightly.",
     "PROGRESS": "Progress",
@@ -1083,7 +1083,7 @@
   "play": {
     "title": "Play",
     "startMatch": "Start a match",
-    "startSub": "Friendly singles or doubles with live scoring",
+    "startSub": "Friendly match with live scoring",
     "tournaments": "Tournaments",
     "tournamentsSub": "Brackets and a champion",
     "liveNow": "Live now",
@@ -1261,8 +1261,6 @@
       "DONE": "Completed"
     },
     "comingSoon": "Coming soon",
-    "badmintonNow": "Badminton for now · more sports coming soon",
-    "badmintonOnly": "Badminton",
     "needsAction": "Needs your action",
     "liveNear": "Live near you",
     "colPlayer": "Player",
@@ -1331,7 +1329,9 @@
     "today": "Today",
     "whichSport": "Which sport?",
     "yourSport": "Your sport",
-    "TEAM": "Teams"
+    "TEAM": "Teams",
+    "soonOne": "{{sport}} for now · more sports coming soon",
+    "soonMore": "More sports coming soon"
   },
   "tour": {
     "f_ALL": "All",

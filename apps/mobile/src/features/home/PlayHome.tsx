@@ -1,3 +1,4 @@
+import { sportLabel } from '../../lib/sport';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
@@ -63,12 +64,12 @@ export function ConfirmResultCard({ items }: { items: Match[] }) {
 }
 
 /** Split card: player rating (left) and win rate with a rankings link (right). Separate from the coach Progress score (D-80). */
-export function PlayerRatingTile({ career }: { career: Schemas['PlayerCareer'] }) {
+export function PlayerRatingTile({ career, sportCode }: { career: Schemas['PlayerCareer']; sportCode?: string }) {
   const { t } = useTranslation();
   return (
     <Card style={{ flexDirection: 'row', alignItems: 'stretch', gap: 14 }} accessibilityLabel={`${t('play.tile')} ${career.rating}`} testID="player-rating-tile">
       <View style={{ flex: 1, gap: 2 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Text variant="xs" weight={600} color={colors.muted}>{t('play.tile')}</Text><View style={{ backgroundColor: colors.primarySoft, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 }} testID="sport-label"><Text variant="label" weight={800} color={colors.primary}>{t('play.badmintonOnly')}</Text></View></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Text variant="xs" weight={600} color={colors.muted}>{t('play.tile')}</Text>{sportCode ? <View style={{ backgroundColor: colors.primarySoft, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 }} testID="sport-label"><Text variant="label" weight={800} color={colors.primary}>{sportLabel(sportCode, t)}</Text></View> : null}</View>
         <Text size={32} weight={800} color={colors.primary}>{career.rating}</Text>
         <Text variant="label" color={colors.muted}>{t('play.tileSub', { n: career.ratedMatches })}{career.provisional ? ` \u00b7 ${t('play.tileProv')}` : ''}</Text>
       </View>
