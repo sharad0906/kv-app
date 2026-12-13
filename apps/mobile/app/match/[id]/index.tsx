@@ -48,6 +48,7 @@ export default function MatchHub() {
       {m.me?.canOptInPublic ? (
         <Card style={{ gap: 6 }} testID="public-consent"><Text weight={800}>{t('play.publicConsent')}</Text>
           <Button compact variant="secondary" title={t('play.allowPublic')} loading={act.publicConsent.isPending} onPress={() => act.publicConsent.mutate(true, { onError: err })} /></Card>) : null}
+      {(m as { volleyball?: { mode?: string } }).volleyball?.mode === 'ROTATION' && m.status === 'SCHEDULED' ? <Button variant="secondary" title={t('vb.setLineup')} onPress={() => router.push(`/match/${id}/lineup` as never)} testID="set-lineup" /> : null}
       {m.status === 'LIVE' ? <Button variant="secondary" title={t('play.watchLive')} onPress={() => router.push(`/match/${id}/live` as never)} testID="watch-live" /> : null}
       {mineInvited ? <Button variant="secondary" title={t('play.decline')} loading={act.decline.isPending} onPress={() => act.decline.mutate({ playerId: mineInvited.playerId ?? playerId ?? undefined }, { onError: err })} /> : null}
       {m.me?.isPendingScorer ? (

@@ -35,6 +35,11 @@ export function useCreateMatch() {
   const done = useRefresh();
   return useMutation({ mutationFn: async (b: Schemas['MatchCreate']) => unwrap(await api.POST('/matches', { body: b })), onSuccess: (m) => done(m.id) });
 }
+/** VB-FE-04: PUT /matches/{id}/lineup (volleyball rotation). Not in the yaml until CC-31+, so the call is untyped. */
+export function useSetLineup(matchId: string) {
+  const done = useRefresh();
+  return useMutation({ mutationFn: async (b: { setNo: number; side: 1 | 2; positions: { position: number; playerId: string }[] }) => unwrap(await (api as unknown as { PUT: (u: string, o: unknown) => Promise<never> }).PUT('/matches/{id}/lineup', { params: { path: { id: matchId } }, body: b })), onSuccess: () => done(matchId) });
+}
 export function useMatchAction(matchId: string) {
   const done = useRefresh(); const qc = useQueryClient();
   const setLive = (l: Schemas['MatchLive']) => qc.setQueryData(['match-live', matchId], l);
