@@ -5,8 +5,6 @@ import { signIn } from './helpers';
 test('coach: dashboard, earnings and students on seeded data', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue with mobile number' }).click();
-  await page.getByLabel('Date of birth (DD/MM/YYYY)').fill('01011990');
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await signIn(page, '9000000003');
   await expect(page.getByTestId('dash-greeting')).toHaveText('Ravi');
   await expect(page.getByText('Collected this month')).toBeVisible();

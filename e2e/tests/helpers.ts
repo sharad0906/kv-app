@@ -1,9 +1,10 @@
 import { expect, type Page } from '@playwright/test';
 import { API } from '../playwright.config';
 
-export const MOBILE = 'http://localhost:4330';
+export const MOBILE = process.env.MOBILE_URL ?? 'http://localhost:4330';
 export const ADMIN = 'http://localhost:3100';
-export const uniquePhone = (prefix: string) => `${prefix}${String(Date.now()).slice(-9)}`;
+/** Test numbers are always 97xxxxxxxx (the prefix argument is kept for call sites). */
+export const uniquePhone = (_prefix?: string) => `97${String(Date.now()).slice(-8)}`;
 export const png = { name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') };
 export const pdf = { name: 'nis.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF') };
 
@@ -12,6 +13,13 @@ export async function signIn(page: Page, phone: string) {
   await page.getByTestId('phone-input').fill(phone);
   await page.getByRole('button', { name: 'Send OTP' }).click();
   await page.getByTestId('otp-input').fill('123456');
+}
+/** New adult after OTP: "18 or older?" Yes -> role (default Player) -> profile (DOB is filled on the profile step by fillDob). */
+export async function newAdult(page: Page, role?: RegExp) {
+  await page.getByRole('button', { name: 'Yes', exact: true }).click();
+  if (role) await page.getByRole('button', { name: role }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  if (!role) await page.getByLabel('Date of birth (DD/MM/YYYY)').fill('01011990');
 }
 export async function dismissToasts(page: Page) { await page.waitForTimeout(150); }
 export async function attach(page: Page, label: string | RegExp, file: { name: string; mimeType: string; buffer: Buffer }) {

@@ -4,8 +4,6 @@ import { signIn } from './helpers';
 test('coach: rankings podium, type and scope switches, own row highlighted', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue with mobile number' }).click();
-  await page.getByLabel('Date of birth (DD/MM/YYYY)').fill('01011990');
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await signIn(page, '9000000003');
   await expect(page.getByTestId('dash-greeting')).toHaveText('Ravi');
   await page.getByRole('tab', { name: 'Rankings' }).click();

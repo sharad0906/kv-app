@@ -9,7 +9,7 @@ export default defineConfig({
   testDir: './tests', timeout: 120_000, expect: { timeout: 15_000 }, workers: 1, retries: 0, reporter: [['list']],
   use: { channel: 'chrome', headless: true, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   projects: [
-    { name: 'mobile', testMatch: /mobile-.*\.spec\.ts/, use: { baseURL: 'http://localhost:4330', viewport: { width: 390, height: 844 } } },
+    { name: 'mobile', testMatch: /mobile-.*\.spec\.ts/, use: { baseURL: process.env.MOBILE_URL ?? 'http://localhost:4330', viewport: { width: 390, height: 844 } } },
     { name: 'admin', testMatch: /admin-.*\.spec\.ts/, use: { baseURL: 'http://localhost:3100', viewport: { width: 1280, height: 800 } } },
     { name: 'journey', testMatch: /journey-.*\.spec\.ts/, use: { viewport: { width: 390, height: 844 } } },
   ],

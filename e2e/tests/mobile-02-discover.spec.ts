@@ -1,12 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { signIn, uniquePhone, chooseCityIfAsked } from './helpers';
+import { newAdult, signIn, uniquePhone, chooseCityIfAsked } from './helpers';
 
 async function newStudent(page: Page) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue with mobile number' }).click();
-  await page.getByLabel('Date of birth (DD/MM/YYYY)').fill('01011990');
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await signIn(page, uniquePhone('9'));
+  await newAdult(page);
   await page.getByLabel('First name').fill('Meera');
   await page.getByLabel('Last name').fill('K');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();

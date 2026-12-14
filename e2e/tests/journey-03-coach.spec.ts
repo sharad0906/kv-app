@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ADMIN, MOBILE, attach, loginAdminVia, pdf, png, signIn, uniquePhone, chooseCityIfAsked } from './helpers';
+import { ADMIN, MOBILE, newAdult, attach, loginAdminVia, pdf, png, signIn, uniquePhone, chooseCityIfAsked } from './helpers';
 
 // AGENTS-FE flow 3: new coach OTP -> 5-step onboarding -> submit -> admin approves in web -> create batch -> schedule
 test('new coach: onboarding, admin approval, batch creation', async ({ browser, request }) => {
@@ -7,9 +7,9 @@ test('new coach: onboarding, admin approval, batch creation', async ({ browser, 
   const coach = await ctx.newPage();
   const name = `E2E Coach ${Date.now()}`;
   await coach.goto(MOBILE);
-  await coach.getByRole('button', { name: /^Coach\./ }).click();
   await coach.getByRole('button', { name: 'Continue with mobile number' }).click();
   await signIn(coach, uniquePhone('8'));
+  await newAdult(coach, /^Coach\./);
   await chooseCityIfAsked(coach);
 
   // step 1

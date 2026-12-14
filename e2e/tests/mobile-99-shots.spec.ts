@@ -5,8 +5,6 @@ const OUT = process.env.SHOTS_DIR ?? 'shots/before';
 async function login(page: Page, phone: string) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue with mobile number' }).click();
-  await page.getByLabel('Date of birth (DD/MM/YYYY)').fill('01011990');
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await signIn(page, phone);
   await page.waitForTimeout(2500);
 }

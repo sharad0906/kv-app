@@ -1,15 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import { API } from '../playwright.config';
-import { apiToken, signIn, uniquePhone } from './helpers';
+import { apiToken, newAdult, signIn, uniquePhone } from './helpers';
 
 const KOCHI = { latitude: 9.9312, longitude: 76.2673 };
 
 async function startStudent(page: Page, phone: string) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue with mobile number' }).click();
-  await page.getByLabel('Date of birth (DD/MM/YYYY)').fill('01011990');
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await signIn(page, phone);
+  await newAdult(page);
   await page.getByLabel('First name').fill('Leela'); await page.getByLabel('Last name').fill('N');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(page.getByTestId('loc-title')).toHaveText('Where do you play?');
