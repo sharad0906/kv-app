@@ -36,6 +36,10 @@ export function useApproveInvite(token?: string) {
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ['me'] }); void qc.invalidateQueries({ queryKey: ['players'] }); },
   });
 }
+export function useClaimLogin() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: async (token: string) => unwrap(await api.POST('/me/teen/claim-login', { body: { token } })), onSuccess: () => { void qc.invalidateQueries(); } });
+}
 export function useGiveLogin(playerId?: string) {
   const qc = useQueryClient();
   return useMutation({ mutationFn: async (b: { phone: string }) => unwrap(await api.POST('/players/{playerId}/give-login', { params: { path: { playerId: playerId! } }, body: b })), onSuccess: () => { void qc.invalidateQueries({ queryKey: ['players'] }); } });

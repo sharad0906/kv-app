@@ -31,9 +31,11 @@ test('academy owner invites by phone, coach accepts, owner removes', async ({ pa
   await login(page, OWNER);
   await page.getByRole('tab', { name: 'Coaches' }).click();
   // two tabs stay mounted; the hidden Overview one is inert, so pick the live field
-  await page.locator('input[aria-label="Mobile number"]:not([inert] *)').fill(coach.phone);
+  const phoneField = page.locator('input[aria-label="Mobile number"]:not([inert] *)');
+  await expect(phoneField).toHaveCount(1); await page.waitForTimeout(1500); // tab switch + first refetch re-render must settle or the typed value is lost
+  await phoneField.fill(coach.phone);
   await page.locator('[role=button]:not([inert] *)', { hasText: 'Send invite' }).click();
-  await expect(page.getByText('Invite sent').first()).toBeVisible();
+  await expect(page.getByText('Invite sent').last()).toBeVisible();
   const ct = await tokensFor(coach.phone);
   const invites = await (await fetch(`${API}/coach/academy-invites`, { headers: { authorization: `Bearer ${ct.accessToken}` } })).json();
   expect(invites.length).toBeGreaterThan(0);

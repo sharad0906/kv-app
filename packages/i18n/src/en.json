@@ -1667,5 +1667,12 @@
     "phone": "{{name}}'s mobile number",
     "send": "Send code",
     "sent": "We sent {{name}} a code to confirm."
+  },
+  "claim": {
+    "title": "Your parent set up your login",
+    "body": "Verify this mobile number to take over your Whistle-Up profile. Your stats, ratings and consents stay as they are, and your parent stays linked.",
+    "cta": "Take over my profile",
+    "done": "You are all set",
+    "doneBody": "This is now your own login."
   }
 }

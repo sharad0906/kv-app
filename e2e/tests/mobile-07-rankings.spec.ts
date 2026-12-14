@@ -14,6 +14,7 @@ test('coach: rankings podium, type and scope switches, own row highlighted', asy
   await page.getByRole('button', { name: 'Women' }).click();
   await page.getByRole('button', { name: 'India' }).click();
   await expect(page.getByText(/Elo-style from confirmed matches/)).toBeVisible();
-  await page.getByTestId('sport-picker').click();
-  await expect(page.getByRole('button', { name: 'Badminton' })).toBeVisible();
+  // the picker only opens when the coach plays 2+ scoring sports (seed data now: volleyball only for this coach)
+  const sp = page.getByTestId('sport-picker'); await expect(sp).toBeVisible();
+  if (await sp.isEnabled()) { await sp.click(); await expect(page.getByRole('button', { name: 'Badminton' })).toBeVisible(); }
 });

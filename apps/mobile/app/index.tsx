@@ -18,6 +18,8 @@ export default function Index() {
   if (me.isLoading) return <Screen><Skeleton height={120} round={24} /><Skeleton height={60} /></Screen>;
   if (me.isError || !me.data) return <Screen><ErrorState message={t('common.genericError')} retryLabel={t('common.retry')} onRetry={() => me.refetch()} /></Screen>;
   const m = me.data; const tm = m as TeenMe; const invite = useOnboarding.getState().inviteToken;
+  const claim = useOnboarding.getState().claimToken;
+  if (claim) return <Redirect href={{ pathname: '/teen/claim/[token]', params: { token: claim } } as never} />;
   if (invite) return <Redirect href={{ pathname: '/parent/approve/[token]', params: { token: invite } } as never} />;
   // Guards by ageStatus (D-203/207): pending teens wait for the parent, frozen teens see why, unanswered new users get the 18+ question.
   if (tm.ageStatus === 'TEEN_PENDING') return <Redirect href={'/onboarding/waiting' as never} />;

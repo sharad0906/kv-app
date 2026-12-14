@@ -28,7 +28,7 @@ test('student: discover -> coach profile -> book free trial', async ({ page }) =
   await expect(page.getByText('Coach Score')).toBeVisible();
   await page.getByRole('button', { name: 'Book free trial' }).click();
   await expect(page.getByText('Who is it for?')).toBeVisible();
-  await page.getByRole('radio', { name: /1-on-1 slot/ }).first().click();
+  await page.getByRole('radio', { name: /\d{1,2}:\d{2} (AM|PM)/ }).first().click();
   await page.getByRole('button', { name: /Confirm/ }).click();
   await expect(page.getByTestId('trial-done')).toBeVisible();
 });

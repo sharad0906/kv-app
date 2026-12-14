@@ -28,6 +28,7 @@ export default function Otp() {
       const tk = await verify.mutateAsync({ phone: phone!, otp: code });
       const ob = useOnboarding.getState();
       if (ob.inviteToken) { const tkn = ob.inviteToken; ob.setInvite(null); router.replace({ pathname: '/parent/approve/[token]', params: { token: tkn } } as never); return; }
+      if (ob.claimToken) { const tkn = ob.claimToken; ob.setClaim(null); router.replace({ pathname: '/teen/claim/[token]', params: { token: tkn } } as never); return; }
       if (!tk.isNewUser) { router.replace('/'); return; }
       // New user: "18 or older?" comes after OTP (D-207) unless it was already answered before login (config).
       if (ob.isAdult === null) { router.replace('/onboarding/age'); return; }
