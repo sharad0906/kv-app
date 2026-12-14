@@ -2,12 +2,10 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { colors, radius } from '@kv/theme';
-import { BottomSheet, Button, Card, Field, Icon, Text, type IconName, LogoMark } from '@kv/ui';
+import { colors } from '@kv/theme';
+import { Button, Card, Icon, Text, type IconName } from '@kv/ui';
 import { Screen } from '../../src/components/Screen';
 import { useOnboarding, type PickedRole } from '../../src/store/onboarding';
-import { useAuth } from '../../src/store/auth';
-import { ageOn, parseDob } from '../../src/lib/age';
 
 const ROLES: { key: string; role: PickedRole; playerOnly?: boolean; icon: IconName; title: string; sub: string }[] = [
   { key: 'STUDENT', role: 'STUDENT', icon: 'user', title: 'role.student', sub: 'role.studentSub' },
@@ -17,36 +15,14 @@ const ROLES: { key: string; role: PickedRole; playerOnly?: boolean; icon: IconNa
   { key: 'ACADEMY_ADMIN', role: 'ACADEMY_ADMIN', icon: 'grid', title: 'role.academy', sub: 'role.academySub' },
 ];
 
-/** S01 Welcome & role */
+/** Role pick (after OTP and the 18+ answer, D-207). DOB is asked on the profile step. */
 export default function RoleScreen() {
   const { t } = useTranslation();
-  const [pick, setPick] = useState('STUDENT'); const choice = ROLES.find((r) => r.key === pick) ?? ROLES[0]; const role = choice.role;
-  const [dobOpen, setDobOpen] = useState(false);
-  const [dob, setDob] = useState(''); const [dobErr, setDobErr] = useState<string | undefined>();
-  const signedIn = useAuth((s) => !!s.tokens);
-
-  const go = (d: string | null) => {
-    useOnboarding.getState().setRole(role, d, !!choice.playerOnly);
-    router.push(signedIn ? '/onboarding/profile' : '/(auth)/phone');
-  };
-  const onContinue = () => (role === 'STUDENT' ? setDobOpen(true) : go(null));
-  const onDob = () => {
-    const iso = parseDob(dob);
-    if (!iso) { setDobErr(t('role.dobInvalid')); return; }
-    if (ageOn(iso) < 18) { setDobErr(t('role.under18')); return; }
-    setDobOpen(false); go(iso);
-  };
+  const [pick, setPick] = useState('STUDENT'); const choice = ROLES.find((r) => r.key === pick) ?? ROLES[0];
+  const onContinue = () => { useOnboarding.getState().setRole(choice.role, null, !!choice.playerOnly); router.push('/onboarding/profile'); };
   return (
-    <Screen>
-      <View style={{ backgroundColor: colors.navy, borderRadius: radius['2xl'], paddingVertical: 24, paddingHorizontal: 20, gap: 12 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <LogoMark size={48} />
-          <Text size={28} weight={800} color={colors.onBrand}>Whistle-Up</Text>
-        </View>
-        <Text size={22} weight={700} color={colors.onBrand} style={{ lineHeight: 29 }}>{t('role.tagline')}</Text>
-        <Text variant="sm" weight={600} color={colors.accent}>{t('role.sportsLine')}</Text>
-      </View>
-      <Text variant="h2">{t('role.title')}</Text>
+    <Screen footer={<Button flex title={t('common.continue')} onPress={onContinue} />}>
+      <Text variant="h2" style={{ marginTop: 8 }}>{t('role.title')}</Text>
       {ROLES.map((r) => {
         const on = r.key === pick;
         return (
@@ -60,14 +36,6 @@ export default function RoleScreen() {
           </Card>
         );
       })}
-      <Button title={t('role.cta')} onPress={onContinue} />
-      <Text variant="label" color={colors.muted} style={{ textAlign: 'center' }}>{t('role.footnote')}</Text>
-      <BottomSheet visible={dobOpen} onClose={() => setDobOpen(false)} title={t('role.dobTitle')} closeLabel={t('common.close')}>
-        <Text variant="sm" color={colors.muted}>{t('role.dobHint')}</Text>
-        <Field label={t('role.dobLabel')} placeholder="DD/MM/YYYY" value={dob} keyboardType="number-pad" maxLength={10} error={dobErr}
-          onChangeText={(v) => { setDobErr(undefined); const d = v.replace(/\D/g, '').slice(0, 8); setDob([d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join('/')); }} />
-        <Button title={t('common.continue')} onPress={onDob} />
-      </BottomSheet>
     </Screen>
   );
 }

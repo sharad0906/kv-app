@@ -16,7 +16,7 @@ export default function Profile() {
       <InvitesCard />
       <Button variant="secondary" title={t('review.mine')} onPress={() => router.push('/reviews' as never)} />
       <Settings />
-      <Button variant="secondary" title={t('auth.signOut')} onPress={async () => { await logout(); router.replace('/onboarding/role'); }} />
+      <Button variant="secondary" title={t('auth.signOut')} onPress={async () => { await logout(); router.replace('/onboarding/welcome'); }} />
     </Screen>
   );
 }

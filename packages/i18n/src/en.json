@@ -67,7 +67,8 @@
     "lastName": "Last name",
     "gender": "Gender",
     "player": "Player (matches only)",
-    "playerSub": "Play matches, get a rating and rank. No coaching needed."
+    "playerSub": "Play matches, get a rating and rank. No coaching needed.",
+    "dobMismatch": "This date of birth is under 18. Go back and answer No to the 18+ question."
   },
   "gender": {
     "MALE": "Male",
@@ -1618,5 +1619,53 @@
     "award_BEST_LIBERO": "Best libero",
     "award_BEST_SETTER": "Best setter",
     "tourAwards": "Tournament awards"
+  },
+  "age": {
+    "adultQ": "Are you 18 or older?",
+    "adultHint": "Players 18 and over sign up on their own.",
+    "teenQ": "Are you 13 or older?",
+    "teenHint": "Players aged 13 to 17 join with a parent's approval.",
+    "yes": "Yes",
+    "no": "No",
+    "under13Title": "Ask your parent to sign up",
+    "under13Body": "Players under 13 are added by a parent. Ask your parent to sign up and add you."
+  },
+  "teen": {
+    "title": "Ask a parent to approve",
+    "body": "Tell us about you and enter a parent's mobile number. They will get a code and must approve your account.",
+    "dobAdult": "You are 18 or older. Go back and answer Yes.",
+    "parentPhone": "Parent's mobile number",
+    "ask": "Ask parent to approve",
+    "waitTitle": "Waiting for your parent",
+    "waitBody": "We asked the parent at +91 {{phone}} to approve your account. You can use the app once they do.",
+    "resend": "Send the request again",
+    "resent": "Request sent again",
+    "changeNumber": "Change parent's number",
+    "frozenTitle": "Account paused",
+    "frozenBody": "Your parent paused this account. It will be removed after 30 days unless they approve again.",
+    "parentPays": "Your parent pays for this.",
+    "chatViaParent": "Chats with coaches include your parent. Ask your parent to start one."
+  },
+  "parentApprove": {
+    "title": "Approve a young player",
+    "loginBody": "Log in with your mobile number to review the request.",
+    "login": "Log in to continue",
+    "head": "Approve {{name}}'s account",
+    "sub": "{{name}} (age {{age}}) wants to play on Whistle-Up. You stay linked and responsible for payments.",
+    "consentText": "Whistle-Up processes {{name}}'s name, date of birth, attendance, assessments and match data only to run coaching and matches. You pay every fee. You can withdraw consent any time in Profile; that pauses the account and removes it after 30 days.",
+    "c1": "I am {{name}}'s parent or legal guardian and I consent to this.",
+    "c2": "Show them on public leaderboards by initials and city only.",
+    "c3": "Allow their photos and media to be public.",
+    "approve": "Approve and activate",
+    "done": "{{name}} is approved",
+    "doneBody": "{{name}} can now sign in and play."
+  },
+  "giveLogin": {
+    "cta": "Give {{name}} their own login",
+    "title": "Own login for {{name}}",
+    "body": "{{name}} will verify this number by code. Stats, ratings and consents stay as they are, and you stay linked.",
+    "phone": "{{name}}'s mobile number",
+    "send": "Send code",
+    "sent": "We sent {{name}} a code to confirm."
   }
 }

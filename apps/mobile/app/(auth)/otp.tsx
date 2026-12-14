@@ -9,6 +9,7 @@ import { Screen } from '../../src/components/Screen';
 import { OtpInput } from '../../src/components/OtpInput';
 import { useSendOtp, useVerifyOtp } from '../../src/api/hooks';
 import { errorCode } from '../../src/lib/api';
+import { useAgeCheck } from '../../src/api/teen';
 import { useOnboarding } from '../../src/store/onboarding';
 
 export default function Otp() {
@@ -17,7 +18,7 @@ export default function Otp() {
   const [otp, setOtp] = useState('');
   const [err, setErr] = useState<string | undefined>();
   const [left, setLeft] = useState(Number(resend ?? 30));
-  const verify = useVerifyOtp(); const send = useSendOtp();
+  const checkAge = useAgeCheck(); const verify = useVerifyOtp(); const send = useSendOtp();
   useEffect(() => { if (left <= 0) return; const id = setTimeout(() => setLeft((s) => s - 1), 1000); return () => clearTimeout(id); }, [left]);
 
   const submit = async (code = otp) => {
@@ -25,11 +26,13 @@ export default function Otp() {
     setErr(undefined);
     try {
       const tk = await verify.mutateAsync({ phone: phone!, otp: code });
-      // New users continue the role they picked on S01; returning users go to the entry gate (last active role).
-      const picked = useOnboarding.getState().role;
-      if (tk.isNewUser && picked) router.replace('/onboarding/profile');
-      else if (tk.isNewUser) router.replace('/onboarding/role');
-      else router.replace('/');
+      const ob = useOnboarding.getState();
+      if (ob.inviteToken) { const tkn = ob.inviteToken; ob.setInvite(null); router.replace({ pathname: '/parent/approve/[token]', params: { token: tkn } } as never); return; }
+      if (!tk.isNewUser) { router.replace('/'); return; }
+      // New user: "18 or older?" comes after OTP (D-207) unless it was already answered before login (config).
+      if (ob.isAdult === null) { router.replace('/onboarding/age'); return; }
+      await checkAge.mutateAsync({ isAdult: ob.isAdult });
+      router.replace(ob.isAdult ? '/onboarding/role' : '/onboarding/teen');
     } catch (e) { setErr(errorMessage(errorCode(e), t)); setOtp(''); }
   };
   const again = async () => {

@@ -3,6 +3,9 @@ import { ageOn, parseDob } from '../src/lib/age';
 import { PHONE_RE } from '../src/lib/validation';
 import { OtpInput } from '../src/components/OtpInput';
 import RoleScreen from '../app/onboarding/role';
+import Welcome from '../app/onboarding/welcome';
+import { AgeQuestion } from '../src/features/onboarding/AgeQuestion';
+import { eligibleForOwnLogin } from '../src/features/family/GiveLogin';
 import Sports from '../app/onboarding/sports';
 
 const mockPush = jest.fn(); const mockReplace = jest.fn();
@@ -15,6 +18,7 @@ jest.mock('../src/api/hooks', () => ({
     { code: 'ARCHERY', name: 'Archery', abbr: 'AR', color: '#111111', enabled: true, cityCoachCount: 2, availableInCity: false, skills: [] }] }),
   useSaveSports: () => ({ mutateAsync: jest.fn(), isPending: false }), useRequestSport: () => ({ mutateAsync: jest.fn(), isPending: false }),
 }));
+jest.mock('../src/api/teen', () => ({ useGiveLogin: () => ({ mutateAsync: jest.fn(), isPending: false }) }));
 jest.mock('../src/api/family', () => ({ usePlayers: () => ({ data: [] }), useAddPlayerSports: () => ({ mutateAsync: jest.fn(), isPending: false }) }));
 
 test('dob parsing and age', () => {
@@ -26,20 +30,33 @@ test('OtpInput strips non-digits and caps at 6', async () => {
   const on = jest.fn(); await render(<OtpInput value="" onChange={on} />);
   await fireEvent.changeText(screen.getByTestId('otp-input'), '12a3456789'); expect(on).toHaveBeenCalledWith('123456');
 });
-test('S01: under-18 DOB stops with parent message', async () => {
-  await render(<RoleScreen />);
+test('S01: welcome goes straight to phone (age asked after OTP, D-207)', async () => {
+  await render(<Welcome />);
   await fireEvent.press(screen.getByLabelText('Continue with mobile number'));
-  await fireEvent.changeText(screen.getByLabelText('Date of birth (DD/MM/YYYY)'), '01012018');
-  await fireEvent.press(screen.getByLabelText('Continue'));
-  expect(screen.getByText('Ask a parent to sign up and add you.')).toBeTruthy();
-  expect(mockPush).not.toHaveBeenCalled();
-});
-test('S01: adult DOB continues to phone', async () => {
-  await render(<RoleScreen />);
-  await fireEvent.press(screen.getByLabelText('Continue with mobile number'));
-  await fireEvent.changeText(screen.getByLabelText('Date of birth (DD/MM/YYYY)'), '01011990');
-  await fireEvent.press(screen.getByLabelText('Continue'));
   expect(mockPush).toHaveBeenCalledWith('/(auth)/phone');
+});
+test('age question: No -> 13+? -> under 13 stops with parent message', async () => {
+  const on = jest.fn(); await render(<AgeQuestion onResult={on} />);
+  expect(screen.getByText('Are you 18 or older?')).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('No'));
+  expect(screen.getByText('Are you 13 or older?')).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('No'));
+  expect(screen.getByTestId('under13')).toBeTruthy(); expect(on).not.toHaveBeenCalled();
+});
+test('age question: Yes -> adult; No then Yes -> teen', async () => {
+  const on = jest.fn(); await render(<AgeQuestion onResult={on} />);
+  await fireEvent.press(screen.getByLabelText('Yes')); expect(on).toHaveBeenCalledWith('adult');
+  await fireEvent.press(screen.getByLabelText('No')); await fireEvent.press(screen.getByLabelText('Yes')); expect(on).toHaveBeenCalledWith('teen');
+});
+test('role screen has no DOB sheet and continues to profile', async () => {
+  await render(<RoleScreen />);
+  expect(screen.queryByLabelText('Date of birth (DD/MM/YYYY)')).toBeNull();
+  await fireEvent.press(screen.getByLabelText('Continue'));
+  expect(mockPush).toHaveBeenCalledWith('/onboarding/profile');
+});
+test('give-login only for managed children aged 13-17', () => {
+  expect(eligibleForOwnLogin({ isSelf: false, age: 14 })).toBe(true); expect(eligibleForOwnLogin({ isSelf: false, age: 12 })).toBe(false);
+  expect(eligibleForOwnLogin({ isSelf: true, age: 15 })).toBe(false); expect(eligibleForOwnLogin({ isSelf: false, age: 18 })).toBe(false);
 });
 test('S02: multi-select updates CTA; coming-soon shown from data', async () => {
   await render(<Sports />);

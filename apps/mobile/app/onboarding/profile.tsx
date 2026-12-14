@@ -13,15 +13,17 @@ import { Screen } from '../../src/components/Screen';
 import { useAddRole } from '../../src/api/hooks';
 import { errorCode } from '../../src/lib/api';
 import { useOnboarding } from '../../src/store/onboarding';
+import { ageOn, maskDob, parseDob } from '../../src/lib/age';
 
 const GENDERS: Schemas['Gender'][] = ['MALE', 'FEMALE', 'OTHER', 'UNDISCLOSED'];
-const schema = z.object({ firstName: z.string().trim().min(1).max(40), lastName: z.string().trim().min(1).max(40), gender: z.enum(['MALE', 'FEMALE', 'OTHER', 'UNDISCLOSED']) });
+const schema = z.object({ firstName: z.string().trim().min(1).max(40), lastName: z.string().trim().min(1).max(40), gender: z.enum(['MALE', 'FEMALE', 'OTHER', 'UNDISCLOSED']), dob: z.string().optional() });
 type Form = z.infer<typeof schema>;
 
-/** After OTP: applies the role chosen on S01 (POST /me/roles). Players give name + gender (DOB captured on S01). */
+/** After OTP: applies the role chosen on S01 (POST /me/roles). Players give name, gender and DOB (moved here from S01, D-207; 18+ enforced, a teen DOB is blocked). */
 export default function Profile() {
   const { t } = useTranslation();
-  const { role, dob, playerOnly } = useOnboarding();
+  const { role, playerOnly } = useOnboarding();
+  const [dobTxt, setDobTxt] = useState(''); const [dobErr, setDobErr] = useState<string | undefined>();
   const add = useAddRole();
   const [err, setErr] = useState<string | undefined>();
   const started = useRef(false); const finished = useRef(false);
@@ -52,7 +54,12 @@ export default function Profile() {
   }
   return (
     <Screen footer={<Button flex title={t('common.continue')} loading={add.isPending}
-      onPress={() => void handleSubmit((v) => apply({ firstName: v.firstName, lastName: v.lastName, gender: v.gender, dob: dob! }))()} />}>
+      onPress={() => void handleSubmit((v) => {
+        const iso = parseDob(dobTxt);
+        if (!iso) { setDobErr(t('role.dobInvalid')); return; }
+        if (ageOn(iso) < 18) { setDobErr(t('role.dobMismatch')); return; }
+        return apply({ firstName: v.firstName, lastName: v.lastName, gender: v.gender, dob: iso });
+      })()} />}>
       <Text variant="h1" style={{ marginTop: 8 }}>{t(playerOnly ? 'role.player' : 'role.student')}</Text>
       <Controller control={control} name="firstName" render={({ field }) => <Field label={t('role.firstName')} value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.firstName ? t('errors.VALIDATION_FAILED') : undefined} />} />
       <Controller control={control} name="lastName" render={({ field }) => <Field label={t('role.lastName')} value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.lastName ? t('errors.VALIDATION_FAILED') : undefined} />} />
@@ -60,6 +67,8 @@ export default function Profile() {
       <Controller control={control} name="gender" render={({ field }) => (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{GENDERS.map((g) => <Chip key={g} label={t(`gender.${g}`)} active={field.value === g} onPress={() => field.onChange(g)} />)}</View>
       )} />
+      <Field label={t('role.dobLabel')} placeholder="DD/MM/YYYY" value={dobTxt} keyboardType="number-pad" maxLength={10} error={dobErr}
+        onChangeText={(v) => { setDobErr(undefined); setDobTxt(maskDob(v)); }} />
       {err ? <Text variant="xs" color={colors.danger} accessibilityRole="alert">{err}</Text> : null}
     </Screen>
   );

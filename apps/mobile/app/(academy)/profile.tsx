@@ -12,7 +12,7 @@ export default function AcademyProfile() {
       <Text variant="h1">{t('nav.profile')}</Text>
       <AccountCard />
       <Settings />
-      <Button variant="secondary" title={t('auth.signOut')} onPress={async () => { await logout(); router.replace('/onboarding/role'); }} />
+      <Button variant="secondary" title={t('auth.signOut')} onPress={async () => { await logout(); router.replace('/onboarding/welcome'); }} />
     </Screen>
   );
 }

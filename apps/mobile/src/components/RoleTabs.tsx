@@ -23,7 +23,7 @@ export const COACH_TABS: TabDef[] = [
 export function RoleTabs({ tabs, requires }: { tabs: TabDef[]; requires?: Schemas['Role'][] }) {
   const { t } = useTranslation(); const insets = useSafeAreaInsets();
   const group = useSegments()[0]; const tokens = useAuth((s) => s.tokens); const me = useMe();
-  if (!tokens) return <Redirect href="/onboarding/role" />;
+  if (!tokens) return <Redirect href="/onboarding/welcome" />;
   if (requires && (me.isLoading || (me.isFetching && !me.data?.roles?.some((r) => requires.includes(r))))) return null; // wait for fresh roles before guarding
   if (requires && me.data && !me.data.roles?.some((r) => requires.includes(r))) return <Redirect href="/" />;
   return (
