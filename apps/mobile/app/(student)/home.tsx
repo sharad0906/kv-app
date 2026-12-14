@@ -3,6 +3,8 @@ import { Linking, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
+import { useIsTeen } from '../../src/api/teen';
+
 import { errorMessage } from '@kv/i18n';
 import type { Schemas } from '@kv/api-client';
 import { Button, Card, ErrorState, formatINR, SegmentedControl, Skeleton, Text } from '@kv/ui';
@@ -33,7 +35,7 @@ import { sportLabel, sportText } from '../../src/lib/sport';
 
 /** S27 Student / parent home (US-HOME-01): hero, next session with countdown, stats, coaches, leaderboard, badges */
 export default function Home() {
-  const { t } = useTranslation(); const me = useMe(); const q = useHome(); const h = q.data; const now = useNow(); const { playerId } = useActivePlayer();
+  const { t } = useTranslation(); const teen = useIsTeen(); const me = useMe(); const q = useHome(); const h = q.data; const now = useNow(); const { playerId } = useActivePlayer();
   const player = me.data?.players?.find((p) => p.id === playerId) ?? me.data?.players?.find((p) => p.isSelf) ?? me.data?.players?.[0];
   const pers = personasOf(me.data); const mySp = mySports(me.data); const enrolled = ownFirst(enrolledCodes(me.data, player?.id), mySp); const played = ownFirst(playedCodes(me.data), mySp); const hv = useHomeView();
   useEffect(() => { void hv.hydrate(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -71,7 +73,7 @@ export default function Home() {
             <Card key={e.id} style={{ gap: 6, backgroundColor: colors.accentSoft, borderColor: colors.accent }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Text weight={700}>{t('home.renewal')}</Text><Text weight={800}>{formatINR(e.amountDuePaise ?? 0)}</Text></View>
               <Text variant="sm" color={colors.muted}>{t('home.renewBody', { batch: e.batch?.title ?? '', player: e.player?.displayName ?? '' })}</Text>
-              <Button compact variant="accent" title={t('home.payNow')} onPress={() => router.push({ pathname: '/pay/[ref]', params: { ref: e.id!, kind: 'enrolment', go: '1' } })} />
+              {teen ? <Text variant="xs" color={colors.muted}>{t('teen.parentPays')}</Text> : <Button compact variant="accent" title={t('home.payNow')} onPress={() => router.push({ pathname: '/pay/[ref]', params: { ref: e.id!, kind: 'enrolment', go: '1' } })} />}
             </Card>
           ))}
           {!cards.length && own && !firstRun && !up.isLoading ? <Text variant="sm" color={colors.muted} testID="no-sport-sessions">{t('home.noUpcomingSport', { sport: sportLabel(own, t) })}</Text> : null}

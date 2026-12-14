@@ -1,3 +1,4 @@
+import { useIsTeen } from '../../src/api/teen';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { track } from '../../src/lib/analytics';
 import { Linking, View } from 'react-native';
@@ -18,7 +19,13 @@ import { istDate, istTimeLabel } from '../../src/lib/time';
 type Stage = 'review' | 'opening' | 'pay' | 'done';
 
 /** Payment for a held enrolment or booking: order -> gateway -> poll (<= 60 s) -> success / failed / processing (US-PAY-01/02). */
+/** Teens have no payment methods (D-206): the parent pays. */
 export default function Pay() {
+  const { t } = useTranslation(); const teen = useIsTeen();
+  if (teen) return <Screen><Text variant="h2" style={{ marginTop: 16 }}>{t('teen.parentPays')}</Text><Button variant="secondary" title={t('common.back')} onPress={() => router.back()} /></Screen>;
+  return <PayFlow />;
+}
+function PayFlow() {
   const { t } = useTranslation(); const qc = useQueryClient();
   const { ref, kind, autopay, go } = useLocalSearchParams<{ ref: string; kind: 'enrolment' | 'booking'; autopay?: string; go?: string }>();
   const enrol = useEnrolment(kind === 'enrolment' ? ref : undefined); const booking = useBooking(kind === 'booking' ? ref : undefined);

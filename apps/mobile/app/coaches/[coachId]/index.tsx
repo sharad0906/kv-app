@@ -6,6 +6,8 @@ import { ReportSheet, type ReportTarget } from '../../../src/features/reviews/Re
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@kv/theme';
+import { useIsTeen } from '../../../src/api/teen';
+
 import { errorMessage } from '@kv/i18n';
 import { Avatar, Button, Card, EmptyState, ErrorState, formatINR, Icon, Pill, Skeleton, StatTile, Text, toast } from '@kv/ui';
 import { Screen } from '../../../src/components/Screen';
@@ -16,7 +18,7 @@ import { sportLabel } from '../../../src/lib/sport';
 
 /** S04 Coach profile (US-DISC-02/03) */
 export default function CoachProfile() {
-  const { t } = useTranslation(); const { coachId } = useLocalSearchParams<{ coachId: string }>();
+  const { t } = useTranslation(); const teen = useIsTeen(); const { coachId } = useLocalSearchParams<{ coachId: string }>();
   const coach = useCoachPublic(coachId); const [sportCode, setSport] = useState<string>(); const [report, setReport] = useState<ReportTarget>(); const start = useStartThread();
   useEffect(() => { if (coach.data?.id) track('coach_profile_viewed'); }, [coach.data?.id]);
   useEffect(() => { if (!sportCode && coach.data?.sports?.[0]?.sportCode) setSport(coach.data.sports[0].sportCode); }, [coach.data, sportCode]);
@@ -84,7 +86,7 @@ export default function CoachProfile() {
           </Pressable>
         ) : null}
       </Card>
-      <Button variant="secondary" title={t('chat.messageCoach')} loading={start.isPending} onPress={() => start.mutate({ coachId: c.id!, sportCode: s?.sportCode }, { onSuccess: (th) => router.push({ pathname: '/chat/[threadId]', params: { threadId: th.id! } } as never), onError: (e) => toast(errorMessage(errorCode(e), t), 'error') })} />
+      {teen ? <Text variant="xs" color={colors.muted}>{t('teen.chatViaParent')}</Text> : <Button variant="secondary" title={t('chat.messageCoach')} loading={start.isPending} onPress={() => start.mutate({ coachId: c.id!, sportCode: s?.sportCode }, { onSuccess: (th) => router.push({ pathname: '/chat/[threadId]', params: { threadId: th.id! } } as never), onError: (e) => toast(errorMessage(errorCode(e), t), 'error') })} />}
       <Text variant="h2">{t('coachp.reviewsTitle')}</Text>
       {!reviews.data?.items?.length ? <Text color={colors.muted}>{t('coachp.noReviews')}</Text> : reviews.data.items.map((r) => (
         <Card key={r.id} style={{ gap: 8 }}>

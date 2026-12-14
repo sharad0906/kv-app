@@ -4,6 +4,8 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '@kv/theme';
+import { useIsTeen } from '../../src/api/teen';
+
 import { errorMessage } from '@kv/i18n';
 import type { Schemas } from '@kv/api-client';
 import { BottomSheet, Button, Card, Chip, EmptyState, ErrorState, formatINR, Pill, SegmentedControl, Skeleton, Text, toast } from '@kv/ui';
@@ -80,7 +82,7 @@ function SessionList({ tab, playerId }: { tab: 'UPCOMING' | 'PAST'; playerId?: s
 }
 
 function Payments() {
-  const { t } = useTranslation(); const pay = useMyPayments(); const enrols = useMyEnrolments(); const stop = useCancelAutopay(); const [refund, setRefund] = useState<Schemas['Enrolment']>();
+  const { t } = useTranslation(); const teen = useIsTeen(); const pay = useMyPayments(); const enrols = useMyEnrolments(); const stop = useCancelAutopay(); const [refund, setRefund] = useState<Schemas['Enrolment']>();
   const items = (pay.data?.pages ?? []).flatMap((p) => p.items ?? []);
   const active = (enrols.data ?? []).filter((e) => e.status === 'ACTIVE' || e.status === 'RENEWAL_DUE' || e.status === 'PENDING_PAYMENT' || e.status === 'OFFERED');
   const invoice = async (id: string) => { try { void Linking.openURL(await resolveInvoiceUrl(id)); } catch { toast(t('pay.invoiceError'), 'error'); } };
@@ -92,7 +94,7 @@ function Payments() {
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}><Text weight={700} style={{ flex: 1 }}>{e.batch?.title} · {e.player?.displayName}</Text><Pill tone={e.status === 'ACTIVE' ? 'green' : 'yellow'} label={t(`sess.enrolStatus.${e.status}`)} /></View>
           <Text variant="xs" color={colors.muted}>{e.cycleEnd ? `${e.cycleStart} → ${e.cycleEnd}` : ''}{e.autopayActive ? ` · ${t('sess.autopayOn')}` : ''}</Text>
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-            {e.status === 'PENDING_PAYMENT' || e.status === 'OFFERED' || e.status === 'RENEWAL_DUE' ? <Button compact variant="accent" title={t('sess.payNow')} onPress={() => router.push({ pathname: '/pay/[ref]', params: { ref: e.id!, kind: 'enrolment', go: '1' } })} /> : null}
+            {!teen && (e.status === 'PENDING_PAYMENT' || e.status === 'OFFERED' || e.status === 'RENEWAL_DUE') ? <Button compact variant="accent" title={t('sess.payNow')} onPress={() => router.push({ pathname: '/pay/[ref]', params: { ref: e.id!, kind: 'enrolment', go: '1' } })} /> : null}
             {e.autopayActive ? <Button compact variant="secondary" title={t('sess.stopAutopay')} loading={stop.isPending} onPress={() => stop.mutate(e.id!, { onSuccess: () => toast(t('sess.autopayStopped'), 'success'), onError: (er) => toast(errorMessage(errorCode(er), t), 'error') })} /> : null}
             {e.canReview ? <Button compact title={t('review.write')} onPress={() => router.push({ pathname: '/review/[enrolmentId]', params: { enrolmentId: e.id! } } as never)} /> : null}
             {e.status === 'ACTIVE' ? <Button compact variant="secondary" title={t('sess.requestRefund')} onPress={() => setRefund(e)} /> : null}
