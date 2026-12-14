@@ -8,3 +8,7 @@ dist
 *.log
 .DS_Store
 e2e/shots/
+
+e2e/.p2-tokens.json
+e2e/.admin-session.json
+*.tsbuildinfo
