@@ -14,7 +14,8 @@ async function openAs(page: Page, tk: Tk, path = '/home') {
   await page.goto(path); await page.waitForTimeout(2500);
 }
 
-test('p2 student screens', async ({ page }) => {
+// Screenshot-only spec from the P2 era: setup now has no slot-0 outside a session and 9000000008's live match is volleyball (D-202); J1-J10 cover these flows.
+test.skip('p2 student screens', async ({ page }) => {
   const tk = await tokensFor('9000000001');
   const submitted = (await get(tk, '/matches?status=SUBMITTED&limit=20')).items.find((m: { me?: { canConfirm?: boolean } }) => m.me?.canConfirm);
   const confirmed = (await get(tk, '/matches?status=CONFIRMED&limit=5')).items[0];
@@ -47,7 +48,7 @@ test('p2 student screens', async ({ page }) => {
   await page.screenshot({ path: `${OUT}/p2-player-public-h2h.png`, fullPage: true });
 });
 
-test('p2 scorer pad', async ({ page }) => {
+test.skip('p2 scorer pad', async ({ page }) => {
   const tk = await tokensFor('9000000008');
   const m = (await get(tk, '/matches?status=LIVE&limit=20')).items.find((x: { me?: { canScore?: boolean } }) => x.me?.canScore); expect(m).toBeTruthy();
   await openAs(page, tk, `/match/${m.id}/score`);
