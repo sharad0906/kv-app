@@ -354,6 +354,367 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/age-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** CC-42 (U18). Asked after OTP. over18=true: DOB (optional here, required later) must not contradict. over18=false: dob + firstName required; 13-17 creates the teen self player and ageStatus TEEN_PENDING; under 13 gets 422 AGE_UNDER_13 and nothing is stored. A teen cannot flip to adult (409). */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        over18: boolean;
+                        /** Format: date */
+                        dob?: string;
+                        firstName?: string;
+                        lastName?: string;
+                        /** @enum {string} */
+                        gender?: "MALE" | "FEMALE" | "OTHER" | "UNDISCLOSED";
+                    };
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Me"];
+                    };
+                };
+                409: components["responses"]["Problem"];
+                422: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/teen/parent-invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** CC-42. TEEN_PENDING teen sends (or re-sends / changes) the parent's number; an SMS link is sent, valid 48 h. Replaces any earlier open invite. 429 after 5 in 24 h. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description 10-digit Indian mobile */
+                        parentPhone: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Sent */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ParentInviteSent"];
+                    };
+                };
+                409: components["responses"]["Problem"];
+                422: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/teen/claim-login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** CC-42. A teen logs in with the number a parent entered in give-login and takes over the managed child profile (same player id, stats, consents); account becomes TEEN_ACTIVE. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        token: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Attached */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TeenLinkResult"];
+                    };
+                };
+                404: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+                410: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/teens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CC-42. A parent's linked teens (ACTIVE and REVOKED) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LinkedTeen"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/parents/invites/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        /** CC-42. Parent (logged in with the invited number) reads the request. 404 for any other number; 410 INVITE_EXPIRED. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    token: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ParentInviteView"];
+                    };
+                };
+                404: components["responses"]["Problem"];
+                410: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/parents/invites/{token}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** CC-42. Parent grants consent. 403 KYC_REQUIRED until the parent's KYC passed; 422 CONSENT_REQUIRED unless DATA_PROCESSING is granted. This is the only way a teen becomes TEEN_ACTIVE. LEADERBOARD_PUBLIC/MEDIA_PUBLIC are optional and default off. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    token: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        textVersion: string;
+                        consents: {
+                            /** @enum {string} */
+                            type: "DATA_PROCESSING" | "LEADERBOARD_PUBLIC" | "MEDIA_PUBLIC";
+                            granted: boolean;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Approved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TeenLinkResult"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+                410: components["responses"]["Problem"];
+                422: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/parents/links/{teenUserId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                teenUserId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** CC-42. Parent revokes consent: the teen is TEEN_SUSPENDED at once (every endpoint but GET/PATCH/DELETE /me returns 403 CONSENT_REQUIRED), enrolments end, data is purged after 30 days. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    teenUserId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Revoked */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["Problem"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/players/{playerId}/give-login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playerId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** CC-42. Parent gives a managed child aged 13-17 their own login: SMS link to the teen's number, valid 48 h. Needs parent KYC and the DATA_PROCESSING consent. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    playerId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description 10-digit Indian mobile of the teen */
+                        phone: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Sent */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ParentInviteSent"];
+                    };
+                };
+                404: components["responses"]["Problem"];
+                422: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/sports": {
         parameters: {
             query?: never;
@@ -8846,7 +9207,7 @@ export interface components {
             }[];
         };
         /** @enum {string} */
-        ErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "RATE_LIMITED" | "OTP_INVALID" | "OTP_EXPIRED" | "AGE_UNDER_18" | "KYC_REQUIRED" | "CONSENT_REQUIRED" | "COACH_NOT_VERIFIED" | "POLICE_VERIFICATION_REQUIRED" | "MAX_SPORTS_REACHED" | "MAX_CHILDREN_REACHED" | "SEAT_UNAVAILABLE" | "NOT_ELIGIBLE_AGE" | "NOT_ELIGIBLE_GENDER" | "TRIAL_ALREADY_USED" | "SLOT_UNAVAILABLE" | "SLOT_OVERLAP" | "HOLD_EXPIRED" | "ALREADY_ENROLLED" | "ATTENDANCE_WINDOW_CLOSED" | "QR_EXPIRED" | "ASSESSMENT_INCOMPLETE" | "REVIEW_NOT_ELIGIBLE" | "REVIEW_EDIT_WINDOW_CLOSED" | "PAYMENT_FAILED" | "REFUND_NOT_ALLOWED" | "ACTIVE_BATCHES_EXIST" | "SPORT_IN_USE" | "CONFLICT" | "PLAYERS_PENDING" | "INTERNAL";
+        ErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "RATE_LIMITED" | "OTP_INVALID" | "OTP_EXPIRED" | "AGE_UNDER_18" | "AGE_UNDER_13" | "AGE_CHECK_REQUIRED" | "INVITE_EXPIRED" | "TEEN_RESTRICTED" | "KYC_REQUIRED" | "CONSENT_REQUIRED" | "COACH_NOT_VERIFIED" | "POLICE_VERIFICATION_REQUIRED" | "MAX_SPORTS_REACHED" | "MAX_CHILDREN_REACHED" | "SEAT_UNAVAILABLE" | "NOT_ELIGIBLE_AGE" | "NOT_ELIGIBLE_GENDER" | "TRIAL_ALREADY_USED" | "SLOT_UNAVAILABLE" | "SLOT_OVERLAP" | "HOLD_EXPIRED" | "ALREADY_ENROLLED" | "ATTENDANCE_WINDOW_CLOSED" | "QR_EXPIRED" | "ASSESSMENT_INCOMPLETE" | "REVIEW_NOT_ELIGIBLE" | "REVIEW_EDIT_WINDOW_CLOSED" | "PAYMENT_FAILED" | "REFUND_NOT_ALLOWED" | "ACTIVE_BATCHES_EXIST" | "SPORT_IN_USE" | "CONFLICT" | "PLAYERS_PENDING" | "INTERNAL";
         /**
          * @description Code from seed/sports.json (extensible; validate against /sports, not this example list)
          * @example CRICKET
@@ -8926,6 +9287,13 @@ export interface components {
             roles?: components["schemas"]["Role"][];
             lastActiveRole?: components["schemas"]["Role"];
             kycStatus?: components["schemas"]["KycStatus"];
+            /**
+             * @description CC-43. TEEN_* = 13-17 own login under a parent link; the app routes by it
+             * @enum {string}
+             */
+            ageStatus?: "ADULT" | "TEEN_PENDING" | "TEEN_ACTIVE" | "TEEN_SUSPENDED";
+            /** @description CC-43. TEEN_ACTIVE with an active parent link; false otherwise */
+            parentLinked?: boolean;
             whatsappOptIn?: boolean;
             sportCodes?: components["schemas"]["SportCode"][];
             players?: components["schemas"]["Player"][];
@@ -8951,6 +9319,46 @@ export interface components {
                 count: number;
                 next?: components["schemas"]["Match"] | null;
             };
+        };
+        ParentInviteSent: {
+            /** @enum {string} */
+            status: "PENDING";
+            parentPhoneMasked?: string;
+            phoneMasked?: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        ParentInviteView: {
+            teen: {
+                firstName: string;
+                age: number;
+            };
+            /** Format: date-time */
+            expiresAt: string;
+            consentTextVersion: string;
+            kycStatus?: components["schemas"]["KycStatus"];
+            requiresKyc: boolean;
+        };
+        TeenLinkResult: {
+            /** Format: uuid */
+            teenUserId: string;
+            /** Format: uuid */
+            playerId: string;
+            /** @enum {string} */
+            status: "ACTIVE";
+        };
+        LinkedTeen: {
+            /** Format: uuid */
+            teenUserId: string;
+            /** Format: uuid */
+            playerId?: string | null;
+            name: string;
+            /** @enum {string} */
+            ageStatus: "ADULT" | "TEEN_PENDING" | "TEEN_ACTIVE" | "TEEN_SUSPENDED";
+            /** @enum {string} */
+            status: "ACTIVE" | "REVOKED" | "ENDED";
+            /** Format: date-time */
+            linkedAt: string;
         };
         NotificationPref: {
             /** @enum {string} */

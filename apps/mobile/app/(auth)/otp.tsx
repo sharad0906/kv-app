@@ -31,8 +31,9 @@ export default function Otp() {
       if (!tk.isNewUser) { router.replace('/'); return; }
       // New user: "18 or older?" comes after OTP (D-207) unless it was already answered before login (config).
       if (ob.isAdult === null) { router.replace('/onboarding/age'); return; }
-      await checkAge.mutateAsync({ isAdult: ob.isAdult });
-      router.replace(ob.isAdult ? '/onboarding/role' : '/onboarding/teen');
+      if (!ob.isAdult) { router.replace('/onboarding/teen'); return; }
+      await checkAge.mutateAsync({ over18: true });
+      router.replace('/onboarding/role');
     } catch (e) { setErr(errorMessage(errorCode(e), t)); setOtp(''); }
   };
   const again = async () => {

@@ -31,7 +31,7 @@ export default function ParentApprove() {
   );
   if (inv.isLoading || me.isLoading) return <Screen><Skeleton height={120} round={24} /><Skeleton height={60} /></Screen>;
   if (inv.isError || !inv.data) return <Screen><ErrorState message={errorMessage(errorCode(inv.error), t)} retryLabel={t('common.retry')} onRetry={() => { void inv.refetch(); }} /></Screen>;
-  const name = inv.data.teenFirstName;
+  const name = inv.data.teen.firstName;
   if (done) return (
     <Screen footer={<Button flex title={t('common.done')} onPress={() => { useOnboarding.getState().setInvite(null); router.replace('/'); }} />}>
       <View style={{ alignItems: 'center', gap: 10, paddingTop: 48 }}>
@@ -52,7 +52,7 @@ export default function ParentApprove() {
     setNeedData(!data); if (!data) return;
     try {
       if (!me.data?.roles?.includes('PARENT')) await addRole.mutateAsync({ role: 'PARENT' });
-      await approve.mutateAsync({ textVersion: inv.data?.consentTextVersion ?? CONSENT_TEXT_VERSION, consents: [{ type: 'DATA_PROCESSING', granted: true }, { type: 'LEADERBOARD_PUBLIC', granted: lb }, { type: 'MEDIA_PUBLIC', granted: media }] });
+      await approve.mutateAsync({ textVersion: inv.data?.consentTextVersion || CONSENT_TEXT_VERSION, consents: [{ type: 'DATA_PROCESSING', granted: true }, { type: 'LEADERBOARD_PUBLIC', granted: lb }, { type: 'MEDIA_PUBLIC', granted: media }] });
       setDone(true);
     } catch (e) { toast(errorMessage(errorCode(e), t), 'error'); }
   };
@@ -70,7 +70,7 @@ export default function ParentApprove() {
   return (
     <Screen footer={<Button flex title={t('parentApprove.approve')} loading={approve.isPending || addRole.isPending} onPress={() => void submit()} />}>
       <Text variant="h1" style={{ marginTop: 8 }}>{t('parentApprove.head', { name })}</Text>
-      <Text variant="sm" color={colors.muted}>{t('parentApprove.sub', { name, age: inv.data.teenAge ?? '' })}</Text>
+      <Text variant="sm" color={colors.muted}>{t('parentApprove.sub', { name, age: inv.data.teen.age })}</Text>
       <Card style={{ gap: 8 }}><Text weight={700}>{t('family.consentTitle')}</Text><Text variant="sm" color={colors.muted}>{t('parentApprove.consentText', { name })}</Text></Card>
       <Row><Checkbox checked={data} onChange={(v) => { setData(v); setNeedData(false); }} label={t('parentApprove.c1', { name })} /><Text variant="xs" style={{ flex: 1, lineHeight: 18 }}>{t('parentApprove.c1', { name })}</Text></Row>
       {needData ? <Text variant="xs" color={colors.danger} accessibilityRole="alert">{t('family.needData')}</Text> : null}

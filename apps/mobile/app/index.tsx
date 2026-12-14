@@ -20,7 +20,7 @@ export default function Index() {
   const m = me.data; const tm = m as TeenMe; const invite = useOnboarding.getState().inviteToken;
   if (invite) return <Redirect href={{ pathname: '/parent/approve/[token]', params: { token: invite } } as never} />;
   // Guards by ageStatus (D-203/207): pending teens wait for the parent, frozen teens see why, unanswered new users get the 18+ question.
-  if (tm.ageStatus === 'TEEN_PENDING') return <Redirect href={(tm.parentInvite ? '/onboarding/waiting' : '/onboarding/teen') as never} />;
+  if (tm.ageStatus === 'TEEN_PENDING') return <Redirect href={'/onboarding/waiting' as never} />;
   if (tm.ageStatus === 'TEEN_SUSPENDED') return <Screen><Card style={{ gap: 8, marginTop: 16 }} testID="teen-suspended"><Text variant="h1">{t('teen.frozenTitle')}</Text><Text variant="sm" color={colors.muted}>{t('teen.frozenBody')}</Text></Card></Screen>;
   if (!m.roles?.length) return <Redirect href={(tm.ageStatus === 'TEEN_ACTIVE' ? '/onboarding/location?next=/onboarding/sports' : tm.ageStatus === null ? '/onboarding/age' : '/onboarding/role') as never} />;
   const role = m.lastActiveRole ?? m.roles[0];

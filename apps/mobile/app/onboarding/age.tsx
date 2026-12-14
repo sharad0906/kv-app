@@ -14,7 +14,8 @@ export default function Age() {
     <Screen>
       <AgeQuestion loading={check.isPending} error={err} onResult={async (r) => {
         setErr(undefined);
-        try { await check.mutateAsync({ isAdult: r === 'adult' }); router.replace(r === 'adult' ? '/onboarding/role' : '/onboarding/teen'); } catch (e) { setErr(errorMessage(errorCode(e), t)); }
+        if (r === 'teen') { router.replace('/onboarding/teen'); return; }
+        try { await check.mutateAsync({ over18: true }); router.replace('/onboarding/role'); } catch (e) { setErr(errorMessage(errorCode(e), t)); }
       }} />
     </Screen>
   );
